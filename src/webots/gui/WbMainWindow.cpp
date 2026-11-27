@@ -129,7 +129,7 @@ static const QMargins gFluentWindowMargins(8, 0, 8, 0);
 
 // QMainWindow state version of the Fluent layout: states saved by another layout (version 0) are rejected by restoreState()
 static const int cFluentLayoutVersion = 1;
-static const int cFluentInspectorWidth = 380;
+static const int cFluentInspectorWidth = 400;
 static const int cFluentBottomPanelHeight = 220;
 
 // Fluent layout: shows the content of a dock as a rounded card

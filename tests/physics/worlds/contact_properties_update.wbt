@@ -1,0 +1,68 @@
+#VRML_SIM R2025a utf8
+
+EXTERNPROTO "webots://tests/default/protos/TestSuiteEmitter.proto"
+EXTERNPROTO "webots://tests/default/protos/TestSuiteSupervisor.proto"
+
+WorldInfo {
+  info [
+    "Tests that the contact properties lookup follows every change of WorldInfo.contactProperties."
+  ]
+  title "Contact properties update"
+  contactProperties [
+    ContactProperties {
+      material1 "floor"
+      material2 "unused"
+      coulombFriction [
+        0
+      ]
+    }
+  ]
+}
+Viewpoint {
+  orientation -0.3812996518679634 0.14152330234362212 0.9135544485027292 2.4877815273088038
+  position 3 -3 3
+}
+Background {
+  skyColor [
+    0.15 0.45 1
+  ]
+}
+Solid {
+  translation 0 0 -0.05
+  children [
+    DEF FLOOR Shape {
+      geometry Box {
+        size 100 10 0.1
+      }
+    }
+  ]
+  name "floor"
+  contactMaterial "floor"
+  boundingObject USE FLOOR
+}
+DEF SLIDER Solid {
+  translation 0 0 0.05
+  children [
+    DEF SLIDER_SHAPE Shape {
+      geometry Box {
+        size 0.4 0.4 0.1
+      }
+    }
+  ]
+  name "slider"
+  contactMaterial "a"
+  boundingObject USE SLIDER_SHAPE
+  physics Physics {
+  }
+}
+DEF SUPERVISOR Robot {
+  children [
+    TestSuiteEmitter {
+    }
+  ]
+  name "supervisor"
+  controller "contact_properties_update"
+  supervisor TRUE
+}
+TestSuiteSupervisor {
+}

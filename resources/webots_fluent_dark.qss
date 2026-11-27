@@ -1018,6 +1018,23 @@ QWidget#fluentToolBarArea QToolBar {
   background: transparent;
 }
 
+/* toolbar buttons with a text label (Open, Save, Reload, Add node): the width follows the label */
+QToolButton#fluentTextButton {
+  height: 16px;
+  padding: 7px 9px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+}
+
+QToolButton#fluentTextButton:hover {
+  background: rgba(255, 255, 255, 6%);
+}
+
+QToolButton#fluentTextButton:pressed {
+  background: rgba(255, 255, 255, 4%);
+}
+
 /* play group: Reset, Step and the play pair */
 QWidget#fluentSegment {
   background: #2C2C2C;
@@ -1040,7 +1057,8 @@ QToolButton#fluentAccentButton, QWidget#fluentSegment QToolButton#fluentAccentBu
   color: #003A57;
   border: 1px solid #60CDFF;
   border-radius: 4px;
-  padding: 5px 10px;
+  height: 16px;
+  padding: 7px 10px;
   font-weight: 600;
 }
 

@@ -97,6 +97,7 @@
 #include <QtNetwork/QNetworkReply>
 #include <QtOpenGL/QOpenGLFunctions_3_3_Core>
 #include <QtWidgets/QApplication>
+#include <QtWidgets/QDockWidget>
 #include <QtWidgets/QFileDialog>
 #include <QtWidgets/QMainWindow>
 #include <QtWidgets/QMenu>
@@ -104,8 +105,24 @@
 #include <QtWidgets/QProgressDialog>
 #include <QtWidgets/QStatusBar>
 #include <QtWidgets/QStyle>
+#include <QtWidgets/QToolBar>
+#include <QtWidgets/QVBoxLayout>
 
 #include <wren/gl_state.h>
+
+// Fluent layout: gaps between the window edges and the cards
+static const QMargins gFluentWindowMargins(8, 0, 8, 0);
+
+// Fluent layout: shows the content of a dock as a rounded card
+static void wrapDockContentInCard(QDockWidget *dock) {
+  QWidget *card = new QWidget(dock);
+  card->setObjectName("fluentCard");
+  card->setAttribute(Qt::WA_StyledBackground);
+  QVBoxLayout *layout = new QVBoxLayout(card);
+  layout->setContentsMargins(4, 4, 4, 4);
+  layout->addWidget(dock->widget());
+  dock->setWidget(card);
+}
 
 WbMainWindow::WbMainWindow(bool minimizedOnStart, WbTcpServer *tcpServer, QWidget *parent) :
   QMainWindow(parent),
@@ -329,9 +346,11 @@ bool WbMainWindow::setFullScreen(bool isEnabled, bool isRecording, bool showDial
     if (mTextEditor)
       mTextEditor->hide();
 
-    // hide menu bar and status bar
-    mMenuBar->hide();
+    // hide menu bar (with the window-level toolbar in the Fluent layout) and status bar
+    menuWidget()->hide();
     statusBar()->hide();
+    if (WbFluentStyle::isEnabled())
+      setContentsMargins(0, 0, 0, 0);
 
     // remove tool bar in WbSimulationView
     mSimulationView->show();
@@ -353,9 +372,11 @@ bool WbMainWindow::setFullScreen(bool isEnabled, bool isRecording, bool showDial
     if (mTextEditor)
       mTextEditor->show();
 
-    // show menu bar and status bar
-    mMenuBar->show();
+    // show menu bar (with the window-level toolbar in the Fluent layout) and status bar
+    menuWidget()->show();
     statusBar()->show();
+    if (WbFluentStyle::isEnabled())
+      setContentsMargins(gFluentWindowMargins);
 
     // show tool bar in WbSimulationView
     mSimulationView->setDecorationVisible(true);
@@ -399,6 +420,8 @@ void WbMainWindow::createMainTools() {
 
   mTextEditor = new WbBuildEditor(this, toolBarAlign());
   mTextEditor->updateGui();
+  if (WbFluentStyle::isEnabled())
+    wrapDockContentInCard(mTextEditor);
   addDockWidget(Qt::RightDockWidgetArea, mTextEditor, Qt::Vertical);
   addDock(mTextEditor);
   connect(mTextEditor, &WbBuildEditor::reloadRequested, this, &WbMainWindow::reloadWorld, Qt::QueuedConnection);
@@ -965,7 +988,31 @@ void WbMainWindow::createMenus() {
   menu = createHelpMenu();
   mMenuBar->addAction(menu->menuAction());
 
-  setMenuBar(mMenuBar);
+  if (WbFluentStyle::isEnabled())
+    setMenuWidget(createFluentTopArea());
+  else
+    setMenuBar(mMenuBar);
+}
+
+// Fluent layout: the menu widget holds the menu bar and, under it, the simulation toolbar,
+// so the toolbar spans the window width and stays visible when the simulation view is hidden or a dock is maximized
+QWidget *WbMainWindow::createFluentTopArea() {
+  QWidget *topArea = new QWidget(this);
+  QVBoxLayout *topLayout = new QVBoxLayout(topArea);
+  topLayout->setContentsMargins(0, 0, 0, 0);
+  topLayout->setSpacing(0);
+  topLayout->addWidget(mMenuBar);
+
+  QWidget *toolBarArea = new QWidget(topArea);
+  toolBarArea->setObjectName("fluentToolBarArea");
+  toolBarArea->setAttribute(Qt::WA_StyledBackground);
+  QHBoxLayout *toolBarLayout = new QHBoxLayout(toolBarArea);
+  toolBarLayout->setContentsMargins(0, 0, 0, 0);
+  toolBarLayout->addWidget(mSimulationView->toolBar());
+  topLayout->addWidget(toolBarArea);
+
+  setContentsMargins(gFluentWindowMargins);
+  return topArea;
 }
 
 void WbMainWindow::restorePreferredGeometry(bool minimizedOnStart) {
@@ -1891,6 +1938,8 @@ void WbMainWindow::showOpenGlInfo() {
 
 void WbMainWindow::openNewConsole(const QString &name) {
   WbConsole *console = new WbConsole(this, name);
+  if (WbFluentStyle::isEnabled())
+    wrapDockContentInCard(console);
   connect(console, &WbConsole::closed, this, &WbMainWindow::handleConsoleClosure);
   addDockWidget(Qt::BottomDockWidgetArea, console);
   if (!mConsoles.isEmpty()) {

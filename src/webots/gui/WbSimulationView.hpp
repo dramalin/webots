@@ -59,6 +59,8 @@ public:
   QAction *toggleView3DAction() const { return mToggleView3DAction; }
   QAction *toggleSceneTreeAction() const { return mToggleSceneTreeAction; }
   QAction *movieAction() const { return mMovieAction; }
+  // in the Fluent layout, WbMainWindow moves the toolbar to the window level
+  QToolBar *toolBar() const { return mToolBar; }
   void cancelSupervisorMovieRecording();
 
   void modeKeyPressed(QKeyEvent *event);
@@ -166,6 +168,9 @@ private:
 
   QAction *mToggleView3DAction, *mToggleSceneTreeAction;
   QToolButton *mShowSceneTreeButton;
+  // Fluent layout only: the play pair buttons and the maximize button
+  QToolButton *mRealTimeButton, *mPauseButton, *mFastButton;
+  QToolButton *mMaximizeButton;
   QAction *mMovieAction, *mTakeScreenshotAction;
 
   QTimer *mRecordingTimer;
@@ -179,6 +184,10 @@ private:
 
   void createActions();
   QToolBar *createToolBar();
+  QToolBar *createFluentToolBar();
+  QToolButton *addToolBarButton(QAction *action, const QString &label = QString());
+  void updateFluentPlayButtons();
+  void updateView3DMask();
   void updateBlackRenderingOverlay();
   void renderABlackScreen();
   void retrieveSimulationView();

@@ -229,6 +229,8 @@ private:
   bool uploadFileExists(const QString &fileName);
   char mUploadType;
 
+  QWidget *createFluentTopArea();
+
 private slots:
   void showOnlineDocumentation(const QString &book, const QString &page = "index");
   void updateProjectPath(const QString &oldPath, const QString &newPath);

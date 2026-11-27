@@ -681,7 +681,7 @@ void WbSimulationCluster::odeNearCallback(void *data, dGeomID o1, dGeomID o2) {
   int n;
   dContact *contact;
   while (true) {
-    contactVector.reserve(maxContactPoints);
+    contactVector.resize(maxContactPoints);
     contact = contactVector.data();
     n = dCollide(o1, o2, maxContactPoints, &contact[0].geom, sizeof(dContact));
     if (n < maxContactPoints)

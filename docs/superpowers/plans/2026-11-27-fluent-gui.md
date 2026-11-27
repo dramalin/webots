@@ -68,6 +68,11 @@
   - Every other toolbar button is icon-only with a tooltip.
 - **Windows-only code:** inside `#ifdef _WIN32`. Everything else must compile on Linux and macOS.
 - **New source files:** add them to `src/webots/Makefile`. Classes with `Q_OBJECT` go in `QT_SOURCES`, the rest in `OTHER_SOURCES`. Every new file carries the Apache licence header that `tests/sources/test_license.py` checks.
+- **Build:** always build through ccache, in debug mode, during development. Run `export WEBOTS_HOME=$PWD CCACHE_BASEDIR=/home/drama/prog CCACHE_MAXSIZE=20G`, then:
+  - full build: `make -j10 debug CC="ccache gcc" CXX="ccache g++"`
+  - after C++ edits: `make -j10 -C src/webots debug CC="ccache gcc" CXX="ccache g++"`
+
+  `CCACHE_BASEDIR` lets every worktree under `/home/drama/prog` share the cache. Debug keeps `assert` active. A `release` build happens only in Task 9.
 - **Commits:** imperative mood, no `Co-Authored-By` or any Claude attribution line.
 - **Format:** C++ is formatted with `dependencies/.clang-format-9` (copied to `.clang-format` as CI does) and must pass `tests/sources/test_clang_format.py`.
 
@@ -111,7 +116,7 @@
 
   Check with `dpkg -s cmake swig libzip-dev clang-format xdotool imagemagick` that all are installed.
 - [ ] **Step 3:** Baseline build in the worktree.
-  - Run: `export WEBOTS_HOME=$PWD && make -j10 > /tmp/claude-…/build.log 2>&1` (scratchpad path).
+  - Run the full build from Global Constraints → Build, logging to the scratchpad.
   - Expected: exit 0 and `bin/webots-bin` exists.
 - [ ] **Step 4:** Baseline screenshots under the three old themes. Write a capture script, `capture.sh`, in the scratchpad (not in the repo); Task 9 reuses it.
   - Open `projects/robots/gctronic/e-puck/worlds/e-puck.wbt` with the window at 1400×900.
@@ -323,7 +328,7 @@ Steps:
   - The radio text must not be built from `objectName`; check `WbNewVersionDialog.cpp:76` and use the display name.
 - [ ] **Step 8: Robot window URL.** In `WbRobotWindow.cpp:45`, when `WbFluentStyle::isEnabled()`, append `"&theme=" + QString(WbFluentStyle::isDark() ? "fluent_dark" : "fluent_light")` to the URL, before the Safari `#random` suffix.
 - [ ] **Step 9: Build and run.**
-  - Run: `make -j10 -C src/webots`. Expected: exit 0.
+  - Run the after-C++-edits build from Global Constraints → Build. Expected: exit 0.
   - Run Webots with `General/theme=webots_fluent_dark.qss` and with `webots_night.qss`. Both start, and the Fluent one shows the new colours and icons.
 - [ ] **Step 10: Commit.** `Detect Fluent themes and make Fluent Dark the default`.
 
@@ -370,7 +375,7 @@ Steps:
   - `mSplitter` keeps its handles; the QSS makes them 8 px transparent.
   - The text editor and console docks' content widgets get `fluentCard`.
 - [ ] **Step 6: 3D view corners.** Try `view3DContainer->setMask(QRegion(rect, QRegion::Rectangle))` with an 8 px rounded `QPainterPath` region, updated in `resizeEvent`. Keep it only if the 3D view still renders, takes mouse input and resizes without artefacts (check in Step 8). Otherwise remove it and leave square corners.
-- [ ] **Step 7: Build.** `make -j10 -C src/webots`. Expected: exit 0.
+- [ ] **Step 7: Build** with the after-C++-edits command from Global Constraints. Expected: exit 0.
 - [ ] **Step 8: Run and check under Fluent Dark** (Review Focus 2 and 3):
   - The layout matches mockup C.
   - Maximizing the text editor dock hides the other panes while the toolbar strip stays; minimizing restores everything.
@@ -493,7 +498,7 @@ Steps:
 - [ ] **Step 3: Mica (Windows only).**
   - If `RtlGetVersion` reports build ≥ 22621, call `DwmSetWindowAttribute(hwnd, 38 /*DWMWA_SYSTEMBACKDROP_TYPE*/, &(int){2 /*DWMSBT_MAINWINDOW*/}, sizeof(int))`, and set `WbMainWindow` and `#fluentToolBarArea` to a transparent background (`setAttribute(Qt::WA_TranslucentBackground)` on the main window only if the spike in Task 9 proves it works; otherwise keep the solid background).
   - Keep `WbGuiApplication::setWindowsDarkMode` for Fluent Dark.
-- [ ] **Step 4: Build on Linux.** `make -j10 -C src/webots`. Expected: exit 0; `WbFluentTitleBar` compiles but isn't used.
+- [ ] **Step 4: Build on Linux** with the after-C++-edits command from Global Constraints. Expected: exit 0; `WbFluentTitleBar` compiles but isn't used.
 - [ ] **Step 5: Windows checklist.** Write the owner's test list in `docs/superpowers/plans/2026-11-27-fluent-gui-windows-checklist.md`:
   1. **Spike first:** Mica + transparent background + 3D view rendering while moving and resizing.
   2. Aero Snap; Snap Layouts on hovering maximize.
@@ -511,7 +516,7 @@ Steps:
 
 ### Task 9: Full build, screenshots, previews, checks
 
-- [ ] **Step 1: Clean build.** `make -j10` from the worktree root. Expected: exit 0.
+- [ ] **Step 1: Clean release build.** `make -j10 release CC="ccache gcc" CXX="ccache g++"` from the worktree root. Expected: exit 0.
 - [ ] **Step 2: Old themes unchanged** (Review Focus 1).
   - Capture `after-<theme>.png` for Classic, Dusk and Night exactly as in Task 0 Step 4.
   - Run `compare -metric AE before-X.png after-X.png diff.png`. Expected: 0 differing pixels, apart from the clock area of the time indicator; mask that box out.

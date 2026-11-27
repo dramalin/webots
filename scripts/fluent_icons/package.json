@@ -1,0 +1,13 @@
+{
+  "name": "webots-fluent-icons",
+  "private": true,
+  "description": "Renders the Webots Fluent icon sets from Fluent UI System Icons",
+  "type": "module",
+  "scripts": {
+    "generate": "node generate.mjs"
+  },
+  "devDependencies": {
+    "@fluentui/svg-icons": "1.1.347",
+    "@resvg/resvg-js": "2.6.2"
+  }
+}

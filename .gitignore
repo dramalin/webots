@@ -75,3 +75,13 @@ Thumbs.db
 
 # Claude.ai
 /.claude
+# >>> design-rules (managed by setup_prompts.sh)
+.claude/
+.codex/
+.gemini/
+.agents/
+.github/chatmodes
+.github/skills
+.opencode/
+.vscode/mcp.json
+# <<< design-rules

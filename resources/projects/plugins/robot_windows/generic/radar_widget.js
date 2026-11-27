@@ -36,6 +36,8 @@ RadarWidget.prototype.initialize = function() {
   this.canvas.height = this.canvas.offsetHeight - 2;
 
   this.canvasContext = this.canvas.getContext('2d');
+  if (document.documentElement.dataset.theme) // Fluent theme, see fluent_theme.js
+    this.canvasContext.strokeStyle = window.fluentThemeColor('--fluent-text-secondary');
   console.assert(this.canvasWidth === this.canvas.width);
   console.assert(this.canvasHeight === this.canvas.height);
 
@@ -78,7 +80,10 @@ RadarWidget.prototype.refreshTargets = function(targets) {
   const centerX = 0.5 * this.canvasWidth;
   const centerY = 0.5 * this.canvasHeight;
   const radius = 0.5 * Math.min(this.canvasWidth, this.canvasHeight);
-  this.canvasContext.fillStyle = '#059';
+  if (document.documentElement.dataset.theme) // Fluent theme, see fluent_theme.js
+    this.canvasContext.fillStyle = window.fluentThemeColor('--fluent-accent');
+  else
+    this.canvasContext.fillStyle = '#059';
   for (let t = 0; t < targets.length; t++) {
     const target = targets[t];
     this.canvasContext.beginPath();

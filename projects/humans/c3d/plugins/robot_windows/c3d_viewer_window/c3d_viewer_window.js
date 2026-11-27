@@ -78,6 +78,8 @@ window.changeRadius = function(virtual, radius) {
   let message = 'radius:' + radius;
   for (let i = 0; i < radiusSliders.length; i++) {
     radiusSliders[i].value = radius;
+    if (document.documentElement.dataset.theme) // the accent fill of the Fluent slider, see generic/fluent_theme.js
+      window.fluentUpdateRangeProgress(radiusSliders[i]);
     const marker = radiusSliders[i].getAttribute('marker');
     message += ':' + marker;
     document.getElementById('slider_value_' + marker).innerHTML = radius;

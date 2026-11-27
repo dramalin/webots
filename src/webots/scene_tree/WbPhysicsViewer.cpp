@@ -14,6 +14,7 @@
 
 #include "WbPhysicsViewer.hpp"
 
+#include "WbFluentStyle.hpp"
 #include "WbGuiRefreshOracle.hpp"
 #include "WbSolid.hpp"
 
@@ -32,6 +33,11 @@ WbPhysicsViewer::WbPhysicsViewer(QWidget *parent) :
   mInertiaMatrixMainLabel(new QLabel(tr("inertia matrix:"), this)) {
   void (QComboBox::*indexChangedSignal)(int) = &QComboBox::currentIndexChanged;
   QGridLayout *gridLayout = new QGridLayout(this);
+  if (WbFluentStyle::isEnabled()) {
+    setObjectName("fluentCard");
+    setAttribute(Qt::WA_StyledBackground);
+    gridLayout->setContentsMargins(12, 12, 12, 12);
+  }
 
   mIncludingExcludingDescendants->setMinimumHeight(mIncludingExcludingDescendants->sizeHint().height());
   mIncludingExcludingDescendants->insertItem(0, tr("excluding descendants"));

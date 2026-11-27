@@ -21,6 +21,7 @@
 
 #include "WbDesktopServices.hpp"
 #include "WbFileUtil.hpp"
+#include "WbFluentStyle.hpp"
 #include "WbLog.hpp"
 #include "WbPreferences.hpp"
 #include "WbStandardPaths.hpp"
@@ -42,8 +43,10 @@ void WbRobotWindow::setupPage(int port) {
   else
     windowFileName = windowFileName.mid(windowFileName.indexOf("/robot_windows"));
 
-  openOnWebBrowser("http://localhost:" + QString::number(port) + windowFileName + "?name=" + mRobot->name(),
-                   WbPreferences::instance()->value("RobotWindow/browser").toString(),
+  QString url = "http://localhost:" + QString::number(port) + windowFileName + "?name=" + mRobot->name();
+  if (WbFluentStyle::isEnabled())
+    url += "&theme=" + QString(WbFluentStyle::isDark() ? "fluent_dark" : "fluent_light");
+  openOnWebBrowser(url, WbPreferences::instance()->value("RobotWindow/browser").toString(),
                    WbPreferences::instance()->value("RobotWindow/newBrowserWindow").toBool());
 }
 

@@ -152,7 +152,7 @@ CFLAGS                    = -isystem /ucrt64/lib/libzip/include
 CXXFLAGS                  = -std=c++11 -D_USE_MATH_DEFINES
 MOC                       = /ucrt64/share/qt6/bin/moc
 MOC_FLAGS                += -D_WIN32
-LIBS                     += $(LIB_WREN) -L$(TARGET_PATH) -L/ucrt64/bin -L/ucrt64/lib -lQt6Core -lQt6Network -lQt6Gui -lQt6OpenGL -lQt6OpenGLWidgets -lQt6WebSockets -lQt6Widgets -lQt6PrintSupport -lQt6Qml -lQt6Xml -lode -lopenal -lopengl32 -liphlpapi -ld3d9 -lgdi32 -lglu32 -lOIS -ldinput8 -ldxguid -lole32 -lsapi -loleaut32 -luuid -lpico -lfreetype-6 -lopenvr_api -lassimp
+LIBS                     += $(LIB_WREN) -L$(TARGET_PATH) -L/ucrt64/bin -L/ucrt64/lib -lQt6Core -lQt6Network -lQt6Gui -lQt6OpenGL -lQt6OpenGLWidgets -lQt6WebSockets -lQt6Widgets -lQt6PrintSupport -lQt6Qml -lQt6Xml -lode -lopenal -lopengl32 -liphlpapi -ld3d9 -lgdi32 -ldwmapi -lglu32 -lOIS -ldinput8 -ldxguid -lole32 -lsapi -loleaut32 -luuid -lpico -lfreetype-6 -lopenvr_api -lassimp
 LD_FLAGS                  = -Wl,--enable-auto-import
 EXTRA_CMD                 = cp launcher/webots-bin.exe.config $(TARGET_PATH)/
 FILES_TO_REMOVE           = $(TARGET_PATH)/webots-bin.exe.config
@@ -287,6 +287,7 @@ QT_SOURCES = WbAboutBox.cpp \
   WbFieldIntSpinBox.cpp \
   WbFieldLineEdit.cpp \
   WbFindReplaceDialog.cpp \
+  WbFluentTitleBar.cpp \
   WbFieldValueRestriction.cpp \
   WbFluid.cpp \
   WbFocus.cpp \
@@ -464,6 +465,7 @@ QT_SOURCES = WbAboutBox.cpp \
   WbVisualBoundingSphere.cpp \
   WbWebotsUpdateDialog.cpp \
   WbWebotsUpdateManager.cpp \
+  WbWizardStepIndicator.cpp \
   WbWorld.cpp \
   WbWorldInfo.cpp \
   WbWrenAbstractManipulator.cpp \
@@ -504,6 +506,7 @@ OTHER_SOURCES = \
   WbEditCommand.cpp \
   WbFieldModel.cpp \
   WbFileUtil.cpp \
+  WbFluentStyle.cpp \
   WbHiddenKinematicParameters.cpp \
   WbHttpReply.cpp \
   WbIniParser.cpp \

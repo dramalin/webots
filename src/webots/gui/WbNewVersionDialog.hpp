@@ -21,7 +21,7 @@
 
 #include <QtWidgets/QDialog>
 
-#define NUMBER_OF_THEMES 3
+#define NUMBER_OF_THEMES 5
 
 class QCheckBox;
 class QLabel;

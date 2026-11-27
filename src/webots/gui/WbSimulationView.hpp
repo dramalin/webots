@@ -59,6 +59,8 @@ public:
   QAction *toggleView3DAction() const { return mToggleView3DAction; }
   QAction *toggleSceneTreeAction() const { return mToggleSceneTreeAction; }
   QAction *movieAction() const { return mMovieAction; }
+  // in the Fluent layout, WbMainWindow moves the toolbar to the window level
+  QToolBar *toolBar() const { return mToolBar; }
   void cancelSupervisorMovieRecording();
 
   void modeKeyPressed(QKeyEvent *event);
@@ -100,6 +102,9 @@ public slots:
   void disableRendering(bool disabled);
   void disableStepButton(bool disabled);
   void takeThumbnail(const QString &fileName);
+
+protected:
+  bool eventFilter(QObject *watched, QEvent *event) override;
 
 protected slots:
   void keyReleaseEvent(QKeyEvent *event) override;
@@ -166,6 +171,16 @@ private:
 
   QAction *mToggleView3DAction, *mToggleSceneTreeAction;
   QToolButton *mShowSceneTreeButton;
+  // Fluent layout only: the play pair buttons and the maximize button
+  QToolButton *mRealTimeButton, *mPauseButton, *mFastButton;
+  QToolButton *mMaximizeButton;
+  // Fluent layout only: the labelled toolbar buttons become icon-only when the labels don't fit
+  QList<QToolButton *> mFluentTextButtons;
+  bool mIsToolBarCompact;
+  int mToolBarLabelledWidth, mToolBarCompactWidth;
+  // Fluent layout only: size and decoration of the last rounded mask of the 3D view
+  QSize mView3DMaskSize;
+  bool mIsView3DMaskDecorated;
   QAction *mMovieAction, *mTakeScreenshotAction;
 
   QTimer *mRecordingTimer;
@@ -179,6 +194,12 @@ private:
 
   void createActions();
   QToolBar *createToolBar();
+  QToolBar *createFluentToolBar();
+  QToolButton *addToolBarButton(QAction *action, const QString &label = QString());
+  void updateFluentPlayButtons();
+  void updateView3DMask();
+  void updateFluentToolBarLabels();
+  void setFluentToolBarCompact(bool compact);
   void updateBlackRenderingOverlay();
   void renderABlackScreen();
   void retrieveSimulationView();

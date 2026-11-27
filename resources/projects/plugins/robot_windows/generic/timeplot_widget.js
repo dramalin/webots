@@ -52,6 +52,18 @@ function TimeplotWidget(container, basicTimeStep, autoRange, yRange, labels, dev
 
 TimeplotWidget.recordDataInBackground = false;
 
+// Under a Fluent theme (see fluent_theme.js), returns the [r, g, b] value of a colour of fluent.css, otherwise null.
+TimeplotWidget.fluentColors = {};
+TimeplotWidget.fluentColor = function(name) {
+  if (!document.documentElement.dataset.theme)
+    return null;
+  if (!TimeplotWidget.fluentColors[name]) {
+    const channels = window.fluentThemeColor(name).match(/[\d.]+/g); // 'rgb(r, g, b)' or 'rgba(r, g, b, a)'
+    TimeplotWidget.fluentColors[name] = channels.slice(0, 3).map(channel => parseFloat(channel) / 255.0);
+  }
+  return TimeplotWidget.fluentColors[name];
+};
+
 TimeplotWidget.AutoRangeType = {
   NONE: 1, // Fixed range whatever the input data.
   STRETCH: 2, // If the input data is out of the range, then strech the range to see everything.
@@ -165,7 +177,11 @@ TimeplotWidget.prototype.refresh = function() {
   gl.viewport(this.plotLeft, this.plotBottom, this.plotWidth, this.plotHeight);
   gl.scissor(this.plotLeft, this.plotBottom, this.plotWidth, this.plotHeight);
   gl.canvas.style.transform = `translate(${window.scrollX}px, ${window.scrollY}px)`;
-  gl.clearColor(1.0, 1.0, 1.0, 1.0);
+  const background = TimeplotWidget.fluentColor('--fluent-layer');
+  if (background)
+    gl.clearColor(background[0], background[1], background[2], 1.0);
+  else
+    gl.clearColor(1.0, 1.0, 1.0, 1.0);
   gl.clear(gl.COLOR_BUFFER_BIT);
 
   gl.useProgram(this.canvas.shaderProgram);
@@ -249,8 +265,11 @@ TimeplotWidget.prototype.refreshLabels = function() {
     this.xMinLabel.textContent = roundLabel(this.xOffset, this.decimals);
     this.xMaxLabel.textContent = roundLabel(this.xOffset + this.xRangeSize, this.decimals);
   }
-  if (this.slider && !this.blockSliderUpdateFlag)
+  if (this.slider && !this.blockSliderUpdateFlag) {
     this.slider.value = this.lastY;
+    if (document.documentElement.dataset.theme) // the accent fill of the Fluent slider, see fluent_theme.js
+      window.fluentUpdateRangeProgress(this.slider);
+  }
   if (this.label) {
     const v = this.lastY;
     if (v.length > 1) {
@@ -340,7 +359,7 @@ TimeplotWidget.prototype.displayHorizontalGrid = function() {
   }
   this.offsetUniform = [0, this.yRange['min']];
   gl.uniform2fv(this.canvas.offsetUniformLocation, [0, this.yRange['min']]);
-  this.drawLine(this.horizontalGrid, [0.867, 0.867, 0.867], 1.0, gl.LINES);
+  this.drawLine(this.horizontalGrid, TimeplotWidget.fluentColor('--fluent-plot-grid') || [0.867, 0.867, 0.867], 1.0, gl.LINES);
 };
 
 TimeplotWidget.prototype.computePlotRect = function() {
@@ -510,17 +529,21 @@ TimeplotWidget.prototype.updateGridConstants = function() {
 
 TimeplotWidget.prototype.decimalColorByIndex = function(i) {
   if (i < 0) // default for single line plot
-    return [0.0, 0.3333, 0.6];
+    return TimeplotWidget.fluentColor('--fluent-accent') || [0.0, 0.3333, 0.6];
+  if (i < 3 && TimeplotWidget.fluentColor('--fluent-plot-x'))
+    return TimeplotWidget.fluentColor(['--fluent-plot-x', '--fluent-plot-y', '--fluent-plot-z'][i]);
   if (i === 0)
     return [0.6667, 0.2667, 0.2667];
   if (i === 1)
     return [0.2667, 0.6667, 0.2667];
   if (i === 2)
     return [0.2667, 0.2667, 0.6667];
-  return [0.2667, 0.2667, 0.2667];
+  return TimeplotWidget.fluentColor('--fluent-plot-text') || [0.2667, 0.2667, 0.2667];
 };
 
 TimeplotWidget.prototype.labelColorByIndex = function(i) {
+  if (document.documentElement.dataset.theme) // Fluent theme, see fluent_theme.js
+    return ['var(--fluent-plot-x)', 'var(--fluent-plot-y)', 'var(--fluent-plot-z)'][i] || 'var(--fluent-text)';
   if (i === 0)
     return 'red';
   if (i === 1)

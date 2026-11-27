@@ -68,6 +68,14 @@
   - Every other toolbar button is icon-only with a tooltip.
 - **Windows-only code:** inside `#ifdef _WIN32`. Everything else must compile on Linux and macOS.
 - **New source files:** add them to `src/webots/Makefile`. Classes with `Q_OBJECT` go in `QT_SOURCES`, the rest in `OTHER_SOURCES`. Every new file carries the Apache licence header that `tests/sources/test_license.py` checks.
+- **Build:** always build through ccache, in debug mode, during development. Run `export WEBOTS_HOME=$PWD CCACHE_BASEDIR=/home/drama/prog CCACHE_MAXSIZE=20G`, then:
+  - full build: `make -j10 debug CC="ccache gcc" CXX="ccache g++"`
+  - after C++ edits: `make -j10 -C src/webots debug CC="ccache gcc" CXX="ccache g++"`
+
+  A new worktree needs `git submodule update --init` (for `src/glm` and `src/stb`) before its first build.
+
+  `CCACHE_BASEDIR` lets every worktree under `/home/drama/prog` share the cache. Debug keeps `assert` active. A `release` build happens only in Task 9.
+- **QSS box model (from the Wave 1 review):** QSS `padding` doesn't move children inside a plain `QWidget`'s layout. Set layout contents margins in C++ (for example `#fluentDialogFooter` 24/20/24/20, `#fluentSegment` 2). Any `QWidget` subclass that should show a QSS background, border or radius needs `setAttribute(Qt::WA_StyledBackground)`; a class used as a QSS type selector needs `Q_OBJECT`.
 - **Commits:** imperative mood, no `Co-Authored-By` or any Claude attribution line.
 - **Format:** C++ is formatted with `dependencies/.clang-format-9` (copied to `.clang-format` as CI does) and must pass `tests/sources/test_clang_format.py`.
 
@@ -111,7 +119,7 @@
 
   Check with `dpkg -s cmake swig libzip-dev clang-format xdotool imagemagick` that all are installed.
 - [ ] **Step 3:** Baseline build in the worktree.
-  - Run: `export WEBOTS_HOME=$PWD && make -j10 > /tmp/claude-…/build.log 2>&1` (scratchpad path).
+  - Run the full build from Global Constraints → Build, logging to the scratchpad.
   - Expected: exit 0 and `bin/webots-bin` exists.
 - [ ] **Step 4:** Baseline screenshots under the three old themes. Write a capture script, `capture.sh`, in the scratchpad (not in the repo); Task 9 reuses it.
   - Open `projects/robots/gctronic/e-puck/worlds/e-puck.wbt` with the window at 1400×900.
@@ -256,7 +264,7 @@ Steps:
   - **`test_fluent_css_scoped`:** every selector in `fluent.css` starts with `html[data-theme^="fluent"]`.
   - **`test_robot_windows_link_fluent`:**
     - `generic.html` links `fluent.css` and `fluent_theme.js`
-    - each of the 19 project HTML files links `../generic/fluent.css` and `../generic/fluent_theme.js`, before its own stylesheet
+    - each of the 19 project HTML files links `webots://resources/projects/plugins/robot_windows/generic/fluent.css` and `…/fluent_theme.js`, before its own stylesheet. Installed project windows are served at `/~WEBOTS_HOME/projects/…`, so a relative `../generic/` path does not resolve
   - **`test_generic_without_theme_unchanged`:** compare `git show main-dev:<file>` with the working copy for `generic.css`. The only allowed changes are additions inside `html[data-theme^="fluent"]` blocks: strip those blocks and the rest must equal the original.
 - [ ] **Step 2:** Run the tests. Expected: FAIL.
 - [ ] **Step 3: Write `fluent_theme.js`** (the contract above, run synchronously in `<head>`).
@@ -323,7 +331,7 @@ Steps:
   - The radio text must not be built from `objectName`; check `WbNewVersionDialog.cpp:76` and use the display name.
 - [ ] **Step 8: Robot window URL.** In `WbRobotWindow.cpp:45`, when `WbFluentStyle::isEnabled()`, append `"&theme=" + QString(WbFluentStyle::isDark() ? "fluent_dark" : "fluent_light")` to the URL, before the Safari `#random` suffix.
 - [ ] **Step 9: Build and run.**
-  - Run: `make -j10 -C src/webots`. Expected: exit 0.
+  - Run the after-C++-edits build from Global Constraints → Build. Expected: exit 0.
   - Run Webots with `General/theme=webots_fluent_dark.qss` and with `webots_night.qss`. Both start, and the Fluent one shows the new colours and icons.
 - [ ] **Step 10: Commit.** `Detect Fluent themes and make Fluent Dark the default`.
 
@@ -351,7 +359,7 @@ Steps:
   - Open, Save, Reload and Add get `Qt::ToolButtonTextBesideIcon` with the labels "Open", "Save", "Reload" and "Add node", set on the tool button, not on the shared `QAction` text.
   - All icon-only buttons must have a non-empty `toolTip()`.
   - The classic branch keeps today's code unchanged.
-- [ ] **Step 2: Play pair.** In `updatePlayButtons()`, when Fluent:
+- [ ] **Step 2: Play pair.** The accented button uses the `*_on_accent.png` icon variants (`real_time_button_on_accent`, `pause_button_on_accent`, `fast_button_on_accent`); the other button uses the normal icon. In `updatePlayButtons()`, when Fluent:
 
   | State | Accented button (`objectName` `fluentAccentButton`, `Qt::ToolButtonTextBesideIcon`) | Label |
   |---|---|---|
@@ -370,7 +378,7 @@ Steps:
   - `mSplitter` keeps its handles; the QSS makes them 8 px transparent.
   - The text editor and console docks' content widgets get `fluentCard`.
 - [ ] **Step 6: 3D view corners.** Try `view3DContainer->setMask(QRegion(rect, QRegion::Rectangle))` with an 8 px rounded `QPainterPath` region, updated in `resizeEvent`. Keep it only if the 3D view still renders, takes mouse input and resizes without artefacts (check in Step 8). Otherwise remove it and leave square corners.
-- [ ] **Step 7: Build.** `make -j10 -C src/webots`. Expected: exit 0.
+- [ ] **Step 7: Build** with the after-C++-edits command from Global Constraints. Expected: exit 0.
 - [ ] **Step 8: Run and check under Fluent Dark** (Review Focus 2 and 3):
   - The layout matches mockup C.
   - Maximizing the text editor dock hides the other panes while the toolbar strip stays; minimizing restores everything.
@@ -455,9 +463,15 @@ Steps:
   - `WbFieldEditor`'s `wrapper` gets object name `fluentCard` and 12 px contents margins.
   - The title label shows `<b>fieldName</b> · <type>` in secondary colour.
   - The three viewers get the same card treatment.
+- [ ] **Step 5b: Fix hard-coded colours.** `WbPreferencesDialog.cpp:368-375` sets `color: white` on the browser field for every non-Classic theme; under Fluent Light that is white on white. Under Fluent, don't set the colour at all and let the QSS decide. If a default button lives inside `#NodePane` or `#LoginTabs`, add matching `:default` accent rules to both Fluent themes.
 - [ ] **Step 6: Build.** Expected: exit 0.
 - [ ] **Step 7: Check under Fluent Dark.** Open Preferences, Add node, Open sample world, Find/Replace, About, a save-warning message box (edit the world, then reload) and the New world wizard (all pages). Then check that Night is unchanged.
 - [ ] **Step 8: Commit.** `Apply the Fluent dialog style to dialogs, wizards and field editors`.
+
+**Deviations (final review):**
+- `#fluentDialogTitle` styles the title label of the `QWizard` header, shared by all the pages of a wizard. `WbWizardStepIndicator::install()` finds it, once the first page is shown, as the label outside the pages whose text is the page title. The other dialogs have no title label of their own: their title stays in the window caption.
+- `#fluentMessageTitle` applies only to a message box with informative text: its main text then reads as a title above the informative text. A message box without informative text keeps `qt_msgbox_label` and the body text style.
+- The step indicator follows the wizard's path instead of the page index: the visited pages (`QWizard::visitedIds()`) are done, `currentId()` is current, and the pages after it are the ones the current choices lead to (`QWizardPage::nextId()`). A page the path skips, as the IDE page of the New controller wizard for Python, Java and MATLAB, is left out.
 
 ### Task 8: Windows custom title bar and Mica
 
@@ -493,7 +507,7 @@ Steps:
 - [ ] **Step 3: Mica (Windows only).**
   - If `RtlGetVersion` reports build ≥ 22621, call `DwmSetWindowAttribute(hwnd, 38 /*DWMWA_SYSTEMBACKDROP_TYPE*/, &(int){2 /*DWMSBT_MAINWINDOW*/}, sizeof(int))`, and set `WbMainWindow` and `#fluentToolBarArea` to a transparent background (`setAttribute(Qt::WA_TranslucentBackground)` on the main window only if the spike in Task 9 proves it works; otherwise keep the solid background).
   - Keep `WbGuiApplication::setWindowsDarkMode` for Fluent Dark.
-- [ ] **Step 4: Build on Linux.** `make -j10 -C src/webots`. Expected: exit 0; `WbFluentTitleBar` compiles but isn't used.
+- [ ] **Step 4: Build on Linux** with the after-C++-edits command from Global Constraints. Expected: exit 0; `WbFluentTitleBar` compiles but isn't used.
 - [ ] **Step 5: Windows checklist.** Write the owner's test list in `docs/superpowers/plans/2026-11-27-fluent-gui-windows-checklist.md`:
   1. **Spike first:** Mica + transparent background + 3D view rendering while moving and resizing.
   2. Aero Snap; Snap Layouts on hovering maximize.
@@ -511,7 +525,7 @@ Steps:
 
 ### Task 9: Full build, screenshots, previews, checks
 
-- [ ] **Step 1: Clean build.** `make -j10` from the worktree root. Expected: exit 0.
+- [ ] **Step 1: Clean release build.** `make -j10 release CC="ccache gcc" CXX="ccache g++"` from the worktree root. Expected: exit 0.
 - [ ] **Step 2: Old themes unchanged** (Review Focus 1).
   - Capture `after-<theme>.png` for Classic, Dusk and Night exactly as in Task 0 Step 4.
   - Run `compare -metric AE before-X.png after-X.png diff.png`. Expected: 0 differing pixels, apart from the clock area of the time indicator; mask that box out.

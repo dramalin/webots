@@ -95,13 +95,13 @@ WbPreferences::WbPreferences(const QString &companyName, const QString &applicat
 #ifdef _WIN32
   // "Monospace" isn't supported under Windows: the non-monospaced Arial font is loaded instead
   setDefault("Editor/font", "Consolas,10");
-  setDefault("General/theme", "webots_classic.qss");
+  setDefault("General/theme", "webots_fluent_dark.qss");
 #elif defined(__APPLE__)
   setDefault("Editor/font", "Courier New,14");  // "Monospace" isn't supported under MacOS
-  setDefault("General/theme", "webots_classic.qss");
+  setDefault("General/theme", "webots_fluent_dark.qss");
 #else
   setDefault("Editor/font", "Monospace, 9");
-  setDefault("General/theme", "webots_night.qss");
+  setDefault("General/theme", "webots_fluent_dark.qss");
 #endif  // "Consolas" seems to be a standard Windows monospaced font, so we use it instead
   setDefault("Internal/firstLaunch", true);
   setDefault("Movie/resolution", 6);  // 480p: 854 x 480

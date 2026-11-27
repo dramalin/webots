@@ -43,3 +43,18 @@ progress {
   margin-left: 10%;
   width: 80%;
 }
+
+/* Fluent theme (see resources/projects/plugins/robot_windows/generic/fluent.css). */
+html[data-theme^="fluent"] body {
+  background-color: var(--fluent-window);
+  color: var(--fluent-text);
+}
+html[data-theme^="fluent"] #console {
+  border: 1px solid var(--fluent-stroke);
+  border-radius: 8px;
+  background-color: var(--fluent-card);
+  color: var(--fluent-text-secondary);
+}
+html[data-theme^="fluent"] #input-check {
+  border-radius: 4px;
+}

@@ -16,6 +16,7 @@
 
 #include "WbBackground.hpp"
 #include "WbField.hpp"
+#include "WbFluentStyle.hpp"
 #include "WbGroup.hpp"
 #include "WbMFNode.hpp"
 #include "WbMultipleValue.hpp"
@@ -28,7 +29,9 @@
 #include "WbViewpoint.hpp"
 #include "WbWorldInfo.hpp"
 
+#include <QtCore/QHash>
 #include <QtGui/QPixmap>
+#include <QtWidgets/QApplication>
 
 #include <cassert>
 
@@ -158,7 +161,95 @@ QString WbTreeItem::data() const {
   }
 }
 
+// the Fluent icons are 128x128 px: scale them to 16 logical px, sharp on HiDPI screens
+static QPixmap fluentPixmap(const QString &name, qreal ratio) {
+  const int logicalSize = 16;
+  QPixmap pixmap(QString("enabledIcons:%1.png").arg(name));
+  pixmap = pixmap.scaled(logicalSize * ratio, logicalSize * ratio, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+  pixmap.setDevicePixelRatio(ratio);
+  return pixmap;
+}
+
+// icon name of the category of a node in the Fluent scene tree, from the name of its base model (PROTO instances included)
+static const QString &fluentCategoryIconName(const QString &modelName) {
+  static const QString robotName("node_robot");
+  static const QString deviceName("node_device");
+  static const QString lightName("node_light");
+  static const QString worldName("node_world");
+  static const QString jointName("node_joint");
+  static const QString geometryName("node_geometry");
+  static const QString appearanceName("node_appearance");
+  static const QString solidName("node_solid");
+  static const QString genericName("node");
+  static const QStringList lightNames = QStringList() << "DirectionalLight"
+                                                      << "PointLight"
+                                                      << "SpotLight";
+  static const QStringList worldNames = QStringList() << "WorldInfo"
+                                                      << "Viewpoint"
+                                                      << "Background"
+                                                      << "Fog";
+  static const QStringList jointNames = QStringList() << "HingeJoint"
+                                                      << "Hinge2Joint"
+                                                      << "SliderJoint"
+                                                      << "BallJoint"
+                                                      << "HingeJointParameters"
+                                                      << "Hinge2JointParameters"
+                                                      << "JointParameters"
+                                                      << "BallJointParameters";
+  static const QStringList appearanceNames = QStringList() << "Appearance"
+                                                           << "PBRAppearance"
+                                                           << "Material"
+                                                           << "ImageTexture"
+                                                           << "TextureTransform";
+  static const QStringList solidNames = QStringList() << "Transform"
+                                                      << "Group"
+                                                      << "Pose";
+
+  if (WbNodeUtilities::isRobotTypeName(modelName))
+    return robotName;
+  if (WbNodeUtilities::isDeviceTypeName(modelName))
+    return deviceName;
+  if (lightNames.contains(modelName))
+    return lightName;
+  if (worldNames.contains(modelName))
+    return worldName;
+  if (jointNames.contains(modelName))
+    return jointName;
+  if (WbNodeUtilities::isGeometryTypeName(modelName))
+    return geometryName;
+  if (appearanceNames.contains(modelName))
+    return appearanceName;
+  if (WbNodeUtilities::isSolidTypeName(modelName) || solidNames.contains(modelName))
+    return solidName;
+  return genericName;
+}
+
 const QPixmap &WbTreeItem::pixmap() const {
+  if (WbFluentStyle::isEnabled()) {
+    static QHash<QString, QPixmap> fluentPixmaps;
+    static const QPixmap emptyPixmap;
+    QString name;
+    switch (mType) {
+      case NODE:
+        name = fluentCategoryIconName(mNode->nodeModelName());
+        break;
+      case FIELD:
+        if (!isSFNode())
+          name = "field";
+        else
+          name = node() ? fluentCategoryIconName(node()->nodeModelName()) : "node";
+        break;
+      default:
+        return emptyPixmap;
+    }
+    // the highest device pixel ratio of the screens changes when a higher-DPI screen is connected
+    const qreal ratio = qApp->devicePixelRatio();
+    const QString key = QString("%1@%2").arg(name).arg(ratio);
+    if (!fluentPixmaps.contains(key))
+      fluentPixmaps.insert(key, fluentPixmap(name, ratio));
+    return fluentPixmaps[key];
+  }
+
   static const QPixmap nodePixmap("enabledIcons:node.png");
   static const QPixmap fieldPixmap("enabledIcons:field.png");
   static const QPixmap protoPixmap("enabledIcons:proto.png");

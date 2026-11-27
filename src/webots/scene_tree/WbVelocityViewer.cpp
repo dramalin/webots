@@ -14,6 +14,7 @@
 
 #include "WbVelocityViewer.hpp"
 
+#include "WbFluentStyle.hpp"
 #include "WbGuiRefreshOracle.hpp"
 #include "WbNodeUtilities.hpp"
 #include "WbSolid.hpp"
@@ -28,6 +29,11 @@ WbVelocityViewer::WbVelocityViewer(QWidget *parent) :
   mIsSelected(false),
   mRelativeToComboBox(new QComboBox(this)) {
   QVBoxLayout *vBoxLayout = new QVBoxLayout(this);
+  if (WbFluentStyle::isEnabled()) {
+    setObjectName("fluentCard");
+    setAttribute(Qt::WA_StyledBackground);
+    vBoxLayout->setContentsMargins(12, 12, 12, 12);
+  }
 
   // Relative to combo box
   mRelativeToComboBox->setMinimumHeight(mRelativeToComboBox->sizeHint().height());

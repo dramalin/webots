@@ -35,6 +35,9 @@ class WbRobot;
 class WbRobotWindow;
 class WbSimulationView;
 class WbTcpServer;
+#ifdef _WIN32
+class WbFluentTitleBar;
+#endif
 
 class QMenu;
 class QMenuBar;
@@ -48,6 +51,7 @@ class WbMainWindow : public QMainWindow {
   Q_PROPERTY(QString disabledIconPath MEMBER mDisabledIconPath READ disabledIconPath WRITE setDisabledIconPath)
   Q_PROPERTY(QString coreIconPath MEMBER mCoreIconPath READ coreIconPath WRITE setCoreIconPath)
   Q_PROPERTY(QString toolBarAlign MEMBER mToolBarAlign READ toolBarAlign WRITE setToolBarAlign)
+  Q_PROPERTY(QString layoutStyle MEMBER mLayoutStyle READ layoutStyle WRITE setLayoutStyle)
 
 public:
   explicit WbMainWindow(bool minimizedOnStart, WbTcpServer *tcpServer, QWidget *parent = NULL);
@@ -61,11 +65,13 @@ public:
   const QString &disabledIconPath() const { return mDisabledIconPath; }
   const QString &coreIconPath() const { return mCoreIconPath; }
   const QString &toolBarAlign() const { return mToolBarAlign; }
+  const QString &layoutStyle() const { return mLayoutStyle; }
 
   void setEnabledIconPath(const QString &path) { mEnabledIconPath = path; }
   void setDisabledIconPath(const QString &path) { mDisabledIconPath = path; }
   void setCoreIconPath(const QString &path) { mCoreIconPath = path; }
   void setToolBarAlign(const QString &align) { mToolBarAlign = align; }
+  void setLayoutStyle(const QString &layoutStyle) { mLayoutStyle = layoutStyle; }
 
   void restorePreferredGeometry(bool minimizedOnStart = false);
 
@@ -218,13 +224,15 @@ private:
   QHash<QString, QStringList> mTemporaryProtoPerspectives;
 
   // QSS properties
-  QString mEnabledIconPath, mDisabledIconPath, mCoreIconPath, mToolBarAlign;
+  QString mEnabledIconPath, mDisabledIconPath, mCoreIconPath, mToolBarAlign, mLayoutStyle;
 
   WbTcpServer *mTcpServer;
   bool mSaveLocally;
 
   bool uploadFileExists(const QString &fileName);
   char mUploadType;
+
+  QWidget *createFluentTopArea();
 
 private slots:
   void showOnlineDocumentation(const QString &book, const QString &page = "index");
@@ -247,6 +255,17 @@ private slots:
   void prepareNodeRegeneration(WbNode *node);
   void discardNodeRegeneration() { finalizeNodeRegeneration(NULL); }
   void finalizeNodeRegeneration(WbNode *node);
+
+#ifdef _WIN32
+protected:
+  void changeEvent(QEvent *event) override;
+  // Fluent layout: removes the native caption and gives its behaviour to the Fluent title bar
+  bool nativeEvent(const QByteArray &eventType, void *message, qintptr *result) override;
+
+private:
+  WbFluentTitleBar *mFluentTitleBar;  // NULL unless a Fluent theme is loaded
+  void installFluentWindowFrame();
+#endif
 };
 
 #endif

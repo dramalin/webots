@@ -19,6 +19,7 @@
 #include "WbContextMenuGenerator.hpp"
 #include "WbControlledWorld.hpp"
 #include "WbDockTitleBar.hpp"
+#include "WbFluentStyle.hpp"
 #include "WbLog.hpp"
 #include "WbMainWindow.hpp"
 #include "WbMessageBox.hpp"
@@ -41,15 +42,20 @@
 #include "WbWorld.hpp"
 #include "WbWorldInfo.hpp"
 
+#include <QtCore/QCoreApplication>
 #include <QtCore/QFileInfo>
 #include <QtCore/QTimer>
 #include <QtGui/QAction>
 #include <QtGui/QImage>
+#include <QtGui/QPainterPath>
+#include <QtGui/QPlatformSurfaceEvent>
+#include <QtGui/QRegion>
 #include <QtGui/QResizeEvent>
 #include <QtWidgets/QFileDialog>
 #include <QtWidgets/QMenu>
 #include <QtWidgets/QSlider>
 #include <QtWidgets/QSplitter>
+#include <QtWidgets/QStyle>
 #include <QtWidgets/QToolBar>
 #include <QtWidgets/QToolButton>
 #include <QtWidgets/QVBoxLayout>
@@ -61,11 +67,20 @@ WbSimulationView::WbSimulationView(QWidget *parent, const QString &toolBarAlign)
   QWidget(parent),
   mIsScreenshotRequestedFromGui(false),
   mIsDecorationVisible(true),
+  mPlayAnchor(NULL),
   mToolBarExtensionMenu(NULL),
   mSelection(new WbSelection()),
   mSplitter(new QSplitter()),
   mSceneTree(new WbSceneTree(mSplitter)),
   mSplitterStatus(0),
+  mRealTimeButton(NULL),
+  mPauseButton(NULL),
+  mFastButton(NULL),
+  mMaximizeButton(NULL),
+  mIsToolBarCompact(false),
+  mToolBarLabelledWidth(0),
+  mToolBarCompactWidth(0),
+  mIsView3DMaskDecorated(false),
   mSupervisorMovieRecordingEnabled(false) {
   // add container widget to 'hide' the black window by forcing it to
   // have the same position of the rendering window
@@ -107,7 +122,7 @@ WbSimulationView::WbSimulationView(QWidget *parent, const QString &toolBarAlign)
   // main objects
   createActions();
   mTitleBar = new WbDockTitleBar(false, this);
-  mToolBar = createToolBar();
+  mToolBar = WbFluentStyle::isEnabled() ? createFluentToolBar() : createToolBar();
   mNeedToRestoreBlackRenderingOverlay = false;
   mNeedToRestoreRendering = false;
 
@@ -115,13 +130,30 @@ WbSimulationView::WbSimulationView(QWidget *parent, const QString &toolBarAlign)
   QVBoxLayout *vlayout = new QVBoxLayout(this);
   vlayout->setSpacing(0);
   vlayout->setContentsMargins(0, 0, 0, 0);
-  vlayout->addWidget(mTitleBar, 0);
-  if (toolBarAlign == "center") {
-    QHBoxLayout *hlayout = new QHBoxLayout();
-    hlayout->addWidget(mToolBar);
-    vlayout->addLayout(hlayout, 0);
-  } else  // assuming left alignment
-    vlayout->addWidget(mToolBar);
+  if (WbFluentStyle::isEnabled()) {
+    // the toolbar moves to the window level (WbMainWindow) and its maximize button replaces the title bar;
+    // the scene tree and the 3D view become two cards separated by the splitter handle
+    mTitleBar->hide();
+    mSceneTree->setObjectName("fluentCard");
+    mSceneTree->setAttribute(Qt::WA_StyledBackground);
+    mSceneTree->layout()->setContentsMargins(4, 4, 4, 4);
+    view3DVideoResizeWidget->setObjectName("fluentCard");
+    view3DVideoResizeWidget->setAttribute(Qt::WA_StyledBackground);
+    // the native 3D window can't be rounded by the style sheet: clip it to the card corners when its size changes
+    // (not on WbView3D::resized, which every expose emits: on Windows, setting the mask exposes the window again)
+    mView3DContainer->installEventFilter(this);
+    mView3D->installEventFilter(this);
+    // the labelled buttons become icon-only when the toolbar is too narrow
+    mToolBar->installEventFilter(this);
+  } else {
+    vlayout->addWidget(mTitleBar, 0);
+    if (toolBarAlign == "center") {
+      QHBoxLayout *hlayout = new QHBoxLayout();
+      hlayout->addWidget(mToolBar);
+      vlayout->addLayout(hlayout, 0);
+    } else  // assuming left alignment
+      vlayout->addWidget(mToolBar);
+  }
   vlayout->addWidget(mSplitter, 1);
 
   const WbSimulationState *state = WbSimulationState::instance();
@@ -278,6 +310,137 @@ QToolBar *WbSimulationView::createToolBar() {
   return mToolBar;
 }
 
+QToolButton *WbSimulationView::addToolBarButton(QAction *action, const QString &label) {
+  mToolBar->addAction(action);
+  QToolButton *button = static_cast<QToolButton *>(mToolBar->widgetForAction(action));
+  if (label.isEmpty())
+    button->setObjectName("menuButton");
+  else {
+    // the tool button shows the icon text: the menus keep the action text
+    action->setIconText(label);
+    button->setObjectName("fluentTextButton");
+    button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    mFluentTextButtons.append(button);
+  }
+  return button;
+}
+
+static QWidget *createToolBarSpacer(QWidget *parent) {
+  QWidget *spacer = new QWidget(parent);
+  spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+  return spacer;
+}
+
+QToolBar *WbSimulationView::createFluentToolBar() {
+  mToolBar = new QToolBar(this);
+  // the Fluent button style sizes the icons to 16 px
+  mToolBar->setIconSize(QSize(16, 16));
+  mToolBarExtensionMenu = mToolBar->findChild<QMenu *>();
+  connect(mToolBarExtensionMenu, &QMenu::aboutToShow, this, &WbSimulationView::hideInappropriateToolBarItems);
+
+  WbActionManager *manager = WbActionManager::instance();
+
+  // left: files and nodes
+  mToolBar->addWidget(mShowSceneTreeButton);
+  addToolBarButton(manager->action(WbAction::OPEN_WORLD), tr("Open"));
+  addToolBarButton(manager->action(WbAction::SAVE_WORLD), tr("Save"));
+  addToolBarButton(manager->action(WbAction::RELOAD_WORLD), tr("Reload"));
+  mToolBar->addSeparator();
+  addToolBarButton(manager->action(WbAction::ADD_NEW), tr("Add node"));
+
+  // centre: the play group, then the time and speed
+  mToolBar->addWidget(createToolBarSpacer(mToolBar));
+  QWidget *segment = new QWidget(mToolBar);
+  segment->setObjectName("fluentSegment");
+  segment->setAttribute(Qt::WA_StyledBackground);
+  QHBoxLayout *segmentLayout = new QHBoxLayout(segment);
+  segmentLayout->setContentsMargins(2, 2, 2, 2);
+  segmentLayout->setSpacing(2);
+  // the three play buttons stay in the group; updateFluentPlayButtons() shows two of them
+  const QList<WbAction::WbActionKind> segmentActions = {WbAction::RESET_SIMULATION, WbAction::STEP, WbAction::REAL_TIME,
+                                                        WbAction::PAUSE, WbAction::FAST};
+  foreach (const WbAction::WbActionKind kind, segmentActions) {
+    QAction *action = manager->action(kind);
+    QToolButton *button = new QToolButton(segment);
+    button->setDefaultAction(action);
+    button->setObjectName("menuButton");
+    button->setIconSize(mToolBar->iconSize());
+    button->setFocusPolicy(Qt::NoFocus);
+    segmentLayout->addWidget(button);
+    if (kind == WbAction::REAL_TIME)
+      mRealTimeButton = button;
+    else if (kind == WbAction::PAUSE)
+      mPauseButton = button;
+    else if (kind == WbAction::FAST)
+      mFastButton = button;
+  }
+  manager->action(WbAction::REAL_TIME)->setIconText(tr("Run"));
+  manager->action(WbAction::PAUSE)->setIconText(tr("Pause"));
+  mToolBar->addWidget(segment);
+  mToolBar->addWidget(new WbSimulationStateIndicator(mToolBar));
+  mToolBar->addWidget(createToolBarSpacer(mToolBar));
+
+  updatePlayButtons();
+  connect(WbApplication::instance(), &WbApplication::postWorldLoaded, this, &WbSimulationView::updatePlayButtons);
+  connect(WbSimulationState::instance(), &WbSimulationState::modeChanged, this, &WbSimulationView::updatePlayButtons);
+  // a tool button resets its icon from its action whenever the action changes (for example when it is enabled)
+  connect(manager->action(WbAction::REAL_TIME), &QAction::changed, this, &WbSimulationView::updatePlayButtons);
+  connect(manager->action(WbAction::PAUSE), &QAction::changed, this, &WbSimulationView::updatePlayButtons);
+  connect(manager->action(WbAction::FAST), &QAction::changed, this, &WbSimulationView::updatePlayButtons);
+
+  // right: rendering, recording, sound and viewpoint
+  addToolBarButton(manager->action(WbAction::RENDERING));
+  WbActionManager::instance()->updateRenderingButton();
+  connect(WbSimulationState::instance(), &WbSimulationState::renderingStateChanged, this, &WbSimulationView::updateRendering);
+
+  addToolBarButton(mTakeScreenshotAction);
+  addToolBarButton(mMovieAction);
+  addToolBarButton(manager->action(WbAction::ANIMATION));
+
+  QAction *action = mSoundAnchor = new QAction(this);  // anchor to help replacing actions
+  mToolBar->addAction(action);
+  mToolBar->widgetForAction(action)->setObjectName("invisibleButton");
+  mToolBar->widgetForAction(action)->setVisible(false);
+  mSoundVolumeSlider = new QSlider(Qt::Horizontal, this);
+  if (WbPreferences::instance()->value("Sound/mute", false).toBool())
+    mSoundVolumeSlider->setSliderPosition(0);
+  else
+    mSoundVolumeSlider->setSliderPosition(WbPreferences::instance()->value("Sound/volume", 80).toInt());
+  mSoundVolumeSlider->setFocusPolicy(Qt::ClickFocus);
+  mSoundVolumeSlider->setFixedWidth(102);
+  mToolBar->addWidget(mSoundVolumeSlider);
+  connect(mSoundVolumeSlider, &QSlider::valueChanged, this, &WbSimulationView::updateSoundVolume);
+  updateSoundButtons();
+
+  addToolBarButton(manager->action(WbAction::RESTORE_VIEWPOINT));
+  QToolButton *viewMenuButton = addToolBarButton(manager->action(WbAction::VIEW_MENU));
+  viewMenuButton->setPopupMode(QToolButton::InstantPopup);
+  QMenu *viewMenu = new QMenu(viewMenuButton);
+  viewMenu->addAction(manager->action(WbAction::EAST_VIEW));
+  viewMenu->addAction(manager->action(WbAction::WEST_VIEW));
+  viewMenu->addAction(manager->action(WbAction::NORTH_VIEW));
+  viewMenu->addAction(manager->action(WbAction::SOUTH_VIEW));
+  viewMenu->addAction(manager->action(WbAction::TOP_VIEW));
+  viewMenu->addAction(manager->action(WbAction::BOTTOM_VIEW));
+  viewMenuButton->setMenu(viewMenu);
+
+  // the simulation view title bar is hidden: its maximize button moves here
+  mMaximizeButton = new QToolButton(mToolBar);
+  mMaximizeButton->setObjectName("menuButton");
+  mMaximizeButton->setFocusPolicy(Qt::ClickFocus);
+  mMaximizeButton->setIconSize(mToolBar->iconSize());
+  connect(mMaximizeButton, &QToolButton::clicked, this, [this]() {
+    if (mTitleBar->isMaximized())
+      emit needsMinimize();
+    else
+      emit needsMaximize();
+  });
+  mToolBar->addWidget(mMaximizeButton);
+  setMaximized(false);
+
+  return mToolBar;
+}
+
 void WbSimulationView::createActions() {
   QAction *action;
 
@@ -332,6 +495,11 @@ void WbSimulationView::createActions() {
 
 void WbSimulationView::setMaximized(bool maximized) {
   mTitleBar->setMaximized(maximized);
+  if (mMaximizeButton) {
+    mMaximizeButton->setIcon(
+      QIcon(maximized ? "enabledIcons:dock_minimize_button.png" : "enabledIcons:dock_maximize_button.png"));
+    mMaximizeButton->setToolTip(maximized ? tr("Restore the simulation view.") : tr("Maximize the simulation view."));
+  }
 }
 
 void WbSimulationView::setDecorationVisible(bool visible) {
@@ -345,8 +513,95 @@ void WbSimulationView::setDecorationVisible(bool visible) {
 
   mSceneTree->setVisible(visible);
   mToolBar->setVisible(visible);
-  mTitleBar->setVisible(visible);
+  mTitleBar->setVisible(visible && !WbFluentStyle::isEnabled());
   mIsDecorationVisible = visible;
+  if (WbFluentStyle::isEnabled())
+    updateView3DMask();
+}
+
+void WbSimulationView::updateView3DMask() {
+  const QSize size = mView3DContainer->size();
+  // set the mask only when it changes: on Windows, setting it repaints the native window
+  if (size == mView3DMaskSize && mIsDecorationVisible == mIsView3DMaskDecorated)
+    return;
+  mView3DMaskSize = size;
+  mIsView3DMaskDecorated = mIsDecorationVisible;
+  // full screen shows the 3D view without its card
+  if (!mIsDecorationVisible) {
+    mView3D->setMask(QRegion());
+    return;
+  }
+  QPainterPath path;
+  path.addRoundedRect(QRectF(QPointF(0, 0), size), 8, 8);
+  mView3D->setMask(QRegion(path.toFillPolygon().toPolygon()));
+}
+
+bool WbSimulationView::eventFilter(QObject *watched, QEvent *event) {
+  // Fluent layout only: the watched objects are the 3D view, its container and the toolbar
+  if (watched == mView3DContainer && event->type() == QEvent::Resize) {
+    // the container already has its new size, and resizes the 3D window to it after this event
+    updateView3DMask();
+  } else if (watched == mView3D && event->type() == QEvent::PlatformSurface &&
+             static_cast<QPlatformSurfaceEvent *>(event)->surfaceEventType() == QPlatformSurfaceEvent::SurfaceCreated) {
+    // a new native window doesn't have the mask yet
+    mView3DMaskSize = QSize();
+    updateView3DMask();
+  } else if (watched == mToolBar && (event->type() == QEvent::Resize || event->type() == QEvent::LayoutRequest))
+    updateFluentToolBarLabels();
+  return QWidget::eventFilter(watched, event);
+}
+
+void WbSimulationView::updateFluentToolBarLabels() {
+  // hysteresis: the labels come back only when they fit with some room, so that resizing doesn't make them blink
+  static const int LABELS_HYSTERESIS = 24;
+  if (!mToolBar->isVisible())
+    return;  // not in its final place yet, or hidden in full screen
+  if (mToolBarCompactWidth == 0) {
+    // the first time the toolbar is laid out (polished by the style sheet): the window can't be narrower than the
+    // icon-only toolbar, which then never needs the extension menu
+    const bool wasCompact = mIsToolBarCompact;
+    setFluentToolBarCompact(true);
+    mToolBarCompactWidth = mToolBar->sizeHint().width();
+    setFluentToolBarCompact(false);
+    mToolBarLabelledWidth = mToolBar->sizeHint().width();
+    setFluentToolBarCompact(wasCompact);
+    QWidget *mainWindow = mToolBar->window();
+    const QMargins margins = mainWindow->contentsMargins();
+    // the time and speed labels may get wider while the simulation runs
+    const int headroom = 8;
+    mainWindow->setMinimumWidth(
+      qMax(mainWindow->minimumSizeHint().width(), mToolBarCompactWidth + margins.left() + margins.right() + headroom));
+  }
+  const int width = mToolBar->width();
+  if (!mIsToolBarCompact) {
+    // the width of the labels changes with the Run and Pause labels
+    mToolBarLabelledWidth = mToolBar->sizeHint().width();
+    if (width < mToolBarLabelledWidth)
+      setFluentToolBarCompact(true);
+  } else if (width >= mToolBarLabelledWidth + LABELS_HYSTERESIS)
+    setFluentToolBarCompact(false);
+}
+
+void WbSimulationView::setFluentToolBarCompact(bool compact) {
+  if (compact == mIsToolBarCompact)
+    return;
+  mIsToolBarCompact = compact;
+  // the style sheet packs the buttons of a compact toolbar closer, and its volume slider is shorter
+  mToolBar->setProperty("compact", compact);
+  mToolBar->style()->unpolish(mToolBar);
+  mToolBar->style()->polish(mToolBar);
+  // QToolBar reads its spacing and margins from the style on a style change only
+  QEvent styleChange(QEvent::StyleChange);
+  QCoreApplication::sendEvent(mToolBar, &styleChange);
+  mSoundVolumeSlider->setFixedWidth(compact ? 64 : 102);
+  const Qt::ToolButtonStyle labelStyle = compact ? Qt::ToolButtonIconOnly : Qt::ToolButtonTextBesideIcon;
+  foreach (QToolButton *button, mFluentTextButtons)
+    button->setToolButtonStyle(labelStyle);
+  const QList<QToolButton *> playButtons = {mRealTimeButton, mPauseButton, mFastButton};
+  foreach (QToolButton *button, playButtons) {
+    if (button->objectName() == "fluentAccentButton")
+      button->setToolButtonStyle(labelStyle);
+  }
 }
 
 bool WbSimulationView::isSceneTreeButtonStatusVisible() const {
@@ -946,6 +1201,11 @@ void WbSimulationView::disableStepButton(bool disabled) {
 }
 
 void WbSimulationView::updatePlayButtons() {
+  if (WbFluentStyle::isEnabled()) {
+    updateFluentPlayButtons();
+    return;
+  }
+
   mToolBar->setUpdatesEnabled(false);
 
   WbActionManager *manager = WbActionManager::instance();
@@ -990,6 +1250,31 @@ void WbSimulationView::updatePlayButtons() {
   mToolBar->update();
 
   mToolBar->setUpdatesEnabled(true);
+}
+
+void WbSimulationView::updateFluentPlayButtons() {
+  // same pair as the classic toolbar; the button that starts or stops the simulation is accented and labelled
+  const WbSimulationState::Mode mode = WbSimulationState::instance()->mode();
+  QToolButton *accentButton =
+    mode == WbSimulationState::REALTIME || mode == WbSimulationState::FAST ? mPauseButton : mRealTimeButton;
+  QToolButton *otherButton = mode == WbSimulationState::FAST ? mRealTimeButton : mFastButton;
+  const QList<QToolButton *> buttons = {mRealTimeButton, mPauseButton, mFastButton};
+  foreach (QToolButton *button, buttons) {
+    const bool isAccent = button == accentButton;
+    button->setVisible(isAccent || button == otherButton);
+    button->setObjectName(isAccent ? "fluentAccentButton" : "menuButton");
+    button->setToolButtonStyle(isAccent && !mIsToolBarCompact ? Qt::ToolButtonTextBesideIcon : Qt::ToolButtonIconOnly);
+    QIcon icon = button->defaultAction()->icon();
+    if (isAccent) {
+      const QString name = button == mPauseButton ? "pause_button" : "real_time_button";
+      icon = QIcon(QString("enabledIcons:%1_on_accent.png").arg(name));
+    }
+    button->setIcon(icon);
+    button->style()->unpolish(button);
+    button->style()->polish(button);
+  }
+  // the Run and Pause labels don't have the same width
+  updateFluentToolBarLabels();
 }
 
 void WbSimulationView::updateRendering() {
@@ -1124,6 +1409,11 @@ void WbSimulationView::keyReleaseEvent(QKeyEvent *event) {
 }
 
 void WbSimulationView::hideEvent(QHideEvent *event) {
+  // the window-level maximize and scene tree buttons must not act on a hidden view while another dock is maximized
+  if (mMaximizeButton) {
+    mMaximizeButton->setEnabled(false);
+    mShowSceneTreeButton->setEnabled(false);
+  }
   mLastSize = size();
   mSplitterStatus = mToggleSceneTreeAction->isChecked() ? SCENE_TREE_VISIBLE : 0;
   mSplitterStatus = mSplitterStatus | (mToggleView3DAction->isChecked() ? VIEW_3D_VISIBLE : 0);
@@ -1134,6 +1424,10 @@ void WbSimulationView::hideEvent(QHideEvent *event) {
 }
 
 void WbSimulationView::showEvent(QShowEvent *event) {
+  if (mMaximizeButton) {
+    mMaximizeButton->setEnabled(true);
+    mShowSceneTreeButton->setEnabled(true);
+  }
   if (mToggleSceneTreeAction->isChecked() || mToggleView3DAction->isChecked())
     return;
 

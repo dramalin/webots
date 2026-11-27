@@ -81,7 +81,6 @@ void WbLidar::init() {
   mActualFieldOfView = mFieldOfView->value();
   mIsActuallyRotating = mType->value().startsWith('r', Qt::CaseInsensitive);
 
-
   // backward compatibility
   WbSFBool *sphericalField = findSFBool("spherical");
   if (!sphericalField->value()) {  // Deprecated in Webots R2023

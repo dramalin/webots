@@ -99,7 +99,8 @@ def generate_sensors():
     for index in range(4):
         devices.append('    Camera { name "camera_%d" width 640 height 480 rotation 0 0 1 %f }\n' % (index, index * 1.5708))
     devices.append('    Camera { name "camera_spherical" width 640 height 480 projection "spherical" fieldOfView 4.71 }\n')
-    devices.append('    Lidar { name "lidar" numberOfLayers 4 horizontalResolution 1024 fieldOfView 6.28 verticalFieldOfView 0.4 }\n')
+    devices.append('    Lidar { name "lidar" numberOfLayers 4 horizontalResolution 1024 fieldOfView 6.28 '
+                   'verticalFieldOfView 0.4 }\n')
     scene = []
     for index in range(150):
         scene.append('''Solid {

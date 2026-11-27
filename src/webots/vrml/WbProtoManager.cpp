@@ -237,24 +237,36 @@ QString WbProtoManager::findExternProtoDeclarationInFile(const QString &url, con
   if (url.isEmpty())
     return QString();
 
-  QFile file(WbUrl::isWeb(url) ? WbNetwork::instance()->get(url) : url);
+  const QString path = WbUrl::isWeb(url) ? WbNetwork::instance()->get(url) : url;
+  const QFileInfo fileInfo(path);
+  const QHash<QString, ExternProtoFileCache>::const_iterator cached = mExternProtoFileCache.constFind(path);
+  if (cached != mExternProtoFileCache.constEnd() && cached->lastModified == fileInfo.lastModified() &&
+      cached->size == fileInfo.size())
+    return cached->urlByModelName.value(modelName);
+
+  QFile file(path);
   if (!file.open(QIODevice::ReadOnly)) {
     WbLog::error(tr("Could not search for EXTERNPROTO declarations in '%1' because the file is not readable.").arg(url));
+    mExternProtoFileCache.remove(path);
     return QString();
   }
-  QString identifier = modelName;
-  identifier.replace("+", "\\+").replace("-", "\\-").replace("_", "\\_");
-  const QString regex = QString("^\\s*(?:IMPORTABLE\\s+)?EXTERNPROTO\\s+\"(.*(?:/|\\\\|(?<=\"))%1\\.proto)\"").arg(identifier);
-  const QRegularExpression re(regex, QRegularExpression::MultilineOption);
-  QRegularExpressionMatchIterator it = re.globalMatch(file.readAll());
 
+  static const QRegularExpression re("^\\s*(?:IMPORTABLE\\s+)?EXTERNPROTO\\s+\"([^\"]*\\.proto)\"",
+                                     QRegularExpression::MultilineOption);
+  ExternProtoFileCache cache;
+  cache.lastModified = fileInfo.lastModified();
+  cache.size = fileInfo.size();
+  QRegularExpressionMatchIterator it = re.globalMatch(QString::fromUtf8(file.readAll()));
   while (it.hasNext()) {
-    const QRegularExpressionMatch match = it.next();
-    if (match.hasMatch())
-      return match.captured(1);
+    const QString declaredUrl = it.next().captured(1);
+    const QString baseName = declaredUrl.mid(qMax(declaredUrl.lastIndexOf('/'), declaredUrl.lastIndexOf('\\')) + 1);
+    const QString declaredName = baseName.left(baseName.size() - 6);  // strips ".proto"
+    // the first declaration of a model name wins
+    if (!cache.urlByModelName.contains(declaredName))
+      cache.urlByModelName.insert(declaredName, declaredUrl);
   }
-
-  return QString();
+  mExternProtoFileCache.insert(path, cache);
+  return cache.urlByModelName.value(modelName);
 }
 
 QMap<QString, QString> WbProtoManager::undeclaredProtoNodes(const QString &filename) {

@@ -1045,9 +1045,9 @@ QToolTip {
 
 /* Font: windows, popups and text widgets. Not on QWidget: a style sheet font overrides setFont(), and the text
    editor (WbTextBuffer) and console (QPlainTextEdit#ConsoleEdit) set the user's editor font. */
-QMainWindow, QDialog, QDockWidget, QMenu, QMenuBar, QToolTip, QLabel, QPushButton, QToolButton, QCheckBox, QRadioButton,
+QMainWindow, QDialog, QDockWidget, QMenu, QMenuBar, QStatusBar, QToolTip, QLabel, QPushButton, QToolButton, QCheckBox, QRadioButton,
 QLineEdit, QComboBox, QAbstractSpinBox, QTabBar, QTreeView, QListView, QHeaderView, QGroupBox {
-  font-family: "Segoe UI Variable Text", "Segoe UI";
+  font-family: "Segoe UI Variable Text", "Segoe UI", "Noto Sans CJK TC DemiLight", "Microsoft JhengHei UI", "PingFang TC";
 }
 
 /* window-level toolbar strip */

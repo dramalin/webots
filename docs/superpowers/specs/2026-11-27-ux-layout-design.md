@@ -51,7 +51,7 @@ The Fluent restyle (`2026-11-27-fluent-gui-design.md`) changed how the main wind
 - **Bottom panel:** the text editor dock moves to `Qt::BottomDockWidgetArea` and is tabified with the consoles. The console tab is in front by default. Opening a file in the text editor (from the inspector, the tree context menu or File > Open) raises the editor tab. Default height about 220 px.
 - **The mockup shows a "Build output" tab.** Build output already goes to the console, so there is no third tab.
 - Docks keep their float, close, restore and resize behaviour.
-- The default sizes give the 3D view at least half the window at 1400×900.
+- The default sizes give the 3D view about half the window width and about a third of its area at 1400×900 (today: 15% of the area). Half the area is out of reach with the tree, a 400 px inspector and a 220 px bottom panel all showing.
 
 ### 2. Saved layouts
 
@@ -175,7 +175,7 @@ The inspector shows the node selected in the scene tree or the 3D view.
 
 - **Build:** `make -j$(nproc)` with no new warnings.
 - **Screenshots:** 1400×900 under Xvfb, using the recipe in the handoff note, on the e-puck world with E-puck selected:
-  - **Fluent Dark and Fluent Light, in en and zh_TW:** check them against the mockup. The 3D view must take at least 50% of the window, and the tree must keep its height when a node is selected.
+  - **Fluent Dark and Fluent Light, in en and zh_TW:** check them against the mockup. The 3D view must take about half the window width and at least 30% of its area, and the tree must keep its height when a node is selected.
   - **A profile whose saved theme is `webots_night.qss`, and one with `webots_classic.qss`:** Webots starts in Fluent Dark and Fluent Light respectively.
 - **Behaviour:**
   - Edit a float, a vector, a rotation, a bool, a string and a colour from the inspector. Each change must reach the 3D view, undo with Ctrl+Z, and survive a save and reload.

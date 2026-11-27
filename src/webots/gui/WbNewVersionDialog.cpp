@@ -16,6 +16,7 @@
 
 #include "WbApplicationInfo.hpp"
 #include "WbDesktopServices.hpp"
+#include "WbFluentStyle.hpp"
 #include "WbPreferences.hpp"
 #include "WbStandardPaths.hpp"
 #include "WbVersion.hpp"
@@ -154,6 +155,13 @@ WbNewVersionDialog::WbNewVersionDialog() {
   setLayout(vBoxLayout);
   connect(startButton, &QPushButton::clicked, this, &WbNewVersionDialog::startButtonPressed);
   updatePreview();
+
+  if (WbFluentStyle::isEnabled()) {
+    // the wrapped theme descriptions need their height-for-width: open at the height that fits them at the hinted width,
+    // otherwise the layout squeezes the rows and clips the second line of every description
+    const int dialogWidth = sizeHint().width();
+    resize(dialogWidth, qMax(sizeHint().height(), vBoxLayout->totalHeightForWidth(dialogWidth)));
+  }
 }
 
 void WbNewVersionDialog::updatePreview() {

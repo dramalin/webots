@@ -160,7 +160,7 @@ void WbFieldEditor::setTitle(const QString &title) {
   else if (WbFluentStyle::isEnabled())
     mTitleLabel->setText(title);
   else
-    mTitleLabel->setText("Selection: " + title);
+    mTitleLabel->setText(tr("Selection: ") + title);
 }
 
 QWidget *WbFieldEditor::lastEditorWidget() {

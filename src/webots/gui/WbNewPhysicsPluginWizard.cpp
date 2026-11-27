@@ -15,10 +15,12 @@
 #include "WbNewPhysicsPluginWizard.hpp"
 
 #include "WbFileUtil.hpp"
+#include "WbFluentStyle.hpp"
 #include "WbLineEdit.hpp"
 #include "WbMessageBox.hpp"
 #include "WbProject.hpp"
 #include "WbStandardPaths.hpp"
+#include "WbWizardStepIndicator.hpp"
 
 #include <QtGui/QRegularExpressionValidator>
 
@@ -36,6 +38,11 @@ enum { INTRO, LANGUAGE, NAME, CONCLUSION };
 
 WbNewPhysicsPluginWizard::WbNewPhysicsPluginWizard(QWidget *parent) : QWizard(parent) {
   mNeedsEdit = false;
+  if (WbFluentStyle::isEnabled()) {
+    setWizardStyle(QWizard::ModernStyle);
+    setSideWidget(NULL);
+    setOption(QWizard::NoBackButtonOnStartPage, false);
+  }
 
   addPage(createIntroPage());
   addPage(createLanguagePage());
@@ -45,6 +52,8 @@ WbNewPhysicsPluginWizard::WbNewPhysicsPluginWizard(QWidget *parent) : QWizard(pa
   setOption(QWizard::NoCancelButton, false);
   setOption(QWizard::CancelButtonOnLeft, true);
   setWindowTitle(tr("Create a new physics plugin"));
+  if (WbFluentStyle::isEnabled())
+    WbWizardStepIndicator::install(this);
 }
 
 void WbNewPhysicsPluginWizard::updateUI() {

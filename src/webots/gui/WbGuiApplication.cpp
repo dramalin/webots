@@ -51,6 +51,7 @@
 #include <QtCore/QUrl>
 #include <QtGui/QFontDatabase>
 #include <QtGui/QScreen>
+#include <QtWidgets/QDialog>
 
 #ifdef __APPLE__
 #include <QtGui/QFileOpenEvent>
@@ -563,12 +564,24 @@ static void setDarkTitlebar(HWND hwnd) {
 }
 #endif  // _WIN32
 
+bool WbGuiApplication::eventFilter(QObject *object, QEvent *event) {
+  // Fluent only: lay out every dialog (message boxes, wizards and file dialogs included) the first time it is shown
+  if (event->type() == QEvent::Show && WbFluentStyle::isEnabled()) {
+    QDialog *dialog = qobject_cast<QDialog *>(object);
+    if (dialog)
+      WbFluentStyle::decorateDialog(dialog);
+  }
+  return QApplication::eventFilter(object, event);
+}
+
 void WbGuiApplication::updateStyleSheet() {
   mThemeLoaded = WbPreferences::instance()->value("General/theme").toString();
   WbFluentStyle::setEnabled(mThemeLoaded.startsWith("webots_fluent_"));
   WbFluentStyle::setDark(mThemeLoaded == "webots_fluent_dark.qss");
   // the Fluent themes style Qt's own file dialogs instead of the native ones
   QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs, WbFluentStyle::isEnabled());
+  if (WbFluentStyle::isEnabled())
+    installEventFilter(this);  // installing it again just moves it to the front of the filters
   QFile qssFile(WbStandardPaths::resourcesPath() + mThemeLoaded);
   QString styleSheet;
   if (qssFile.open(QFile::ReadOnly))

@@ -16,6 +16,7 @@
 
 #include "WbApplication.hpp"
 #include "WbDesktopServices.hpp"
+#include "WbFluentStyle.hpp"
 #include "WbLineEdit.hpp"
 #include "WbMessageBox.hpp"
 #include "WbNetwork.hpp"
@@ -365,7 +366,8 @@ QWidget *WbPreferencesDialog::createGeneralTab() {
   mBrowserProgram = new WbLineEdit(this);
   mBrowserProgram->setObjectName("defaultBrowser");
   mBrowserProgram->setText(WbPreferences::instance()->value("RobotWindow/browser").toString());
-  if (WbPreferences::instance()->value("General/theme").toString() != "webots_classic.qss") {
+  // the Fluent themes colour the field themselves
+  if (!WbFluentStyle::isEnabled() && WbPreferences::instance()->value("General/theme").toString() != "webots_classic.qss") {
     if (mBrowserProgram->text().isEmpty())
       mBrowserProgram->setStyleSheet("#defaultBrowser { color: gray;}");
     connect(mBrowserProgram, &QLineEdit::textChanged, [=] {

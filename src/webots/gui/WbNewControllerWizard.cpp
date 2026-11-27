@@ -16,11 +16,13 @@
 
 #include "WbDesktopServices.hpp"
 #include "WbFileUtil.hpp"
+#include "WbFluentStyle.hpp"
 #include "WbLanguage.hpp"
 #include "WbLineEdit.hpp"
 #include "WbMessageBox.hpp"
 #include "WbProject.hpp"
 #include "WbStandardPaths.hpp"
+#include "WbWizardStepIndicator.hpp"
 
 #include <QtCore/QUrl>
 
@@ -40,6 +42,11 @@ static const int NUM_LANGUAGES = sizeof(gLanguages) / sizeof(gLanguages[0]);
 WbNewControllerWizard::WbNewControllerWizard(QWidget *parent) : QWizard(parent) {
   mNeedsEdit = false;
   mLanguage = gLanguages[0];
+  if (WbFluentStyle::isEnabled()) {
+    setWizardStyle(QWizard::ModernStyle);
+    setSideWidget(NULL);
+    setOption(QWizard::NoBackButtonOnStartPage, false);
+  }
   setPage(INTRO, createIntroPage());
   setPage(LANGUAGE, createLanguagePage());
 #ifdef _WIN32
@@ -50,6 +57,8 @@ WbNewControllerWizard::WbNewControllerWizard(QWidget *parent) : QWizard(parent) 
   setOption(QWizard::NoCancelButton, false);
   setOption(QWizard::CancelButtonOnLeft, true);
   setWindowTitle(tr("Create a new robot controller."));
+  if (WbFluentStyle::isEnabled())
+    WbWizardStepIndicator::install(this);
 }
 
 void WbNewControllerWizard::updateUI() {

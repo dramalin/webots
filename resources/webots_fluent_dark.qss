@@ -167,6 +167,36 @@ QCheckBox:indicator:checked {
   image: url(enabledIcons:checkboxCheckmark.png);
 }
 
+/* radio buttons: 20 px circle; the checked one is the accent circle with an 8 px dot (6 px border + 8 px content) */
+QRadioButton:indicator {
+  width: 18px;
+  height: 18px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 72%);
+  border-radius: 10px;
+}
+
+QRadioButton:indicator:hover {
+  background: rgba(255, 255, 255, 8%);
+}
+
+QRadioButton:indicator:checked {
+  width: 8px;
+  height: 8px;
+  background: #003A57;
+  border: 6px solid #60CDFF;
+  border-radius: 10px;
+}
+
+QRadioButton:indicator:disabled {
+  border: 1px solid rgba(255, 255, 255, 36%);
+}
+
+QRadioButton:indicator:checked:disabled {
+  background: #202020;
+  border: 6px solid rgba(255, 255, 255, 36%);
+}
+
 WbMainWindow QCheckBox:indicator:checked, WbVideoRecorderDialog QCheckBox:indicator:checked {
   border: 1px solid #60CDFF;
   background-color: #60CDFF;
@@ -433,14 +463,14 @@ QLabel#nodePixmapLabel {
 
 /* field editor */
 
+/* under Fluent the wrapper is a card (#fluentCard), the Night selector stays for the selector-coverage check */
 QWidget#wrapper {
-  border: 1px solid rgba(255, 255, 255, 7%);
-  border-top: 0px;
+  border: none;
 }
 
 QLabel#titleLabel {
-  border: 1px solid rgba(255, 255, 255, 7%);
-  border-bottom: 0px;
+  border: none;
+  background: transparent;
 }
 
 QGroupBox#fieldEditorGroupBox {
@@ -938,6 +968,11 @@ QAbstractSpinBox:up-button:hover, QAbstractSpinBox::down-button:hover {
 
 QAbstractSpinBox:up-button:pressed, QAbstractSpinBox::down-button:pressed {
   background: rgba(255, 255, 255, 4%);
+}
+
+QAbstractSpinBox::up-arrow, QAbstractSpinBox::down-arrow {
+  width: 10px;
+  height: 10px;
 }
 
 QAbstractSpinBox::up-arrow {

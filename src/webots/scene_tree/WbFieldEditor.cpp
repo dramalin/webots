@@ -23,6 +23,7 @@
 #include "WbExtendedStringEditor.hpp"
 #include "WbExternProtoEditor.hpp"
 #include "WbField.hpp"
+#include "WbFluentStyle.hpp"
 #include "WbIntEditor.hpp"
 #include "WbLog.hpp"
 #include "WbMFNode.hpp"
@@ -119,7 +120,7 @@ WbFieldEditor::WbFieldEditor(QWidget *parent) :
 
   mTitleLabel = new QLabel(this);
   mTitleLabel->setObjectName("titleLabel");
-  mTitleLabel->setAlignment(Qt::AlignCenter);
+  mTitleLabel->setAlignment(WbFluentStyle::isEnabled() ? (Qt::AlignLeft | Qt::AlignVCenter) : Qt::AlignCenter);
   QVBoxLayout *mainLayout = new QVBoxLayout(this);
   QWidget *wrapper = new QWidget();
   mainLayout->addWidget(wrapper);
@@ -130,6 +131,11 @@ WbFieldEditor::WbFieldEditor(QWidget *parent) :
   intermediary->addLayout(mStackedLayout);
   mainLayout->setContentsMargins(0, 0, 0, 0);
   intermediary->setContentsMargins(0, 0, 0, 0);
+  if (WbFluentStyle::isEnabled()) {
+    wrapper->setObjectName("fluentCard");
+    wrapper->setAttribute(Qt::WA_StyledBackground);
+    intermediary->setContentsMargins(12, 12, 12, 12);
+  }
   gMinimumSizeOffset = sizeHint() - mStackedLayout->sizeHint();
 
   setCurrentWidget(0);
@@ -151,6 +157,8 @@ void WbFieldEditor::refreshExternProtoEditor() {
 void WbFieldEditor::setTitle(const QString &title) {
   if (title.isEmpty())
     mTitleLabel->setText("");
+  else if (WbFluentStyle::isEnabled())
+    mTitleLabel->setText(title);
   else
     mTitleLabel->setText("Selection: " + title);
 }
@@ -166,6 +174,13 @@ QString WbFieldEditor::nodeAsTitle(WbNode *node) {
     return node->modelName() + " (" + node->nodeModelName() + ")";
   else
     return node->modelName();
+}
+
+// "<b>fieldName</b> · type" with the type in the secondary text colour
+static QString fluentFieldTitle(const QString &fieldName, const QString &type) {
+  const QString secondaryColor = WbFluentStyle::isDark() ? "rgba(255, 255, 255, 72%)" : "rgba(0, 0, 0, 62%)";
+  return QString("<b>%1</b> <span style=\"color: %2\">\u00B7 %3</span>")
+    .arg(fieldName.toHtmlEscaped(), secondaryColor, type.toHtmlEscaped());
 }
 
 void WbFieldEditor::updateTitle() {
@@ -187,10 +202,18 @@ void WbFieldEditor::updateTitle() {
         if (size != 1)
           type += "s";
 
-        title = QString("%1 (%2 %3)").arg(mField->name()).arg(size).arg(type);
-      } else
+        if (WbFluentStyle::isEnabled())
+          title = fluentFieldTitle(mField->name(), QString("%1 %2").arg(size).arg(type));
+        else
+          title = QString("%1 (%2 %3)").arg(mField->name()).arg(size).arg(type);
+      } else if (WbFluentStyle::isEnabled())
+        title =
+          fluentFieldTitle(mField->name(), QString("%1 #%2").arg(WbValue::typeToShortName(value->singleType())).arg(mItem + 1));
+      else
         title = QString("%1 (%3 #%2)").arg(mField->name()).arg(mItem + 1).arg(WbValue::typeToShortName(value->singleType()));
-    } else
+    } else if (WbFluentStyle::isEnabled())
+      title = fluentFieldTitle(mField->name(), value->shortTypeName());
+    else
       title = QString("%1 (%2)").arg(mField->name(), value->shortTypeName());
   }
 

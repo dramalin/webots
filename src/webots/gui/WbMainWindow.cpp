@@ -78,7 +78,15 @@
 #include "WbWrenTextureOverlay.hpp"
 
 #ifdef _WIN32
+#include "WbFluentTitleBar.hpp"
 #include "WbVirtualRealityHeadset.hpp"
+
+#include <QtCore/QOperatingSystemVersion>
+#include <QtCore/QtMath>
+
+#include <dwmapi.h>
+#include <windows.h>
+#include <windowsx.h>
 #endif
 
 #include <QtCore/QDir>
@@ -110,8 +118,13 @@
 
 #include <wren/gl_state.h>
 
-// Fluent layout: gaps between the window edges and the cards
+// Fluent layout: gaps between the window edges and the cards.
+// On Windows the Fluent title bar must reach the window edges, and the window margins would inset it too.
+#ifdef _WIN32
+static const QMargins gFluentWindowMargins(0, 0, 0, 0);
+#else
 static const QMargins gFluentWindowMargins(8, 0, 8, 0);
+#endif
 
 // Fluent layout: shows the content of a dock as a rounded card
 static void wrapDockContentInCard(QDockWidget *dock) {
@@ -185,8 +198,15 @@ WbMainWindow::WbMainWindow(bool minimizedOnStart, WbTcpServer *tcpServer, QWidge
   connect(WbApplication::instance(), &WbApplication::worldLoadRequested, this, &WbMainWindow::loadDifferentWorld,
           Qt::QueuedConnection);
 
+#ifdef _WIN32
+  mFluentTitleBar = NULL;
+#endif
   createMainTools();
   createMenus();
+#ifdef _WIN32
+  if (mFluentTitleBar)
+    installFluentWindowFrame();
+#endif
 
   WbActionManager *actionManager = WbActionManager::instance();
   QAction *action = actionManager->action(WbAction::EDIT_CONTROLLER);
@@ -1001,7 +1021,21 @@ QWidget *WbMainWindow::createFluentTopArea() {
   QVBoxLayout *topLayout = new QVBoxLayout(topArea);
   topLayout->setContentsMargins(0, 0, 0, 0);
   topLayout->setSpacing(0);
+#ifdef _WIN32
+  // the Fluent title bar replaces the native caption: it holds the menu bar and the caption buttons
+  mFluentTitleBar = new WbFluentTitleBar(mMenuBar, topArea);
+  connect(mFluentTitleBar, &WbFluentTitleBar::minimizeClicked, this, &WbMainWindow::showMinimized);
+  connect(mFluentTitleBar, &WbFluentTitleBar::maximizeClicked, this, [this]() {
+    if (isMaximized())
+      showNormal();
+    else
+      showMaximized();
+  });
+  connect(mFluentTitleBar, &WbFluentTitleBar::closeClicked, this, &WbMainWindow::close);
+  topLayout->addWidget(mFluentTitleBar);
+#else
   topLayout->addWidget(mMenuBar);
+#endif
 
   QWidget *toolBarArea = new QWidget(topArea);
   toolBarArea->setObjectName("fluentToolBarArea");
@@ -1014,6 +1048,108 @@ QWidget *WbMainWindow::createFluentTopArea() {
   setContentsMargins(gFluentWindowMargins);
   return topArea;
 }
+
+#ifdef _WIN32
+// height of the resize border, in physical pixels
+static int resizeBorderHeight(HWND hwnd) {
+  const UINT dpi = GetDpiForWindow(hwnd);
+  return GetSystemMetricsForDpi(SM_CYSIZEFRAME, dpi) + GetSystemMetricsForDpi(SM_CXPADDEDBORDER, dpi);
+}
+
+void WbMainWindow::installFluentWindowFrame() {
+  const HWND hwnd = reinterpret_cast<HWND>(winId());
+  // a 1 px frame extended into the client area keeps the native shadow and lets DWM draw the backdrop
+  const MARGINS margins = {0, 0, 1, 0};
+  DwmExtendFrameIntoClientArea(hwnd, &margins);
+  // Mica on Windows 11 22H2 (build 22621) and later; otherwise the window keeps the solid theme background
+  const QOperatingSystemVersion version = QOperatingSystemVersion::current();
+  if (version.majorVersion() >= 10 && version.microVersion() >= 22621) {
+    const DWORD systemBackdropTypeAttribute = 38;  // DWMWA_SYSTEMBACKDROP_TYPE
+    const int mainWindowBackdrop = 2;              // DWMSBT_MAINWINDOW (Mica)
+    DwmSetWindowAttribute(hwnd, systemBackdropTypeAttribute, &mainWindowBackdrop, sizeof(mainWindowBackdrop));
+  }
+  // apply the WM_NCCALCSIZE handling of nativeEvent()
+  SetWindowPos(hwnd, NULL, 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+}
+
+void WbMainWindow::changeEvent(QEvent *event) {
+  if (mFluentTitleBar && event->type() == QEvent::WindowStateChange)
+    mFluentTitleBar->setMaximized(isMaximized());
+  QMainWindow::changeEvent(event);
+}
+
+bool WbMainWindow::nativeEvent(const QByteArray &eventType, void *message, qintptr *result) {
+  if (!mFluentTitleBar || eventType != "windows_generic_MSG")
+    return QMainWindow::nativeEvent(eventType, message, result);
+
+  const MSG *msg = static_cast<MSG *>(message);
+  switch (msg->message) {
+    case WM_NCCALCSIZE: {
+      if (!msg->wParam)
+        break;
+      NCCALCSIZE_PARAMS *params = reinterpret_cast<NCCALCSIZE_PARAMS *>(msg->lParam);
+      const LONG originalTop = params->rgrc[0].top;
+      // the default handling keeps the native left, right and bottom frame: resize borders, Aero Snap and shadow
+      const LRESULT defaultResult = DefWindowProcW(msg->hwnd, WM_NCCALCSIZE, msg->wParam, msg->lParam);
+      if (defaultResult != 0) {
+        *result = defaultResult;
+        return true;
+      }
+      // remove the caption, the Fluent title bar replaces it;
+      // a maximized window overhangs the screen by its resize border, which must stay out of the client area
+      params->rgrc[0].top = originalTop + (IsZoomed(msg->hwnd) ? resizeBorderHeight(msg->hwnd) : 0);
+      *result = 0;
+      return true;
+    }
+    case WM_NCHITTEST: {
+      // the default handling covers the left, right and bottom resize borders
+      const LRESULT defaultResult = DefWindowProcW(msg->hwnd, WM_NCHITTEST, msg->wParam, msg->lParam);
+      if (defaultResult != HTCLIENT) {
+        *result = defaultResult;
+        return true;
+      }
+      *result = HTCLIENT;
+      // full screen hides the title bar
+      if (!mFluentTitleBar->isVisible())
+        return true;
+      POINT point = {GET_X_LPARAM(msg->lParam), GET_Y_LPARAM(msg->lParam)};
+      ScreenToClient(msg->hwnd, &point);  // physical pixels
+      if (!IsZoomed(msg->hwnd) && point.y < resizeBorderHeight(msg->hwnd)) {
+        *result = HTTOP;
+        return true;
+      }
+      const qreal ratio = devicePixelRatioF();
+      const QPoint position = mFluentTitleBar->mapFrom(this, QPoint(qFloor(point.x / ratio), qFloor(point.y / ratio)));
+      if (mFluentTitleBar->maximizeButtonGeometry().contains(position))
+        *result = HTMAXBUTTON;  // shows the Snap Layouts flyout on Windows 11
+      else if (mFluentTitleBar->isDragArea(position))
+        *result = HTCAPTION;
+      return true;
+    }
+    case WM_NCLBUTTONDOWN:
+    case WM_NCLBUTTONDBLCLK:
+      // the default handling would draw a native maximize button over the Fluent one
+      if (msg->wParam == HTMAXBUTTON) {
+        *result = 0;
+        return true;
+      }
+      break;
+    case WM_NCLBUTTONUP:
+      if (msg->wParam == HTMAXBUTTON) {
+        if (isMaximized())
+          showNormal();
+        else
+          showMaximized();
+        *result = 0;
+        return true;
+      }
+      break;
+    default:
+      break;
+  }
+  return QMainWindow::nativeEvent(eventType, message, result);
+}
+#endif
 
 void WbMainWindow::restorePreferredGeometry(bool minimizedOnStart) {
   WbPreferences *prefs = WbPreferences::instance();

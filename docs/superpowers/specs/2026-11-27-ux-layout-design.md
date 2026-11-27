@@ -22,11 +22,11 @@ The Fluent restyle (`2026-11-27-fluent-gui-design.md`) changed how the main wind
 
 - Layout **B**.
 - **Six menus**: File, Edit, View, Simulation, Tools, Help. Overlays moves into View, and Build into Tools. Nothing is removed.
-- **Fluent themes only.** Classic, Dusk and Night keep today's layout, menus and toolbar exactly. Every change below is behind `WbFluentStyle::isEnabled()`.
+- **Only the Fluent themes remain** (owner, later the same day). Classic, Dusk and Night are removed (§9). The new layout is the only layout.
 
 ## Anti-goals (a failure even if it looks right)
 
-- Classic, Dusk or Night look or behave differently. Their screenshots must stay pixel-identical to `main-dev`.
+- A user whose saved theme was Classic, Dusk or Night gets a broken or unstyled window instead of a Fluent theme.
 - A field can no longer be edited, or an edit stops being undoable, or stops reaching the simulation the way it does today.
 - A saved perspective from `main-dev` (Fluent or classic) breaks the window: missing docks, a dock off-screen, or a crash.
 - Text is truncated or wraps one character per line in zh_TW at 1400×900.
@@ -123,7 +123,6 @@ The inspector shows the node selected in the scene tree or the 3D view.
 
 - Time: `HH:MM:SS.mmm`, for example `00:00:12.480`. Speed: `×1.02`.
 - The two are separate labels: time in 600 weight with tabular figures, speed in secondary text. There is no dash.
-- Classic themes keep `0:00:12:480 - 1.02x`.
 
 ### 7. Menus (Fluent only)
 
@@ -135,7 +134,6 @@ The inspector shows the node selected in the scene tree or the 3D view.
 ### 8. zh_TW
 
 - **CJK weight:** find why CJK text in menus, toolbar labels and the status bar is drawn heavy while Latin text is regular. Then fix it in the Fluent stylesheets or the platform stylesheet by naming a regular-weight CJK family per platform: Noto Sans CJK TC on Linux, Microsoft JhengHei UI on Windows, PingFang TC on macOS.
-  - Classic themes must not change.
   - The check is a zh_TW screenshot in which the CJK stroke weight matches the Latin text next to it.
 - **Translate:**
   - the node pane tab names (wrap them in `QT_TR_NOOP` or `tr()` at use)
@@ -154,12 +152,31 @@ The inspector shows the node selected in the scene tree or the 3D view.
 
 - **Width check:** every new button, tab and menu label fits without wrapping in zh_TW at 1400×900. CJK labels in buttons get `white-space`-equivalent behaviour: no word wrap, with an elided tooltip fallback.
 
+### 9. Remove the Classic, Dusk and Night themes
+
+- Delete `resources/webots_classic.qss`, `webots_dusk.qss` and `webots_night.qss`, and their preview images `resources/images/themes/{classic,dusk,night}.png`.
+- **Saved preferences:** at startup, a saved `General/theme` that is not a Fluent theme is replaced. `webots_classic.qss` becomes `webots_fluent_light.qss`; anything else becomes `webots_fluent_dark.qss`. The new value is written back.
+- **First-run dialog** (`WbNewVersionDialog`): offers only Fluent Dark and Fluent Light.
+- **Preferences dialog:** lists only the two Fluent themes (it lists `resources/*.qss` with a `theme-name` header, so deleting the files does this). Remove the old-theme-only branches, such as `WbPreferencesDialog.cpp:370`.
+- **Dead code:** the classic layout becomes unreachable.
+  - Remove the classic branches, for example `createToolBar()` and the classic menu bar.
+  - Remove the `qproperty-layoutStyle` switch.
+  - Make `WbFluentStyle::isEnabled()` always true, or remove it if every caller then reduces to the Fluent path.
+  - Keep `WbFluentStyle::isDark()`.
+- **Icons:**
+  - Delete `resources/icons/light` and `resources/icons/dark` unless something other than the removed themes loads them.
+  - `resources/projects/libraries/qt_utils/core/MainApplication.cpp` uses `icons/dark` for the Qt robot windows. Point it at the Fluent icon folder that has the same file names, or keep only the files it needs.
+- **Elsewhere:**
+  - Update `scripts/packaging/files_core.txt`.
+  - Update `tests/sources/test_fluent_*.py`, which use `webots_night.qss` as the selector baseline.
+  - Update the theme mentions in `docs/guide/installation-procedure.md` and `docs/guide/tutorial-1-your-first-simulation-in-webots.md`. Changelogs stay as they are.
+
 ## Verification
 
 - **Build:** `make -j$(nproc)` with no new warnings.
 - **Screenshots:** 1400×900 under Xvfb, using the recipe in the handoff note, on the e-puck world with E-puck selected:
   - **Fluent Dark and Fluent Light, in en and zh_TW:** check them against the mockup. The 3D view must take at least 50% of the window, and the tree must keep its height when a node is selected.
-  - **Classic, Dusk and Night, in en:** they must be pixel-identical to `main-dev`, with the editor dock title masked as in the handoff note.
+  - **A profile whose saved theme is `webots_night.qss`, and one with `webots_classic.qss`:** Webots starts in Fluent Dark and Fluent Light respectively.
 - **Behaviour:**
   - Edit a float, a vector, a rotation, a bool, a string and a colour from the inspector. Each change must reach the 3D view, undo with Ctrl+Z, and survive a save and reload.
   - Move the robot in the 3D view and watch its translation row update.
@@ -179,3 +196,5 @@ The inspector shows the node selected in the scene tree or the 3D view.
 - `SFNode` and `MF*` fields are not edited in the inspector; it shows a summary and selects them in the tree.
 - Rendering moves into View ▾, so turning rendering off takes one more click.
 - An old saved layout is ignored in the Fluent layout rather than converted.
+- Old saved themes are migrated: Classic to Fluent Light, Dusk and Night to Fluent Dark.
+- Removing the old themes happens last, after the layout work, so that the classic code paths can be deleted in one pass.

@@ -1,0 +1,328 @@
+/*
+ * Fluent styles shared by the robot windows. fluent_theme.js sets <html data-theme="fluent_dark|fluent_light"> from the
+ * URL; every rule is scoped under html[data-theme^="fluent"], so that a page opened without a Fluent theme keeps its own
+ * look. Colours that scripts read (plots) are 6-digit hexadecimal values.
+ */
+
+/* Palette: Fluent Dark by default, Fluent Light below. */
+html[data-theme^="fluent"] {
+  --fluent-window: #202020;
+  --fluent-layer: #272727;
+  --fluent-card: #2B2B2B;
+  --fluent-control: #2C2C2C;
+  --fluent-control-hover: #323232;
+  --fluent-stroke: rgba(255, 255, 255, 0.07);
+  --fluent-stroke-strong: rgba(255, 255, 255, 0.12);
+  --fluent-text: #FFFFFF;
+  --fluent-text-secondary: rgba(255, 255, 255, 0.72);
+  --fluent-text-tertiary: rgba(255, 255, 255, 0.5);
+  --fluent-accent: #60CDFF;
+  --fluent-on-accent: #003A57;
+  --fluent-hover: rgba(255, 255, 255, 0.06);
+  --fluent-selected: rgba(255, 255, 255, 0.08);
+  --fluent-plot-grid: #3A3A3A;
+  --fluent-plot-text: #C8C8C8;
+  --fluent-plot-x: #F1707B;
+  --fluent-plot-y: #6CCB5F;
+  --fluent-plot-z: #8C8CFF;
+  --fluent-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+  background-color: var(--fluent-window);
+  color: var(--fluent-text);
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+}
+html[data-theme^="fluent"][data-theme="fluent_light"] {
+  --fluent-window: #F3F3F3;
+  --fluent-layer: #F9F9F9;
+  --fluent-card: #FFFFFF;
+  --fluent-control: #FFFFFF;
+  --fluent-control-hover: #F6F6F6;
+  --fluent-stroke: rgba(0, 0, 0, 0.06);
+  --fluent-stroke-strong: rgba(0, 0, 0, 0.12);
+  --fluent-text: #1B1B1B;
+  --fluent-text-secondary: rgba(0, 0, 0, 0.62);
+  --fluent-text-tertiary: rgba(0, 0, 0, 0.45);
+  --fluent-accent: #005FB8;
+  --fluent-on-accent: #FFFFFF;
+  --fluent-hover: rgba(0, 0, 0, 0.04);
+  --fluent-selected: rgba(0, 0, 0, 0.06);
+  --fluent-plot-grid: #E5E5E5;
+  --fluent-plot-text: #5C5C5C;
+  --fluent-plot-x: #C42B1C;
+  --fluent-plot-y: #107C10;
+  --fluent-plot-z: #4040C0;
+  --fluent-shadow: 0 8px 16px rgba(0, 0, 0, 0.14);
+  color-scheme: light;
+}
+
+/* Fonts. */
+html[data-theme^="fluent"] body,
+html[data-theme^="fluent"] button,
+html[data-theme^="fluent"] input,
+html[data-theme^="fluent"] select,
+html[data-theme^="fluent"] textarea {
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+html[data-theme^="fluent"] h1 {
+  font-size: 20px;
+  font-weight: 600;
+}
+html[data-theme^="fluent"] h2 {
+  font-size: 14px;
+  font-weight: 600;
+}
+html[data-theme^="fluent"] a {
+  color: var(--fluent-accent);
+}
+
+/* Buttons, selects and text inputs. Only colours and shapes change, so that the page layouts stay as they are. */
+html[data-theme^="fluent"] button,
+html[data-theme^="fluent"] select,
+html[data-theme^="fluent"] input[type="button"],
+html[data-theme^="fluent"] input[type="submit"],
+html[data-theme^="fluent"] input[type="reset"] {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--fluent-stroke-strong);
+  border-radius: 4px;
+  background: var(--fluent-control);
+  color: var(--fluent-text);
+  font-size: 14px;
+  cursor: pointer;
+}
+html[data-theme^="fluent"] button:hover,
+html[data-theme^="fluent"] select:hover,
+html[data-theme^="fluent"] input[type="button"]:hover,
+html[data-theme^="fluent"] input[type="submit"]:hover,
+html[data-theme^="fluent"] input[type="reset"]:hover {
+  background: var(--fluent-control-hover);
+}
+html[data-theme^="fluent"] button:disabled,
+html[data-theme^="fluent"] select:disabled,
+html[data-theme^="fluent"] input[type="button"]:disabled {
+  color: var(--fluent-text-tertiary);
+  cursor: default;
+}
+html[data-theme^="fluent"] input[type="text"],
+html[data-theme^="fluent"] input[type="number"],
+html[data-theme^="fluent"] input[type="search"],
+html[data-theme^="fluent"] input:not([type]),
+html[data-theme^="fluent"] textarea {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--fluent-stroke-strong);
+  border-bottom-color: var(--fluent-text-tertiary);
+  border-radius: 4px;
+  background: var(--fluent-control);
+  color: var(--fluent-text);
+  box-sizing: border-box;
+}
+html[data-theme^="fluent"] input[type="text"]:focus,
+html[data-theme^="fluent"] input[type="number"]:focus,
+html[data-theme^="fluent"] input[type="search"]:focus,
+html[data-theme^="fluent"] input:not([type]):focus,
+html[data-theme^="fluent"] textarea:focus {
+  border-bottom: 2px solid var(--fluent-accent);
+  outline: none;
+}
+html[data-theme^="fluent"] button:focus-visible,
+html[data-theme^="fluent"] select:focus-visible,
+html[data-theme^="fluent"] input:focus-visible {
+  outline: 2px solid var(--fluent-text);
+  outline-offset: 2px;
+}
+
+/* Checkboxes drawn as toggle switches. The generic window's mode switch already hides its own checkbox. */
+html[data-theme^="fluent"] input[type="checkbox"]:not(.device-mode-switch input) {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  box-sizing: border-box;
+  width: 36px;
+  height: 18px;
+  margin: 0 8px 0 0;
+  border: 1px solid var(--fluent-text-secondary);
+  border-radius: 9px;
+  background: transparent;
+  vertical-align: middle;
+  cursor: pointer;
+  flex: none;
+}
+html[data-theme^="fluent"] input[type="checkbox"]:not(.device-mode-switch input)::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--fluent-text-secondary);
+  transition: left 0.15s;
+}
+html[data-theme^="fluent"] input[type="checkbox"]:not(.device-mode-switch input):checked {
+  border-color: var(--fluent-accent);
+  background: var(--fluent-accent);
+}
+html[data-theme^="fluent"] input[type="checkbox"]:not(.device-mode-switch input):checked::before {
+  left: 21px;
+  background: var(--fluent-on-accent);
+}
+html[data-theme^="fluent"] input[type="checkbox"]:not(.device-mode-switch input):disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Range sliders: 4 px track with the accent fill, 20 px thumb. */
+html[data-theme^="fluent"] input[type="range"] {
+  --fluent-range-progress: 50%;
+  --fluent-range-direction: to right;
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 20px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+html[data-theme^="fluent"] input[type="range"]::-webkit-slider-runnable-track {
+  block-size: 4px;
+  border-radius: 2px;
+  background: linear-gradient(var(--fluent-range-direction), var(--fluent-accent) var(--fluent-range-progress), var(--fluent-stroke-strong) var(--fluent-range-progress));
+}
+html[data-theme^="fluent"] input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  inline-size: 20px;
+  block-size: 20px;
+  margin-block-start: -8px;
+  border: 1px solid var(--fluent-stroke-strong);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--fluent-accent) 5px, var(--fluent-control) 6px);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+html[data-theme^="fluent"] input[type="range"]::-moz-range-track {
+  block-size: 4px;
+  border-radius: 2px;
+  background: var(--fluent-stroke-strong);
+}
+html[data-theme^="fluent"] input[type="range"]::-moz-range-progress {
+  block-size: 4px;
+  border-radius: 2px;
+  background: var(--fluent-accent);
+}
+html[data-theme^="fluent"] input[type="range"]::-moz-range-thumb {
+  box-sizing: border-box;
+  inline-size: 20px;
+  block-size: 20px;
+  border: 1px solid var(--fluent-stroke-strong);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--fluent-accent) 5px, var(--fluent-control) 6px);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+html[data-theme^="fluent"] input[type="range"]:disabled {
+  cursor: default;
+}
+
+/* The generic window's vertical motor slider: a vertical writing mode replaces the non-standard slider-vertical. */
+html[data-theme^="fluent"] input[type="range"].motor-slider {
+  --fluent-range-direction: to top;
+  -webkit-appearance: none;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 20px;
+}
+html[data-theme^="fluent"] input[type="range"].motor-slider::-webkit-slider-runnable-track {
+  -webkit-appearance: none;
+}
+
+/* Navigation menu: the device-type list of the generic window, with an accent bar on the selected entry. */
+html[data-theme^="fluent"] #menu {
+  padding: 12px 6px;
+  border-right: 1px solid var(--fluent-stroke);
+  background-color: var(--fluent-layer);
+  color: var(--fluent-text);
+  box-sizing: border-box;
+}
+html[data-theme^="fluent"] #menu .menu-button {
+  min-height: 0;
+  margin: 1px 0;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fluent-text-secondary);
+}
+html[data-theme^="fluent"] #menu .menu-button:hover {
+  background: var(--fluent-hover);
+  color: var(--fluent-text);
+}
+html[data-theme^="fluent"] #menu .menu-button-selected,
+html[data-theme^="fluent"] #menu .menu-button-selected:hover {
+  background: var(--fluent-selected);
+  color: var(--fluent-text);
+  box-shadow: inset 3px 0 0 var(--fluent-accent);
+}
+html[data-theme^="fluent"] #menu-close-button,
+html[data-theme^="fluent"] #menu-open-button {
+  min-height: 0;
+  padding: 0 10px;
+  border: none;
+  background: transparent;
+  color: var(--fluent-text-secondary);
+}
+html[data-theme^="fluent"] #menu-close-button:hover,
+html[data-theme^="fluent"] #menu-open-button:hover {
+  background: var(--fluent-hover);
+  color: var(--fluent-text);
+}
+
+/* Device cards. The card is drawn by .device-background, behind the page-wide plot canvas, so that it never hides a plot. */
+html[data-theme^="fluent"] .device-background {
+  /* Fit the clipping box of .device (overflow: hidden), so that the rounded corners and the border show. */
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--fluent-stroke);
+  border-radius: 8px;
+  background-color: var(--fluent-card);
+}
+html[data-theme^="fluent"] .device-button {
+  width: auto;
+  min-width: 96px;
+  margin-left: 0;
+  margin-right: 8px;
+  padding: 0 12px;
+}
+html[data-theme^="fluent"] .device-mode-slider {
+  border: 1px solid var(--fluent-text-secondary);
+  background-color: transparent;
+}
+html[data-theme^="fluent"] .device-mode-slider:before {
+  background-color: var(--fluent-text-secondary);
+}
+html[data-theme^="fluent"] .device-mode-switch input:checked + .device-mode-slider {
+  border-color: var(--fluent-accent);
+  background-color: var(--fluent-accent);
+}
+html[data-theme^="fluent"] .device-mode-switch input:checked + .device-mode-slider:before {
+  background-color: var(--fluent-on-accent);
+}
+html[data-theme^="fluent"] .device-mode-switch input:focus + .device-mode-slider {
+  box-shadow: none;
+}
+
+/* Plots: the plot area is drawn on the layer colour, by WebGL for time plots and by CSS for the other plots. */
+html[data-theme^="fluent"] .plot-canvas {
+  border-color: var(--fluent-stroke-strong);
+}
+html[data-theme^="fluent"] .plot-canvas-background {
+  background-color: var(--fluent-layer);
+}
+html[data-theme^="fluent"] .plot-axis-label {
+  /* The labels are placed in pixels around the plot: keep the size they have without a theme (0.8em of 16px). */
+  color: var(--fluent-text-secondary);
+  font-size: 12.8px;
+}

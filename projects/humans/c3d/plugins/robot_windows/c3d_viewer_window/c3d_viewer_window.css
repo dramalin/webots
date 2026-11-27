@@ -133,3 +133,25 @@
 .plot-axis-label-y-max {
   justify-content: flex-start;
 }
+
+/* Fluent theme (see resources/projects/plugins/robot_windows/generic/fluent.css). The menu is a row of tabs here. */
+html[data-theme^="fluent"] #menu {
+  padding: 4px 6px 0px 6px;
+  border-right: none;
+  border-bottom: 1px solid var(--fluent-stroke);
+}
+html[data-theme^="fluent"] #menu .menu-button-selected,
+html[data-theme^="fluent"] #menu .menu-button-selected:hover {
+  box-shadow: inset 0 -3px 0 var(--fluent-accent);
+}
+html[data-theme^="fluent"] .plot-background {
+  /* Fit the clipping box of .marker-plot (overflow: hidden), so that the rounded corners and the border show. */
+  top: 0px;
+  left: 0px;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--fluent-stroke);
+  border-radius: 8px;
+  background-color: var(--fluent-card);
+}

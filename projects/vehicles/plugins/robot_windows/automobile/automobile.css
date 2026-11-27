@@ -77,3 +77,11 @@
 .vehicle-plot-axis-label-y-max {
   height: 402px;
 }
+
+/* Fluent theme (see resources/projects/plugins/robot_windows/generic/fluent.css). */
+html[data-theme^="fluent"][data-theme="fluent_dark"] .green-label {
+  color: #6CCB5F;
+}
+html[data-theme^="fluent"][data-theme="fluent_dark"] .red-label {
+  color: #FF99A4;
+}

@@ -64,3 +64,32 @@ img {
   color:#000;
   border-top: 3px solid #000;
 }
+
+/* Fluent theme (see resources/projects/plugins/robot_windows/generic/fluent.css). */
+html[data-theme^="fluent"] body {
+  font-size: 14px;
+}
+html[data-theme^="fluent"] .tab {
+  border: 1px solid var(--fluent-stroke);
+  border-bottom: none;
+  border-radius: 4px 4px 0px 0px;
+  background: var(--fluent-control);
+  color: var(--fluent-text-secondary);
+}
+html[data-theme^="fluent"] .tab:hover {
+  background: var(--fluent-control-hover);
+  color: var(--fluent-text);
+}
+html[data-theme^="fluent"] .panel {
+  border: 1px solid var(--fluent-stroke);
+  border-radius: 8px;
+  background: var(--fluent-card);
+  color: var(--fluent-text);
+  box-shadow: var(--fluent-shadow);
+}
+html[data-theme^="fluent"] .radio:checked + .tab {
+  background: var(--fluent-card);
+  color: var(--fluent-text);
+  border-top: 3px solid var(--fluent-accent);
+  font-weight: 600;
+}

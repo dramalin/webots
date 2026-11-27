@@ -75,6 +75,7 @@
   A new worktree needs `git submodule update --init` (for `src/glm` and `src/stb`) before its first build.
 
   `CCACHE_BASEDIR` lets every worktree under `/home/drama/prog` share the cache. Debug keeps `assert` active. A `release` build happens only in Task 9.
+- **QSS box model (from the Wave 1 review):** QSS `padding` doesn't move children inside a plain `QWidget`'s layout. Set layout contents margins in C++ (for example `#fluentDialogFooter` 24/20/24/20, `#fluentSegment` 2). Any `QWidget` subclass that should show a QSS background, border or radius needs `setAttribute(Qt::WA_StyledBackground)`; a class used as a QSS type selector needs `Q_OBJECT`.
 - **Commits:** imperative mood, no `Co-Authored-By` or any Claude attribution line.
 - **Format:** C++ is formatted with `dependencies/.clang-format-9` (copied to `.clang-format` as CI does) and must pass `tests/sources/test_clang_format.py`.
 
@@ -263,7 +264,7 @@ Steps:
   - **`test_fluent_css_scoped`:** every selector in `fluent.css` starts with `html[data-theme^="fluent"]`.
   - **`test_robot_windows_link_fluent`:**
     - `generic.html` links `fluent.css` and `fluent_theme.js`
-    - each of the 19 project HTML files links `../generic/fluent.css` and `../generic/fluent_theme.js`, before its own stylesheet
+    - each of the 19 project HTML files links `webots://resources/projects/plugins/robot_windows/generic/fluent.css` and `…/fluent_theme.js`, before its own stylesheet. Installed project windows are served at `/~WEBOTS_HOME/projects/…`, so a relative `../generic/` path does not resolve
   - **`test_generic_without_theme_unchanged`:** compare `git show main-dev:<file>` with the working copy for `generic.css`. The only allowed changes are additions inside `html[data-theme^="fluent"]` blocks: strip those blocks and the rest must equal the original.
 - [ ] **Step 2:** Run the tests. Expected: FAIL.
 - [ ] **Step 3: Write `fluent_theme.js`** (the contract above, run synchronously in `<head>`).
@@ -358,7 +359,7 @@ Steps:
   - Open, Save, Reload and Add get `Qt::ToolButtonTextBesideIcon` with the labels "Open", "Save", "Reload" and "Add node", set on the tool button, not on the shared `QAction` text.
   - All icon-only buttons must have a non-empty `toolTip()`.
   - The classic branch keeps today's code unchanged.
-- [ ] **Step 2: Play pair.** In `updatePlayButtons()`, when Fluent:
+- [ ] **Step 2: Play pair.** The accented button uses the `*_on_accent.png` icon variants (`real_time_button_on_accent`, `pause_button_on_accent`, `fast_button_on_accent`); the other button uses the normal icon. In `updatePlayButtons()`, when Fluent:
 
   | State | Accented button (`objectName` `fluentAccentButton`, `Qt::ToolButtonTextBesideIcon`) | Label |
   |---|---|---|
@@ -462,6 +463,7 @@ Steps:
   - `WbFieldEditor`'s `wrapper` gets object name `fluentCard` and 12 px contents margins.
   - The title label shows `<b>fieldName</b> · <type>` in secondary colour.
   - The three viewers get the same card treatment.
+- [ ] **Step 5b: Fix hard-coded colours.** `WbPreferencesDialog.cpp:368-375` sets `color: white` on the browser field for every non-Classic theme; under Fluent Light that is white on white. Under Fluent, don't set the colour at all and let the QSS decide. If a default button lives inside `#NodePane` or `#LoginTabs`, add matching `:default` accent rules to both Fluent themes.
 - [ ] **Step 6: Build.** Expected: exit 0.
 - [ ] **Step 7: Check under Fluent Dark.** Open Preferences, Add node, Open sample world, Find/Replace, About, a save-warning message box (edit the world, then reload) and the New world wizard (all pages). Then check that Night is unchanged.
 - [ ] **Step 8: Commit.** `Apply the Fluent dialog style to dialogs, wizards and field editors`.

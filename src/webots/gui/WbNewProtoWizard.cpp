@@ -17,6 +17,7 @@
 #include "WbApplicationInfo.hpp"
 #include "WbFieldModel.hpp"
 #include "WbFileUtil.hpp"
+#include "WbFluentStyle.hpp"
 #include "WbLineEdit.hpp"
 #include "WbLog.hpp"
 #include "WbMessageBox.hpp"
@@ -31,6 +32,7 @@
 #include "WbTokenizer.hpp"
 #include "WbUrl.hpp"
 #include "WbVersion.hpp"
+#include "WbWizardStepIndicator.hpp"
 
 #include <QtCore/QDirIterator>
 #include <QtGui/QRegularExpressionValidator>
@@ -49,6 +51,11 @@ WbNewProtoWizard::WbNewProtoWizard(QWidget *parent) : QWizard(parent) {
   mNeedsEdit = false;
   mIsProtoNode = false;
   mRetrievalTriggered = false;
+  if (WbFluentStyle::isEnabled()) {
+    setWizardStyle(QWizard::ModernStyle);
+    setSideWidget(NULL);
+    setOption(QWizard::NoBackButtonOnStartPage, false);
+  }
 
   addPage(createIntroPage());
   addPage(createNamePage());
@@ -59,6 +66,8 @@ WbNewProtoWizard::WbNewProtoWizard(QWidget *parent) : QWizard(parent) {
   setOption(QWizard::NoCancelButton, false);
   setOption(QWizard::CancelButtonOnLeft, true);
   setWindowTitle(tr("Create a new PROTO"));
+  if (WbFluentStyle::isEnabled())
+    WbWizardStepIndicator::install(this);
 
   setMinimumSize(600, 400);
 }

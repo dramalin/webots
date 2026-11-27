@@ -48,6 +48,7 @@ protected:
   virtual bool event(QEvent *event) override;
 #endif
   void timerEvent(QTimerEvent *event) override;
+  bool eventFilter(QObject *object, QEvent *event) override;
 
 private:
   WbApplication *mApplication;

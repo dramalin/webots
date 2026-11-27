@@ -464,6 +464,7 @@ QT_SOURCES = WbAboutBox.cpp \
   WbVisualBoundingSphere.cpp \
   WbWebotsUpdateDialog.cpp \
   WbWebotsUpdateManager.cpp \
+  WbWizardStepIndicator.cpp \
   WbWorld.cpp \
   WbWorldInfo.cpp \
   WbWrenAbstractManipulator.cpp \

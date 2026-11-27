@@ -204,3 +204,36 @@ threshold 1%.
 Measured: 0 of 474 samples have `streamSizeManagement` (or `prepend`, or a `memmove` below it) in the stack, so less than
 0.2% observed and under 0.7% at 95% confidence. All of `WbController::writeAnswer` is 2.7%, and 2.5% of that is
 `dispatchAnswer`. Under the threshold: "F10: measured under 1%, not changed". Stop Task 8.
+
+## Results
+
+Medians of 5 runs of 2000 steps each, `--mode=fast`, release build, software GL, before (Baseline) and after Tasks 2-7:
+
+| World | Before | After | Change | Run-to-run spread (after) |
+|---|---|---|---|---|
+| `chain_40` | 2813 ms | 2709 ms | -3.7% | 10.5%, within noise |
+| `box_pile_300` | 1270 ms | 1234 ms | -2.8% | 2.0% |
+| `sensors` | 13022 ms | 13123 ms | +0.8% | 9.5%, no change |
+| `proto_heavy_500` | 1998 ms | 1888 ms | -5.5% | 2.7% |
+
+The speed-ups are small. `chain_40` spends 67% in ODE's solver and `box_pile_300` 59% in `dxSimpleSpace::collide`, and
+neither is among the plan's suspects. The value of this branch is mostly the two undefined-behaviour fixes (F4, F5) and
+the removal of avoidable work, not throughput. F1 (multithreading) stays off: 4 threads were 25% faster on `chain_40` and
+39% slower on `box_pile_300`, and their results differ bit for bit from the 1-thread results. F2/F3 (GPU readback and
+per-camera setup) were only measured, on software GL, so the numbers do not describe a real GPU.
+
+Tasks 2-7 each have a test, all of which pass together with the full suite (365 worlds OK).
+Task 8 (F10) was not done: measured under 1%.
+
+## Known limits (from the final review)
+
+- **F7 cache:** the EXTERNPROTO declarations are re-read when the modification time or the size of the file changes. A
+  same-size edit within the timestamp granularity of the file system (1-2 s on FAT/exFAT and some network file systems)
+  is not seen. `proto_extern_reload` pins the size change only.
+- **`camera_tcp_extern`:** the image is uniform and four pixels are checked, so it detects a lost or short packet but not
+  a block of a multiple of 4 bytes that is duplicated or reordered.
+- **`lidar_resolution_change`:** a runtime `horizontalResolution` edit only takes effect after a reload, and the
+  controller is local, so the TCP buffers of the lidar are not exercised. The test is a regression pin under ASan.
+- **F8:** `scheduler_receive_meta`, `scheduler_receive_data` and `scheduler_receive_image` now share one TCP receive that
+  retries when a signal interrupts it and exits with "Connection to Webots lost" on a closed connection. Before, a closed
+  connection made the meta read spin.

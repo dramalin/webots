@@ -19,6 +19,7 @@
 #include <windows.h>
 #endif
 #include <assert.h>
+#include <errno.h>
 #include <stdio.h>
 #include <string.h>  // strlen, memcpy
 #include <unistd.h>
@@ -319,34 +320,45 @@ WbRequest *scheduler_read_data_local() {
   return r;
 }
 
-int scheduler_receive_meta(int pointer, size_t type_size) {
-  int curr_size = 0;
-  do
-    curr_size += tcp_client_receive(scheduler_client, scheduler_meta + pointer + curr_size, type_size - curr_size);
-  while (curr_size != type_size);
-
-  return curr_size;
-}
-
 static void scheduler_connection_lost() {
   fprintf(stderr, "Error: Connection to Webots lost.\n");
   exit(EXIT_FAILURE);
+}
+
+// receives at least one byte from the TCP connection, a signal interrupting the call is not a lost connection
+static int scheduler_tcp_receive(char *buffer, int size) {
+  int received;
+  do
+    received = tcp_client_receive(scheduler_client, buffer, size);
+#ifdef _WIN32
+  while (received < 0 && WSAGetLastError() == WSAEINTR);
+#else
+  while (received < 0 && errno == EINTR);
+#endif
+  if (received <= 0)
+    scheduler_connection_lost();
+  return received;
+}
+
+int scheduler_receive_meta(int pointer, size_t type_size) {
+  int curr_size = 0;
+  do
+    curr_size += scheduler_tcp_receive(scheduler_meta + pointer + curr_size, type_size - curr_size);
+  while (curr_size != type_size);
+
+  return curr_size;
 }
 
 int scheduler_receive_data(int pointer, int chunk_size) {
   int curr_size = 0;
   while (curr_size < chunk_size) {
     const int block_size = chunk_size - curr_size;
-    int received;
     if (scheduler_is_ipc())
-      received = g_pipe_receive(scheduler_pipe, scheduler_data + pointer + curr_size, block_size);
+      curr_size += g_pipe_receive(scheduler_pipe, scheduler_data + pointer + curr_size, block_size);
     else {
       assert(scheduler_is_tcp());
-      received = tcp_client_receive(scheduler_client, scheduler_data + pointer + curr_size, block_size);
+      curr_size += scheduler_tcp_receive(scheduler_data + pointer + curr_size, block_size);
     }
-    if (received <= 0)
-      scheduler_connection_lost();
-    curr_size += received;
   }
 
   return curr_size;
@@ -354,12 +366,8 @@ int scheduler_receive_data(int pointer, int chunk_size) {
 
 void scheduler_receive_image(const unsigned char *buffer, int size) {
   int curr_size = 0;
-  while (curr_size < size) {
-    const int received = tcp_client_receive(scheduler_client, (char *)buffer + curr_size, size - curr_size);
-    if (received <= 0)
-      scheduler_connection_lost();
-    curr_size += received;
-  }
+  while (curr_size < size)
+    curr_size += scheduler_tcp_receive((char *)buffer + curr_size, size - curr_size);
 }
 
 bool scheduler_is_ipc() {

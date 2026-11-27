@@ -1314,3 +1314,60 @@ QLabel#fluentClockSpeed {
   qproperty-alignment: 'AlignRight | AlignVCenter';
 }
 /* ===== end ux-layout task 2 ===== */
+
+/* ===== ux-layout task 1: node inspector ===== */
+QScrollArea#inspectorScrollArea, QScrollArea#inspectorScrollArea > QWidget > QWidget#inspectorBody {
+  border: none;
+  background: transparent;
+}
+
+QLabel#inspectorTitle {
+  font-size: 15px;
+  font-weight: 600;
+  background: transparent;
+}
+
+QLabel#inspectorSubtitle, QLabel#inspectorEmptyLabel, QLabel#inspectorSummary {
+  background: transparent;
+  color: rgba(255, 255, 255, 72%);
+}
+
+QLabel#inspectorFieldLabel {
+  background: transparent;
+  color: rgba(255, 255, 255, 72%);
+}
+
+QWidget#inspectorSection {
+  background: transparent;
+  border-top: 1px solid rgba(255, 255, 255, 7%);
+}
+
+QToolButton#inspectorSectionHeader {
+  font-weight: 600;
+  background: transparent;
+  border: none;
+  padding: 2px 4px;
+  text-align: left;
+}
+
+QToolButton#inspectorSectionHeader:hover {
+  background: rgba(255, 255, 255, 6%);
+  border-radius: 4px;
+}
+
+QWidget#inspectorRow {
+  background: transparent;
+  border-left: 3px solid transparent;
+  border-radius: 4px;
+}
+
+QWidget#inspectorRow[highlighted="true"] {
+  background: rgba(96, 205, 255, 16%);
+  border-left: 3px solid #60CDFF;
+}
+
+QWidget#inspectorFooter {
+  background: transparent;
+  border-top: 1px solid rgba(255, 255, 255, 7%);
+}
+/* ===== end ux-layout task 1 ===== */

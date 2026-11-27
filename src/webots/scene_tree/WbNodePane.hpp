@@ -67,6 +67,7 @@ private:
   // save the selected tab name to restore it when a different node is selected
   QString mPreviousTabName;
 
+  static QString tabName(int index);
   void update();
   void enableTab(int index, QWidget *widget, bool enabled);
   void takeKeyboardFocus() override {}

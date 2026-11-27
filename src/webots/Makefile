@@ -350,6 +350,7 @@ QT_SOURCES = WbAboutBox.cpp \
   WbNewVersionDialog.cpp \
   WbNode.cpp \
   WbNodeEditor.cpp \
+  WbNodeInspector.cpp \
   WbNodeOperations.cpp \
   WbNodePane.cpp \
   WbNodeReader.cpp \

@@ -1,0 +1,158 @@
+// Copyright 1996-2024 Cyberbotics Ltd.
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     https://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+#ifndef WB_NODE_INSPECTOR_HPP
+#define WB_NODE_INSPECTOR_HPP
+
+//
+// Description: inspector showing every field of one node at once (Fluent layout)
+//
+// Each single-value field gets its own instance of the WbValueEditor subclass that WbFieldEditor uses for its type, bound
+// with edit(node, field, -1), so applying a value goes through WbValueEditor::apply() and the undo stack exactly as in the
+// field editor. SFNode and MF* fields show a summary and a button that asks the scene tree to select them.
+//
+
+#include <QtCore/QHash>
+#include <QtCore/QList>
+#include <QtCore/QPointer>
+#include <QtCore/QTimer>
+#include <QtWidgets/QWidget>
+
+#include <vector>
+
+class WbField;
+class WbNode;
+class WbNodeEditor;
+class WbPhysicsViewer;
+class WbPositionViewer;
+class WbValue;
+class WbValueEditor;
+class WbVelocityViewer;
+
+class QLabel;
+class QPushButton;
+class QScrollArea;
+class QStackedWidget;
+class QToolButton;
+class QVBoxLayout;
+
+class WbNodeInspector : public QWidget {
+  Q_OBJECT
+
+public:
+  explicit WbNodeInspector(QWidget *parent = NULL);
+  virtual ~WbNodeInspector() override;
+
+  // show every field of this node; NULL shows the empty state
+  void showNode(WbNode *node);
+
+  // scroll to the row of this field of the shown node and highlight it
+  void focusField(WbField *field);
+
+  // copy the field values of the shown node into the rows
+  void updateValues();
+
+  // apply the pending edits of every row, e.g. before saving the world
+  void applyChanges();
+
+signals:
+  // a field value was changed from the inspector
+  void valueChanged();
+  // the file has to be opened in the text editor
+  void editRequested(const QString &fileName);
+  // the dictionary needs to be updated, e.g. a DEF name was changed
+  void dictionaryUpdateRequested();
+  // an SFNode or MF* field is edited in the scene tree: select it there
+  void selectFieldInTreeRequested(WbField *field);
+
+protected:
+  bool eventFilter(QObject *watched, QEvent *event) override;
+  void showEvent(QShowEvent *event) override;
+  void hideEvent(QHideEvent *event) override;
+
+private:
+  // a collapsible section: a header button and a body holding the rows
+  struct Section {
+    QWidget *widget;
+    QToolButton *header;
+    QWidget *body;
+    QVBoxLayout *bodyLayout;
+    QString preferenceKey;
+  };
+
+  // one field of the shown node
+  struct Row {
+    WbField *field;
+    QWidget *widget;
+    WbValueEditor *editor;  // single-value fields
+    QLabel *summary;        // SFNode and MF* fields
+    bool isDirty;
+  };
+
+  WbNode *mNode;
+  std::vector<Row> mRows;
+  QHash<const WbField *, int> mRowIndices;
+  QList<int> mDirtyRows;
+  QList<QMetaObject::Connection> mConnections;
+  int mHighlightedRow;
+  // incremented each time the rows are cleared, so that loops calling into editors stop if the rows were rebuilt meanwhile
+  int mRowsGeneration;
+  bool mIsAwaitingRegeneration;
+  int mScrollValueBeforeRegeneration;
+  QTimer mRefreshTimer;
+
+  QStackedWidget *mPages;
+  QLabel *mTitleLabel;
+  QLabel *mSubtitleLabel;
+  QScrollArea *mScrollArea;
+  WbNodeEditor *mNodeEditor;
+  QPointer<WbValue> mNodeEditorValue;
+  QLabel *mUseNodeLabel;
+  Section mPositionSection;
+  Section mFieldsSection;
+  Section mLiveValuesSection;
+  QLabel *mPositionViewerLabel;
+  WbPositionViewer *mPositionViewer;
+  QLabel *mVelocityViewerLabel;
+  WbVelocityViewer *mVelocityViewer;
+  QLabel *mPhysicsViewerLabel;
+  WbPhysicsViewer *mPhysicsViewer;
+  QWidget *mFooter;
+  QPushButton *mRobotWindowButton;
+  QPushButton *mControllerButton;
+
+  Section createSection(const QString &title, const QString &preferenceKey);
+  void setSectionExpanded(Section &section, bool expanded);
+  void createRow(WbField *field, Section &section);
+  WbValueEditor *createEditor(const WbField *field, QWidget *parent);
+  void clearRows(bool isNodeAlive);
+  void refreshRow(int index);
+  void markRowDirty(int index);
+  void updateHeader();
+  void bindNodeEditor();
+  void unbindNodeEditor();
+  void showLiveValues();
+  void updateLiveValuesSelection(bool isShown);
+  void clearLiveValues();
+  void setHighlightedRow(int index);
+
+private slots:
+  void flushDirtyRows();
+  void handleNodeBeingDestroyed();
+  void handlePreNodeRegeneration(WbNode *node, bool nested);
+  void handlePostNodeRegeneration(WbNode *node);
+  void handleAbortNodeRegeneration();
+};
+
+#endif

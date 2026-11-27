@@ -25,11 +25,6 @@
 #include <QtWidgets/QHBoxLayout>
 #include <QtWidgets/QTabWidget>
 
-static const QStringList cTabNames = QStringList() << "Node"
-                                                   << "Mass"
-                                                   << "Position"
-                                                   << "Velocity";
-
 WbNodePane::WbNodePane(QWidget *parent) :
   WbValueEditor(parent),
   mTabs(new QTabWidget(this)),
@@ -37,7 +32,7 @@ WbNodePane::WbNodePane(QWidget *parent) :
   mPhysicsViewer(new WbPhysicsViewer()),
   mPositionViewer(new WbPositionViewer()),
   mVelocityViewer(new WbVelocityViewer()),
-  mPreviousTabName(cTabNames[NODE_TAB]) {
+  mPreviousTabName(tabName(NODE_TAB)) {
   // tabs added only when this editor has focus
   // otherwise they affects the minimum size of other editors
   mLayout->addWidget(mTabs, 1, 1);
@@ -150,11 +145,18 @@ void WbNodePane::updateSelectedTab() {
   mVelocityViewer->setSelected(mTabs->currentWidget() == mVelocityViewer);
 }
 
+QString WbNodePane::tabName(int index) {
+  // in TabIndex order
+  static const char *const cTabNames[] = {QT_TR_NOOP("Node"), QT_TR_NOOP("Mass"), QT_TR_NOOP("Position"),
+                                          QT_TR_NOOP("Velocity")};
+  return tr(cTabNames[index]);
+}
+
 void WbNodePane::enableTab(int index, QWidget *widget, bool enabled) {
   bool tabExists = false;
   int i = 0;
   for (; i <= index; ++i) {
-    if (mTabs->tabText(i) == cTabNames[index]) {
+    if (mTabs->tabText(i) == tabName(index)) {
       tabExists = true;
       break;
     }
@@ -164,9 +166,9 @@ void WbNodePane::enableTab(int index, QWidget *widget, bool enabled) {
     if (!tabExists) {
       if (i > mTabs->count())
         i = mTabs->count();
-      mTabs->insertTab(i, widget, cTabNames[index]);
+      mTabs->insertTab(i, widget, tabName(index));
     }
-    if (cTabNames[index] == mPreviousTabName)
+    if (tabName(index) == mPreviousTabName)
       // restore previously selected tab
       mTabs->setCurrentIndex(i);
   } else if (tabExists)

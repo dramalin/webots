@@ -85,6 +85,9 @@ int main(int argc, char **argv) {
 
   if (strcmp(mode, "dump") == 0)
     dump_positions(300);
+  fflush(stdout);
+  for (int i = 0; i < 3; ++i)
+    wb_robot_step(timeStep);  // let the simulator read the controller output before it quits
   wb_supervisor_simulation_quit(0);
   wb_robot_cleanup();
   return 0;

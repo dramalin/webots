@@ -19,6 +19,7 @@
 #include <QtWidgets/QBoxLayout>
 #include <QtWidgets/QDialog>
 #include <QtWidgets/QDialogButtonBox>
+#include <QtWidgets/QFileDialog>
 #include <QtWidgets/QGridLayout>
 #include <QtWidgets/QInputDialog>
 #include <QtWidgets/QLabel>
@@ -93,6 +94,17 @@ namespace {
       if (row && isButtonRow(row)) {
         source.holder = layout;
         source.buttonRow = row;
+      }
+    }
+  }
+
+  // Qt 6.5 can leave a QFileDialog with an extra Cancel button that its button box does not know as a standard button;
+  // the dialog only has standard buttons, so anything else is a duplicate
+  void removeStrayButtons(QDialogButtonBox *buttonBox) {
+    foreach (QAbstractButton *button, buttonBox->buttons()) {
+      if (buttonBox->standardButton(button) == QDialogButtonBox::NoButton) {
+        buttonBox->removeButton(button);
+        delete button;
       }
     }
   }
@@ -272,6 +284,8 @@ void WbFluentStyle::decorateDialog(QDialog *dialog) {
     footer->setAttribute(Qt::WA_StyledBackground);
     QHBoxLayout *footerLayout = new QHBoxLayout();
     if (source.buttonBox) {
+      if (qobject_cast<QFileDialog *>(dialog))
+        removeStrayButtons(source.buttonBox);
       // the file dialog stacks its buttons vertically next to the file name
       source.buttonBox->setOrientation(Qt::Horizontal);
       source.holder->removeWidget(source.buttonBox);

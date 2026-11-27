@@ -2113,6 +2113,10 @@ void WbSolid::propagateSelection(bool selected) {
 }
 
 void WbSolid::setMatrixNeedUpdate() {
+  // the bounding object poses were flagged in the same call that flagged this Solid
+  if (isMatrixDirty())
+    return;
+
   WbNode *bo = boundingObject();
   WbGroup *g = dynamic_cast<WbGroup *>(bo);
   if (g)

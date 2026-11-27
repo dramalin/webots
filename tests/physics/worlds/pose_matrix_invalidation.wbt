@@ -1,0 +1,129 @@
+#VRML_SIM R2025a utf8
+
+EXTERNPROTO "webots://tests/default/protos/TestSuiteEmitter.proto"
+EXTERNPROTO "webots://tests/default/protos/TestSuiteSupervisor.proto"
+
+WorldInfo {
+}
+Viewpoint {
+  orientation -0.3 0.3 0.9 1.9
+  position 1 -2.5 2.5
+}
+Background {
+  skyColor [
+    0.4 0.7 1
+  ]
+}
+DirectionalLight {
+  direction -0.33 -0.5 -1
+}
+Robot {
+  children [
+    TestSuiteEmitter {
+    }
+  ]
+  name "supervisor"
+  controller "pose_matrix_invalidation"
+  supervisor TRUE
+}
+DEF TOP Solid {
+  translation 0 0 1
+  children [
+    Pose {
+      translation 0.1 0 0
+      children [
+        Solid {
+          translation 0 0.1 0
+          children [
+            Pose {
+              translation 0 0 0.1
+              children [
+                DEF MID Solid {
+                  translation 0.1 0 0
+                  children [
+                    HingeJoint {
+                      endPoint Slot {
+                        endPoint Slot {
+                          endPoint Solid {
+                            translation 0 0.1 0
+                            children [
+                              Pose {
+                                translation 0 0 0.1
+                                children [
+                                  Solid {
+                                    translation 0.1 0 0
+                                    children [
+                                      Pose {
+                                        translation 0 0.1 0
+                                        children [
+                                          DEF DEEP Pose {
+                                            translation 0 0 0.1
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                    name "deep solid"
+                                    boundingObject DEF BO_DEEP Pose {
+                                      translation 0.01 0 0
+                                      children [
+                                        Box {
+                                          size 0.01 0.01 0.01
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                            name "slot solid"
+                            boundingObject Pose {
+                              translation 0.01 0 0
+                              children [
+                                Box {
+                                  size 0.01 0.01 0.01
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                  name "mid solid"
+                  boundingObject Pose {
+                    translation 0.01 0 0
+                    children [
+                      Box {
+                        size 0.01 0.01 0.01
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+          name "upper solid"
+          boundingObject Pose {
+            translation 0.01 0 0
+            children [
+              Box {
+                size 0.01 0.01 0.01
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+  name "top solid"
+  boundingObject DEF BO_TOP Pose {
+    translation 0.01 0 0
+    children [
+      Box {
+        size 0.01 0.01 0.01
+      }
+    ]
+  }
+}
+TestSuiteSupervisor {
+}

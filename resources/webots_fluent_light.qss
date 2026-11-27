@@ -746,7 +746,7 @@ QTreeView::item:selected {
 QTreeView::item:selected:!focus {
   background: rgba(0, 0, 0, 4%);
   border-left: 3px solid rgba(0, 0, 0, 45%);
-  color: auto;
+  color: #1B1B1B;
 }
 
 QTreeView::branch {
@@ -786,6 +786,10 @@ QTreeWidget QHeaderView::section {
 }
 
 QTreeWidget::item {
+  color: #1B1B1B;
+}
+
+QTreeWidget::item:selected, QTreeWidget::item:selected:!focus {
   color: #1B1B1B;
 }
 
@@ -1263,4 +1267,14 @@ QFileDialog QListView::item:selected {
   background: rgba(0, 0, 0, 6%);
   border-left: 3px solid #005FB8;
   color: #1B1B1B;
+}
+
+/* QColorDialog: visible 1 px stroke on the empty custom-colour swatches. The swatch arrays are plain widgets whose
+   cells are drawn as sunken frames, which is the only place a QWidget reaches the :pressed state. */
+QColorDialog QWidget:pressed {
+  border: 1px solid rgba(0, 0, 0, 25%);
+}
+
+QColorDialog QPushButton:pressed {
+  border: 1px solid rgba(0, 0, 0, 6%);
 }

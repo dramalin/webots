@@ -789,6 +789,10 @@ QTreeWidget::item {
   color: #FFFFFF;
 }
 
+QTreeWidget::item:selected, QTreeWidget::item:selected:!focus {
+  color: #FFFFFF;
+}
+
 QComboBoxListView {
   padding: 4px;
   background: #2C2C2C;

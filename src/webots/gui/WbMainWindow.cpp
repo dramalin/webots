@@ -149,7 +149,12 @@ WbMainWindow::WbMainWindow(bool minimizedOnStart, WbTcpServer *tcpServer, QWidge
   mIsFullScreenLocked(false),
   mMaximizedWidget(NULL),
   mLayoutStyle("classic"),
-  mTcpServer(tcpServer) {
+  mTcpServer(tcpServer)
+#ifdef _WIN32
+  ,
+  mFluentTitleBar(NULL)
+#endif
+{
 #ifdef __APPLE__
   // This flag is required to hide a second and useless title bar.
   setUnifiedTitleAndToolBarOnMac(true);
@@ -198,9 +203,6 @@ WbMainWindow::WbMainWindow(bool minimizedOnStart, WbTcpServer *tcpServer, QWidge
   connect(WbApplication::instance(), &WbApplication::worldLoadRequested, this, &WbMainWindow::loadDifferentWorld,
           Qt::QueuedConnection);
 
-#ifdef _WIN32
-  mFluentTitleBar = NULL;
-#endif
   createMainTools();
   createMenus();
 #ifdef _WIN32

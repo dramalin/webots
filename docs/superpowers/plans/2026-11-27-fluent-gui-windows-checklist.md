@@ -116,6 +116,7 @@ Dragging from a menu title or a caption button must not move the window.
   - the frame
 - On Windows the cards touch the left and right window edges.
   The 8 px side gaps of the Linux and macOS layout are left out, because `QMainWindow` contents margins would also inset the title bar.
+- Under Fluent Dark, dialogs, wizards and message boxes (Preferences, New world wizard, Save changes prompt) have the dark caption; under Fluent Light their caption stays light.
 - Switching to Night, Dusk or Classic (restart) brings back the native title bar with no Fluent frame.
 - 3D view rounded corners: `WbSimulationView::updateView3DMask()` sets a rounded `QWindow::setMask` on the native 3D window. It was only checked on Linux (X11, software OpenGL): it renders, takes mouse clicks and is cleared in full screen.
   - On Windows, check that rendering, mouse input (rotate, select, drag) and resizing still work.

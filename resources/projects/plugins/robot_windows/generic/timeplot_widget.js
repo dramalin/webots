@@ -58,8 +58,8 @@ TimeplotWidget.fluentColor = function(name) {
   if (!document.documentElement.dataset.theme)
     return null;
   if (!TimeplotWidget.fluentColors[name]) {
-    const hex = getComputedStyle(document.documentElement).getPropertyValue(name).trim(); // '#RRGGBB'
-    TimeplotWidget.fluentColors[name] = [1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16) / 255.0);
+    const channels = window.fluentThemeColor(name).match(/[\d.]+/g); // 'rgb(r, g, b)' or 'rgba(r, g, b, a)'
+    TimeplotWidget.fluentColors[name] = channels.slice(0, 3).map(channel => parseFloat(channel) / 255.0);
   }
   return TimeplotWidget.fluentColors[name];
 };
@@ -267,10 +267,8 @@ TimeplotWidget.prototype.refreshLabels = function() {
   }
   if (this.slider && !this.blockSliderUpdateFlag) {
     this.slider.value = this.lastY;
-    if (document.documentElement.dataset.theme) { // the accent fill of the Fluent slider, see fluent_theme.js
-      const progress = 100 * (this.slider.value - this.slider.min) / (this.slider.max - this.slider.min);
-      this.slider.style.setProperty('--fluent-range-progress', progress + '%');
-    }
+    if (document.documentElement.dataset.theme) // the accent fill of the Fluent slider, see fluent_theme.js
+      window.fluentUpdateRangeProgress(this.slider);
   }
   if (this.label) {
     const v = this.lastY;

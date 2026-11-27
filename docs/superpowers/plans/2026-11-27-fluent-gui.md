@@ -468,6 +468,11 @@ Steps:
 - [ ] **Step 7: Check under Fluent Dark.** Open Preferences, Add node, Open sample world, Find/Replace, About, a save-warning message box (edit the world, then reload) and the New world wizard (all pages). Then check that Night is unchanged.
 - [ ] **Step 8: Commit.** `Apply the Fluent dialog style to dialogs, wizards and field editors`.
 
+**Deviations (final review):**
+- `#fluentDialogTitle` styles the title label of the `QWizard` header, shared by all the pages of a wizard. `WbWizardStepIndicator::install()` finds it, once the first page is shown, as the label outside the pages whose text is the page title. The other dialogs have no title label of their own: their title stays in the window caption.
+- `#fluentMessageTitle` applies only to a message box with informative text: its main text then reads as a title above the informative text. A message box without informative text keeps `qt_msgbox_label` and the body text style.
+- The step indicator follows the wizard's path instead of the page index: the visited pages (`QWizard::visitedIds()`) are done, `currentId()` is current, and the pages after it are the ones the current choices lead to (`QWizardPage::nextId()`). A page the path skips, as the IDE page of the New controller wizard for Python, Java and MATLAB, is left out.
+
 ### Task 8: Windows custom title bar and Mica
 
 **Files:**

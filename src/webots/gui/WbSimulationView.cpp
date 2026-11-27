@@ -67,6 +67,7 @@ WbSimulationView::WbSimulationView(QWidget *parent, const QString &toolBarAlign)
   QWidget(parent),
   mIsScreenshotRequestedFromGui(false),
   mIsDecorationVisible(true),
+  mPlayAnchor(NULL),
   mToolBarExtensionMenu(NULL),
   mSelection(new WbSelection()),
   mSplitter(new QSplitter()),
@@ -1408,9 +1409,11 @@ void WbSimulationView::keyReleaseEvent(QKeyEvent *event) {
 }
 
 void WbSimulationView::hideEvent(QHideEvent *event) {
-  // the window-level maximize button must not save a dock state while another dock is maximized
-  if (mMaximizeButton)
+  // the window-level maximize and scene tree buttons must not act on a hidden view while another dock is maximized
+  if (mMaximizeButton) {
     mMaximizeButton->setEnabled(false);
+    mShowSceneTreeButton->setEnabled(false);
+  }
   mLastSize = size();
   mSplitterStatus = mToggleSceneTreeAction->isChecked() ? SCENE_TREE_VISIBLE : 0;
   mSplitterStatus = mSplitterStatus | (mToggleView3DAction->isChecked() ? VIEW_3D_VISIBLE : 0);
@@ -1421,8 +1424,10 @@ void WbSimulationView::hideEvent(QHideEvent *event) {
 }
 
 void WbSimulationView::showEvent(QShowEvent *event) {
-  if (mMaximizeButton)
+  if (mMaximizeButton) {
     mMaximizeButton->setEnabled(true);
+    mShowSceneTreeButton->setEnabled(true);
+  }
   if (mToggleSceneTreeAction->isChecked() || mToggleView3DAction->isChecked())
     return;
 

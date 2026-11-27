@@ -202,18 +202,7 @@ static void debugSurfaceParameters(const dSurfaceParameters *surf) {
 const WbContactProperties *WbSimulationCluster::findContactProperties(const WbSolid *s1, const WbSolid *s2) {
   const WbWorldInfo *const info = WbWorld::instance()->worldInfo();
 
-  const WbContactProperties *contactProperties = NULL;
-  // search in list
-  const int size = info->contactPropertiesCount();
-  for (int i = 0; i < size; ++i) {
-    const WbContactProperties *const cp = info->contactProperties(i);
-    if ((cp->material1() == s1->contactMaterial() && cp->material2() == s2->contactMaterial()) ||
-        (cp->material1() == s2->contactMaterial() && cp->material2() == s1->contactMaterial())) {
-      contactProperties = cp;
-      break;
-    }
-  }
-  return contactProperties;
+  return info->findContactProperties(s1->contactMaterial(), s2->contactMaterial());
 }
 
 // fill surface parameters using values in ContactProperties and Track nodes
@@ -681,7 +670,7 @@ void WbSimulationCluster::odeNearCallback(void *data, dGeomID o1, dGeomID o2) {
   int n;
   dContact *contact;
   while (true) {
-    contactVector.reserve(maxContactPoints);
+    contactVector.resize(maxContactPoints);
     contact = contactVector.data();
     n = dCollide(o1, o2, maxContactPoints, &contact[0].geom, sizeof(dContact));
     if (n < maxContactPoints)

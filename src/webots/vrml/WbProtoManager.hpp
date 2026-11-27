@@ -28,6 +28,7 @@ class WbVersion;
 
 #include <QtCore/QDateTime>
 #include <QtCore/QFileInfoList>
+#include <QtCore/QHash>
 #include <QtCore/QMap>
 #include <QtCore/QObject>
 #include <QtCore/QRegularExpression>
@@ -246,6 +247,14 @@ private:
 
   // mExternProtoClipboardBuffer: contains the externProto reference of the last copies or cut instance
   QList<WbExternProto *> mExternProtoClipboardBuffer;
+
+  // EXTERNPROTO declarations of a parent file, parsed once and refreshed when the file changes on disk
+  struct ExternProtoFileCache {
+    QDateTime lastModified;
+    qint64 size;
+    QHash<QString, QString> urlByModelName;
+  };
+  QHash<QString, ExternProtoFileCache> mExternProtoFileCache;  // keyed by the local path of the parent file
 
   // stores PROTO metadata
   QMap<QString, WbProtoInfo *> mWebotsProtoList;     // loaded from proto-list.xml

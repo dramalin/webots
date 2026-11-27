@@ -15,6 +15,10 @@
 #ifndef WB_WORLD_INFO_HPP
 #define WB_WORLD_INFO_HPP
 
+#include <QtCore/QHash>
+#include <QtCore/QPair>
+#include <QtCore/QString>
+
 #include "WbBaseNode.hpp"
 #include "WbSFDouble.hpp"
 #include "WbSFInt.hpp"
@@ -69,6 +73,8 @@ public:
   int contactPropertiesCount() const;
   const WbMFNode &contactProperties() const { return *mContactProperties; }
   WbContactProperties *contactProperties(int index) const;
+  // first ContactProperties matching the two materials in either order, NULL if none
+  const WbContactProperties *findContactProperties(const QString &material1, const QString &material2) const;
   double inkEvaporation() const { return mInkEvaporation->value(); }
 
   // Enums
@@ -127,6 +133,7 @@ private:
   WbSFDouble *mDragTorqueScale;
   WbSFInt *mRandomSeed;
   WbMFNode *mContactProperties;
+  QHash<QPair<QString, QString>, const WbContactProperties *> mContactPropertiesByMaterials;
 
   // physics receiver node
   WbReceiver *mPhysicsReceiver;
@@ -163,6 +170,7 @@ private slots:
   void updateCoordinateSystem();
   void updateGpsCoordinateSystem();
   void updateContactProperties();
+  void rebuildContactPropertiesLookup();
   void displayOptimalThreadCountWarning();
 };
 

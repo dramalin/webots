@@ -1,0 +1,2423 @@
+#VRML_SIM R2025a utf8
+
+WorldInfo {
+  basicTimeStep 8
+  contactProperties [
+    ContactProperties { material1 "a" material2 "b" coulombFriction [ 0.5 ] }
+    ContactProperties { material1 "b" material2 "c" coulombFriction [ 0.6 ] }
+    ContactProperties { material1 "a" material2 "c" coulombFriction [ 0.7 ] }
+  ]
+}
+Viewpoint { position 0 -8 6 orientation 1 0 0 0.9 }
+Solid {
+  translation 0 0 -0.1
+  children [ Shape { appearance PBRAppearance { baseColor 0.3 0.3 0.3 roughness 1 metalness 0 } geometry Box { size 10 10 0.2 } } ]
+  boundingObject Box { size 10 10 0.2 }
+}
+DEF box_0 Solid {
+  translation -2.000000 -2.000000 0.400000
+  name "box_0"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_1 Solid {
+  translation -1.600000 -2.000000 0.400000
+  name "box_1"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_2 Solid {
+  translation -1.200000 -2.000000 0.400000
+  name "box_2"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_3 Solid {
+  translation -0.800000 -2.000000 0.400000
+  name "box_3"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_4 Solid {
+  translation -0.400000 -2.000000 0.400000
+  name "box_4"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_5 Solid {
+  translation 0.000000 -2.000000 0.400000
+  name "box_5"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_6 Solid {
+  translation 0.400000 -2.000000 0.400000
+  name "box_6"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_7 Solid {
+  translation 0.800000 -2.000000 0.400000
+  name "box_7"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_8 Solid {
+  translation 1.200000 -2.000000 0.400000
+  name "box_8"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_9 Solid {
+  translation 1.600000 -2.000000 0.400000
+  name "box_9"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_10 Solid {
+  translation -2.000000 -1.600000 0.400000
+  name "box_10"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_11 Solid {
+  translation -1.600000 -1.600000 0.400000
+  name "box_11"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_12 Solid {
+  translation -1.200000 -1.600000 0.400000
+  name "box_12"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_13 Solid {
+  translation -0.800000 -1.600000 0.400000
+  name "box_13"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_14 Solid {
+  translation -0.400000 -1.600000 0.400000
+  name "box_14"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_15 Solid {
+  translation 0.000000 -1.600000 0.400000
+  name "box_15"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_16 Solid {
+  translation 0.400000 -1.600000 0.400000
+  name "box_16"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_17 Solid {
+  translation 0.800000 -1.600000 0.400000
+  name "box_17"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_18 Solid {
+  translation 1.200000 -1.600000 0.400000
+  name "box_18"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_19 Solid {
+  translation 1.600000 -1.600000 0.400000
+  name "box_19"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_20 Solid {
+  translation -2.000000 -1.200000 0.400000
+  name "box_20"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_21 Solid {
+  translation -1.600000 -1.200000 0.400000
+  name "box_21"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_22 Solid {
+  translation -1.200000 -1.200000 0.400000
+  name "box_22"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_23 Solid {
+  translation -0.800000 -1.200000 0.400000
+  name "box_23"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_24 Solid {
+  translation -0.400000 -1.200000 0.400000
+  name "box_24"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_25 Solid {
+  translation 0.000000 -1.200000 0.400000
+  name "box_25"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_26 Solid {
+  translation 0.400000 -1.200000 0.400000
+  name "box_26"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_27 Solid {
+  translation 0.800000 -1.200000 0.400000
+  name "box_27"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_28 Solid {
+  translation 1.200000 -1.200000 0.400000
+  name "box_28"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_29 Solid {
+  translation 1.600000 -1.200000 0.400000
+  name "box_29"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_30 Solid {
+  translation -2.000000 -0.800000 0.400000
+  name "box_30"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_31 Solid {
+  translation -1.600000 -0.800000 0.400000
+  name "box_31"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_32 Solid {
+  translation -1.200000 -0.800000 0.400000
+  name "box_32"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_33 Solid {
+  translation -0.800000 -0.800000 0.400000
+  name "box_33"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_34 Solid {
+  translation -0.400000 -0.800000 0.400000
+  name "box_34"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_35 Solid {
+  translation 0.000000 -0.800000 0.400000
+  name "box_35"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_36 Solid {
+  translation 0.400000 -0.800000 0.400000
+  name "box_36"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_37 Solid {
+  translation 0.800000 -0.800000 0.400000
+  name "box_37"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_38 Solid {
+  translation 1.200000 -0.800000 0.400000
+  name "box_38"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_39 Solid {
+  translation 1.600000 -0.800000 0.400000
+  name "box_39"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_40 Solid {
+  translation -2.000000 -0.400000 0.400000
+  name "box_40"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_41 Solid {
+  translation -1.600000 -0.400000 0.400000
+  name "box_41"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_42 Solid {
+  translation -1.200000 -0.400000 0.400000
+  name "box_42"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_43 Solid {
+  translation -0.800000 -0.400000 0.400000
+  name "box_43"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_44 Solid {
+  translation -0.400000 -0.400000 0.400000
+  name "box_44"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_45 Solid {
+  translation 0.000000 -0.400000 0.400000
+  name "box_45"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_46 Solid {
+  translation 0.400000 -0.400000 0.400000
+  name "box_46"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_47 Solid {
+  translation 0.800000 -0.400000 0.400000
+  name "box_47"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_48 Solid {
+  translation 1.200000 -0.400000 0.400000
+  name "box_48"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_49 Solid {
+  translation 1.600000 -0.400000 0.400000
+  name "box_49"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_50 Solid {
+  translation -2.000000 0.000000 0.400000
+  name "box_50"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_51 Solid {
+  translation -1.600000 0.000000 0.400000
+  name "box_51"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_52 Solid {
+  translation -1.200000 0.000000 0.400000
+  name "box_52"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_53 Solid {
+  translation -0.800000 0.000000 0.400000
+  name "box_53"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_54 Solid {
+  translation -0.400000 0.000000 0.400000
+  name "box_54"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_55 Solid {
+  translation 0.000000 0.000000 0.400000
+  name "box_55"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_56 Solid {
+  translation 0.400000 0.000000 0.400000
+  name "box_56"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_57 Solid {
+  translation 0.800000 0.000000 0.400000
+  name "box_57"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_58 Solid {
+  translation 1.200000 0.000000 0.400000
+  name "box_58"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_59 Solid {
+  translation 1.600000 0.000000 0.400000
+  name "box_59"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_60 Solid {
+  translation -2.000000 0.400000 0.400000
+  name "box_60"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_61 Solid {
+  translation -1.600000 0.400000 0.400000
+  name "box_61"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_62 Solid {
+  translation -1.200000 0.400000 0.400000
+  name "box_62"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_63 Solid {
+  translation -0.800000 0.400000 0.400000
+  name "box_63"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_64 Solid {
+  translation -0.400000 0.400000 0.400000
+  name "box_64"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_65 Solid {
+  translation 0.000000 0.400000 0.400000
+  name "box_65"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_66 Solid {
+  translation 0.400000 0.400000 0.400000
+  name "box_66"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_67 Solid {
+  translation 0.800000 0.400000 0.400000
+  name "box_67"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_68 Solid {
+  translation 1.200000 0.400000 0.400000
+  name "box_68"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_69 Solid {
+  translation 1.600000 0.400000 0.400000
+  name "box_69"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_70 Solid {
+  translation -2.000000 0.800000 0.400000
+  name "box_70"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_71 Solid {
+  translation -1.600000 0.800000 0.400000
+  name "box_71"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_72 Solid {
+  translation -1.200000 0.800000 0.400000
+  name "box_72"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_73 Solid {
+  translation -0.800000 0.800000 0.400000
+  name "box_73"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_74 Solid {
+  translation -0.400000 0.800000 0.400000
+  name "box_74"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_75 Solid {
+  translation 0.000000 0.800000 0.400000
+  name "box_75"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_76 Solid {
+  translation 0.400000 0.800000 0.400000
+  name "box_76"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_77 Solid {
+  translation 0.800000 0.800000 0.400000
+  name "box_77"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_78 Solid {
+  translation 1.200000 0.800000 0.400000
+  name "box_78"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_79 Solid {
+  translation 1.600000 0.800000 0.400000
+  name "box_79"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_80 Solid {
+  translation -2.000000 1.200000 0.400000
+  name "box_80"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_81 Solid {
+  translation -1.600000 1.200000 0.400000
+  name "box_81"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_82 Solid {
+  translation -1.200000 1.200000 0.400000
+  name "box_82"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_83 Solid {
+  translation -0.800000 1.200000 0.400000
+  name "box_83"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_84 Solid {
+  translation -0.400000 1.200000 0.400000
+  name "box_84"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_85 Solid {
+  translation 0.000000 1.200000 0.400000
+  name "box_85"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_86 Solid {
+  translation 0.400000 1.200000 0.400000
+  name "box_86"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_87 Solid {
+  translation 0.800000 1.200000 0.400000
+  name "box_87"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_88 Solid {
+  translation 1.200000 1.200000 0.400000
+  name "box_88"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_89 Solid {
+  translation 1.600000 1.200000 0.400000
+  name "box_89"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_90 Solid {
+  translation -2.000000 1.600000 0.400000
+  name "box_90"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_91 Solid {
+  translation -1.600000 1.600000 0.400000
+  name "box_91"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_92 Solid {
+  translation -1.200000 1.600000 0.400000
+  name "box_92"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_93 Solid {
+  translation -0.800000 1.600000 0.400000
+  name "box_93"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_94 Solid {
+  translation -0.400000 1.600000 0.400000
+  name "box_94"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_95 Solid {
+  translation 0.000000 1.600000 0.400000
+  name "box_95"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_96 Solid {
+  translation 0.400000 1.600000 0.400000
+  name "box_96"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_97 Solid {
+  translation 0.800000 1.600000 0.400000
+  name "box_97"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_98 Solid {
+  translation 1.200000 1.600000 0.400000
+  name "box_98"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_99 Solid {
+  translation 1.600000 1.600000 0.400000
+  name "box_99"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_100 Solid {
+  translation -2.000000 -2.000000 0.800000
+  name "box_100"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_101 Solid {
+  translation -1.600000 -2.000000 0.800000
+  name "box_101"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_102 Solid {
+  translation -1.200000 -2.000000 0.800000
+  name "box_102"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_103 Solid {
+  translation -0.800000 -2.000000 0.800000
+  name "box_103"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_104 Solid {
+  translation -0.400000 -2.000000 0.800000
+  name "box_104"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_105 Solid {
+  translation 0.000000 -2.000000 0.800000
+  name "box_105"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_106 Solid {
+  translation 0.400000 -2.000000 0.800000
+  name "box_106"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_107 Solid {
+  translation 0.800000 -2.000000 0.800000
+  name "box_107"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_108 Solid {
+  translation 1.200000 -2.000000 0.800000
+  name "box_108"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_109 Solid {
+  translation 1.600000 -2.000000 0.800000
+  name "box_109"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_110 Solid {
+  translation -2.000000 -1.600000 0.800000
+  name "box_110"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_111 Solid {
+  translation -1.600000 -1.600000 0.800000
+  name "box_111"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_112 Solid {
+  translation -1.200000 -1.600000 0.800000
+  name "box_112"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_113 Solid {
+  translation -0.800000 -1.600000 0.800000
+  name "box_113"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_114 Solid {
+  translation -0.400000 -1.600000 0.800000
+  name "box_114"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_115 Solid {
+  translation 0.000000 -1.600000 0.800000
+  name "box_115"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_116 Solid {
+  translation 0.400000 -1.600000 0.800000
+  name "box_116"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_117 Solid {
+  translation 0.800000 -1.600000 0.800000
+  name "box_117"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_118 Solid {
+  translation 1.200000 -1.600000 0.800000
+  name "box_118"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_119 Solid {
+  translation 1.600000 -1.600000 0.800000
+  name "box_119"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_120 Solid {
+  translation -2.000000 -1.200000 0.800000
+  name "box_120"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_121 Solid {
+  translation -1.600000 -1.200000 0.800000
+  name "box_121"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_122 Solid {
+  translation -1.200000 -1.200000 0.800000
+  name "box_122"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_123 Solid {
+  translation -0.800000 -1.200000 0.800000
+  name "box_123"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_124 Solid {
+  translation -0.400000 -1.200000 0.800000
+  name "box_124"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_125 Solid {
+  translation 0.000000 -1.200000 0.800000
+  name "box_125"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_126 Solid {
+  translation 0.400000 -1.200000 0.800000
+  name "box_126"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_127 Solid {
+  translation 0.800000 -1.200000 0.800000
+  name "box_127"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_128 Solid {
+  translation 1.200000 -1.200000 0.800000
+  name "box_128"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_129 Solid {
+  translation 1.600000 -1.200000 0.800000
+  name "box_129"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_130 Solid {
+  translation -2.000000 -0.800000 0.800000
+  name "box_130"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_131 Solid {
+  translation -1.600000 -0.800000 0.800000
+  name "box_131"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_132 Solid {
+  translation -1.200000 -0.800000 0.800000
+  name "box_132"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_133 Solid {
+  translation -0.800000 -0.800000 0.800000
+  name "box_133"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_134 Solid {
+  translation -0.400000 -0.800000 0.800000
+  name "box_134"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_135 Solid {
+  translation 0.000000 -0.800000 0.800000
+  name "box_135"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_136 Solid {
+  translation 0.400000 -0.800000 0.800000
+  name "box_136"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_137 Solid {
+  translation 0.800000 -0.800000 0.800000
+  name "box_137"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_138 Solid {
+  translation 1.200000 -0.800000 0.800000
+  name "box_138"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_139 Solid {
+  translation 1.600000 -0.800000 0.800000
+  name "box_139"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_140 Solid {
+  translation -2.000000 -0.400000 0.800000
+  name "box_140"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_141 Solid {
+  translation -1.600000 -0.400000 0.800000
+  name "box_141"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_142 Solid {
+  translation -1.200000 -0.400000 0.800000
+  name "box_142"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_143 Solid {
+  translation -0.800000 -0.400000 0.800000
+  name "box_143"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_144 Solid {
+  translation -0.400000 -0.400000 0.800000
+  name "box_144"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_145 Solid {
+  translation 0.000000 -0.400000 0.800000
+  name "box_145"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_146 Solid {
+  translation 0.400000 -0.400000 0.800000
+  name "box_146"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_147 Solid {
+  translation 0.800000 -0.400000 0.800000
+  name "box_147"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_148 Solid {
+  translation 1.200000 -0.400000 0.800000
+  name "box_148"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_149 Solid {
+  translation 1.600000 -0.400000 0.800000
+  name "box_149"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_150 Solid {
+  translation -2.000000 0.000000 0.800000
+  name "box_150"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_151 Solid {
+  translation -1.600000 0.000000 0.800000
+  name "box_151"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_152 Solid {
+  translation -1.200000 0.000000 0.800000
+  name "box_152"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_153 Solid {
+  translation -0.800000 0.000000 0.800000
+  name "box_153"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_154 Solid {
+  translation -0.400000 0.000000 0.800000
+  name "box_154"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_155 Solid {
+  translation 0.000000 0.000000 0.800000
+  name "box_155"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_156 Solid {
+  translation 0.400000 0.000000 0.800000
+  name "box_156"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_157 Solid {
+  translation 0.800000 0.000000 0.800000
+  name "box_157"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_158 Solid {
+  translation 1.200000 0.000000 0.800000
+  name "box_158"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_159 Solid {
+  translation 1.600000 0.000000 0.800000
+  name "box_159"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_160 Solid {
+  translation -2.000000 0.400000 0.800000
+  name "box_160"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_161 Solid {
+  translation -1.600000 0.400000 0.800000
+  name "box_161"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_162 Solid {
+  translation -1.200000 0.400000 0.800000
+  name "box_162"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_163 Solid {
+  translation -0.800000 0.400000 0.800000
+  name "box_163"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_164 Solid {
+  translation -0.400000 0.400000 0.800000
+  name "box_164"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_165 Solid {
+  translation 0.000000 0.400000 0.800000
+  name "box_165"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_166 Solid {
+  translation 0.400000 0.400000 0.800000
+  name "box_166"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_167 Solid {
+  translation 0.800000 0.400000 0.800000
+  name "box_167"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_168 Solid {
+  translation 1.200000 0.400000 0.800000
+  name "box_168"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_169 Solid {
+  translation 1.600000 0.400000 0.800000
+  name "box_169"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_170 Solid {
+  translation -2.000000 0.800000 0.800000
+  name "box_170"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_171 Solid {
+  translation -1.600000 0.800000 0.800000
+  name "box_171"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_172 Solid {
+  translation -1.200000 0.800000 0.800000
+  name "box_172"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_173 Solid {
+  translation -0.800000 0.800000 0.800000
+  name "box_173"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_174 Solid {
+  translation -0.400000 0.800000 0.800000
+  name "box_174"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_175 Solid {
+  translation 0.000000 0.800000 0.800000
+  name "box_175"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_176 Solid {
+  translation 0.400000 0.800000 0.800000
+  name "box_176"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_177 Solid {
+  translation 0.800000 0.800000 0.800000
+  name "box_177"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_178 Solid {
+  translation 1.200000 0.800000 0.800000
+  name "box_178"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_179 Solid {
+  translation 1.600000 0.800000 0.800000
+  name "box_179"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_180 Solid {
+  translation -2.000000 1.200000 0.800000
+  name "box_180"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_181 Solid {
+  translation -1.600000 1.200000 0.800000
+  name "box_181"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_182 Solid {
+  translation -1.200000 1.200000 0.800000
+  name "box_182"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_183 Solid {
+  translation -0.800000 1.200000 0.800000
+  name "box_183"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_184 Solid {
+  translation -0.400000 1.200000 0.800000
+  name "box_184"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_185 Solid {
+  translation 0.000000 1.200000 0.800000
+  name "box_185"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_186 Solid {
+  translation 0.400000 1.200000 0.800000
+  name "box_186"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_187 Solid {
+  translation 0.800000 1.200000 0.800000
+  name "box_187"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_188 Solid {
+  translation 1.200000 1.200000 0.800000
+  name "box_188"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_189 Solid {
+  translation 1.600000 1.200000 0.800000
+  name "box_189"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_190 Solid {
+  translation -2.000000 1.600000 0.800000
+  name "box_190"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_191 Solid {
+  translation -1.600000 1.600000 0.800000
+  name "box_191"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_192 Solid {
+  translation -1.200000 1.600000 0.800000
+  name "box_192"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_193 Solid {
+  translation -0.800000 1.600000 0.800000
+  name "box_193"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_194 Solid {
+  translation -0.400000 1.600000 0.800000
+  name "box_194"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_195 Solid {
+  translation 0.000000 1.600000 0.800000
+  name "box_195"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_196 Solid {
+  translation 0.400000 1.600000 0.800000
+  name "box_196"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_197 Solid {
+  translation 0.800000 1.600000 0.800000
+  name "box_197"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_198 Solid {
+  translation 1.200000 1.600000 0.800000
+  name "box_198"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_199 Solid {
+  translation 1.600000 1.600000 0.800000
+  name "box_199"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_200 Solid {
+  translation -2.000000 -2.000000 1.200000
+  name "box_200"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_201 Solid {
+  translation -1.600000 -2.000000 1.200000
+  name "box_201"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_202 Solid {
+  translation -1.200000 -2.000000 1.200000
+  name "box_202"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_203 Solid {
+  translation -0.800000 -2.000000 1.200000
+  name "box_203"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_204 Solid {
+  translation -0.400000 -2.000000 1.200000
+  name "box_204"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_205 Solid {
+  translation 0.000000 -2.000000 1.200000
+  name "box_205"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_206 Solid {
+  translation 0.400000 -2.000000 1.200000
+  name "box_206"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_207 Solid {
+  translation 0.800000 -2.000000 1.200000
+  name "box_207"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_208 Solid {
+  translation 1.200000 -2.000000 1.200000
+  name "box_208"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_209 Solid {
+  translation 1.600000 -2.000000 1.200000
+  name "box_209"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_210 Solid {
+  translation -2.000000 -1.600000 1.200000
+  name "box_210"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_211 Solid {
+  translation -1.600000 -1.600000 1.200000
+  name "box_211"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_212 Solid {
+  translation -1.200000 -1.600000 1.200000
+  name "box_212"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_213 Solid {
+  translation -0.800000 -1.600000 1.200000
+  name "box_213"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_214 Solid {
+  translation -0.400000 -1.600000 1.200000
+  name "box_214"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_215 Solid {
+  translation 0.000000 -1.600000 1.200000
+  name "box_215"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_216 Solid {
+  translation 0.400000 -1.600000 1.200000
+  name "box_216"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_217 Solid {
+  translation 0.800000 -1.600000 1.200000
+  name "box_217"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_218 Solid {
+  translation 1.200000 -1.600000 1.200000
+  name "box_218"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_219 Solid {
+  translation 1.600000 -1.600000 1.200000
+  name "box_219"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_220 Solid {
+  translation -2.000000 -1.200000 1.200000
+  name "box_220"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_221 Solid {
+  translation -1.600000 -1.200000 1.200000
+  name "box_221"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_222 Solid {
+  translation -1.200000 -1.200000 1.200000
+  name "box_222"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_223 Solid {
+  translation -0.800000 -1.200000 1.200000
+  name "box_223"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_224 Solid {
+  translation -0.400000 -1.200000 1.200000
+  name "box_224"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_225 Solid {
+  translation 0.000000 -1.200000 1.200000
+  name "box_225"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_226 Solid {
+  translation 0.400000 -1.200000 1.200000
+  name "box_226"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_227 Solid {
+  translation 0.800000 -1.200000 1.200000
+  name "box_227"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_228 Solid {
+  translation 1.200000 -1.200000 1.200000
+  name "box_228"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_229 Solid {
+  translation 1.600000 -1.200000 1.200000
+  name "box_229"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_230 Solid {
+  translation -2.000000 -0.800000 1.200000
+  name "box_230"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_231 Solid {
+  translation -1.600000 -0.800000 1.200000
+  name "box_231"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_232 Solid {
+  translation -1.200000 -0.800000 1.200000
+  name "box_232"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_233 Solid {
+  translation -0.800000 -0.800000 1.200000
+  name "box_233"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_234 Solid {
+  translation -0.400000 -0.800000 1.200000
+  name "box_234"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_235 Solid {
+  translation 0.000000 -0.800000 1.200000
+  name "box_235"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_236 Solid {
+  translation 0.400000 -0.800000 1.200000
+  name "box_236"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_237 Solid {
+  translation 0.800000 -0.800000 1.200000
+  name "box_237"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_238 Solid {
+  translation 1.200000 -0.800000 1.200000
+  name "box_238"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_239 Solid {
+  translation 1.600000 -0.800000 1.200000
+  name "box_239"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_240 Solid {
+  translation -2.000000 -0.400000 1.200000
+  name "box_240"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_241 Solid {
+  translation -1.600000 -0.400000 1.200000
+  name "box_241"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_242 Solid {
+  translation -1.200000 -0.400000 1.200000
+  name "box_242"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_243 Solid {
+  translation -0.800000 -0.400000 1.200000
+  name "box_243"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_244 Solid {
+  translation -0.400000 -0.400000 1.200000
+  name "box_244"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_245 Solid {
+  translation 0.000000 -0.400000 1.200000
+  name "box_245"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_246 Solid {
+  translation 0.400000 -0.400000 1.200000
+  name "box_246"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_247 Solid {
+  translation 0.800000 -0.400000 1.200000
+  name "box_247"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_248 Solid {
+  translation 1.200000 -0.400000 1.200000
+  name "box_248"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_249 Solid {
+  translation 1.600000 -0.400000 1.200000
+  name "box_249"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_250 Solid {
+  translation -2.000000 0.000000 1.200000
+  name "box_250"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_251 Solid {
+  translation -1.600000 0.000000 1.200000
+  name "box_251"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_252 Solid {
+  translation -1.200000 0.000000 1.200000
+  name "box_252"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_253 Solid {
+  translation -0.800000 0.000000 1.200000
+  name "box_253"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_254 Solid {
+  translation -0.400000 0.000000 1.200000
+  name "box_254"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_255 Solid {
+  translation 0.000000 0.000000 1.200000
+  name "box_255"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_256 Solid {
+  translation 0.400000 0.000000 1.200000
+  name "box_256"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_257 Solid {
+  translation 0.800000 0.000000 1.200000
+  name "box_257"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_258 Solid {
+  translation 1.200000 0.000000 1.200000
+  name "box_258"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_259 Solid {
+  translation 1.600000 0.000000 1.200000
+  name "box_259"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_260 Solid {
+  translation -2.000000 0.400000 1.200000
+  name "box_260"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_261 Solid {
+  translation -1.600000 0.400000 1.200000
+  name "box_261"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_262 Solid {
+  translation -1.200000 0.400000 1.200000
+  name "box_262"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_263 Solid {
+  translation -0.800000 0.400000 1.200000
+  name "box_263"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_264 Solid {
+  translation -0.400000 0.400000 1.200000
+  name "box_264"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_265 Solid {
+  translation 0.000000 0.400000 1.200000
+  name "box_265"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_266 Solid {
+  translation 0.400000 0.400000 1.200000
+  name "box_266"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_267 Solid {
+  translation 0.800000 0.400000 1.200000
+  name "box_267"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_268 Solid {
+  translation 1.200000 0.400000 1.200000
+  name "box_268"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_269 Solid {
+  translation 1.600000 0.400000 1.200000
+  name "box_269"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_270 Solid {
+  translation -2.000000 0.800000 1.200000
+  name "box_270"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_271 Solid {
+  translation -1.600000 0.800000 1.200000
+  name "box_271"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_272 Solid {
+  translation -1.200000 0.800000 1.200000
+  name "box_272"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_273 Solid {
+  translation -0.800000 0.800000 1.200000
+  name "box_273"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_274 Solid {
+  translation -0.400000 0.800000 1.200000
+  name "box_274"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_275 Solid {
+  translation 0.000000 0.800000 1.200000
+  name "box_275"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_276 Solid {
+  translation 0.400000 0.800000 1.200000
+  name "box_276"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_277 Solid {
+  translation 0.800000 0.800000 1.200000
+  name "box_277"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_278 Solid {
+  translation 1.200000 0.800000 1.200000
+  name "box_278"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_279 Solid {
+  translation 1.600000 0.800000 1.200000
+  name "box_279"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_280 Solid {
+  translation -2.000000 1.200000 1.200000
+  name "box_280"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_281 Solid {
+  translation -1.600000 1.200000 1.200000
+  name "box_281"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_282 Solid {
+  translation -1.200000 1.200000 1.200000
+  name "box_282"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_283 Solid {
+  translation -0.800000 1.200000 1.200000
+  name "box_283"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_284 Solid {
+  translation -0.400000 1.200000 1.200000
+  name "box_284"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_285 Solid {
+  translation 0.000000 1.200000 1.200000
+  name "box_285"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_286 Solid {
+  translation 0.400000 1.200000 1.200000
+  name "box_286"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_287 Solid {
+  translation 0.800000 1.200000 1.200000
+  name "box_287"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_288 Solid {
+  translation 1.200000 1.200000 1.200000
+  name "box_288"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_289 Solid {
+  translation 1.600000 1.200000 1.200000
+  name "box_289"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_290 Solid {
+  translation -2.000000 1.600000 1.200000
+  name "box_290"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_291 Solid {
+  translation -1.600000 1.600000 1.200000
+  name "box_291"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_292 Solid {
+  translation -1.200000 1.600000 1.200000
+  name "box_292"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_293 Solid {
+  translation -0.800000 1.600000 1.200000
+  name "box_293"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_294 Solid {
+  translation -0.400000 1.600000 1.200000
+  name "box_294"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_295 Solid {
+  translation 0.000000 1.600000 1.200000
+  name "box_295"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_296 Solid {
+  translation 0.400000 1.600000 1.200000
+  name "box_296"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_297 Solid {
+  translation 0.800000 1.600000 1.200000
+  name "box_297"
+  contactMaterial "a"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_298 Solid {
+  translation 1.200000 1.600000 1.200000
+  name "box_298"
+  contactMaterial "b"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+DEF box_299 Solid {
+  translation 1.600000 1.600000 1.200000
+  name "box_299"
+  contactMaterial "c"
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.2 0.2 } } ]
+  boundingObject Box { size 0.2 0.2 0.2 }
+  physics Physics { density 500 }
+}
+Robot {
+  supervisor TRUE
+  controller "benchmark_quit"
+  controllerArgs ["dump"]
+  children [
+  ]
+}

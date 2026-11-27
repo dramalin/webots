@@ -1,0 +1,16 @@
+#VRML_SIM R2025a utf8
+
+PROTO ExternReloadBox [
+  field SFVec3f size 2 2 2
+]
+{
+  Solid {
+    children [
+      Shape {
+        geometry Box {
+          size IS size
+        }
+      }
+    ]
+  }
+}

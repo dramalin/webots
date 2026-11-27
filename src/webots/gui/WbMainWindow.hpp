@@ -138,6 +138,7 @@ private slots:
   void openWebotsUpdateDialogFromMenu();
   void restoreLayout();
   void raiseTextEditor();
+  void updateBottomPanelTitleBars();
   void editPhysicsPlugin();
   void simulationEnabledChanged(bool);
   void showStatusBarMessage(WbLog::Level level, const QString &message);

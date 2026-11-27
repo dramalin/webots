@@ -19,6 +19,7 @@
 #include "WbClipboard.hpp"
 #include "WbDockTitleBar.hpp"
 #include "WbFindReplaceDialog.hpp"
+#include "WbFluentStyle.hpp"
 #include "WbLog.hpp"
 #include "WbMessageBox.hpp"
 #include "WbPreferences.hpp"
@@ -368,6 +369,7 @@ WbConsole::WbConsole(QWidget *parent, const QString &name) :
   mEditor(new ConsoleEdit(this)),
   mErrorPatterns(createErrorMatchingPatterns()),  // patterns for error matching
   mConsoleName(name),
+  mDefaultNameRank(1),
   mBold(false),
   mUnderline(false),
   mIsOverwriteEnabled(false),  // option to overwrite last line
@@ -816,6 +818,12 @@ void WbConsole::updateTitle() {
   if (!mEnabledLevels.contains(WbLog::filterName(WbLog::ALL)))
     title += QString(" - ") + mEnabledLevels.join(" | ");
   setWindowTitle(title);
+  if (WbFluentStyle::isEnabled()) {
+    // the tab shows a translated display name, the filters go to the tooltip; the internal name is unchanged
+    setTabbedTitle(tabDisplayName());
+    setToolTip(title);
+    return;
+  }
   if (mEnabledFilters.size() == 1 && mConsoleName == "Console")
     setTabbedTitle(mEnabledFilters.at(0));
   else
@@ -913,5 +921,17 @@ void WbConsole::enableLevel(const QString &level) {
 
 void WbConsole::disableLevel(const QString &level) {
   mEnabledLevels.removeAll(level);
+  updateTitle();
+}
+
+// the default console is "Console", the following ones "Console 2", "Console 3"...; a renamed console keeps its name
+QString WbConsole::tabDisplayName() const {
+  if (mConsoleName != "Console")
+    return mConsoleName;
+  return mDefaultNameRank > 1 ? tr("Console %1").arg(mDefaultNameRank) : tr("Console");
+}
+
+void WbConsole::setDefaultNameRank(int rank) {
+  mDefaultNameRank = rank;
   updateTitle();
 }

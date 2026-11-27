@@ -451,6 +451,27 @@ void WbMainWindow::createInspectorDock() {
   mSimulationView->sceneTree()->setInspector(inspector);
 }
 
+// Fluent layout: the tab row replaces the title bar of the docks gathered in the bottom panel; a dock that is alone or
+// floating keeps its title bar, so it can still be floated, maximized and closed
+// and the consoles are numbered so that the tabs read "Console", "Console 2"...
+void WbMainWindow::updateBottomPanelTitleBars() {
+  if (!WbFluentStyle::isEnabled() || !mTextEditor)
+    return;
+  int rank = 0;
+  foreach (WbConsole *console, mConsoles) {
+    if (console->name() == "Console")
+      console->setDefaultNameRank(++rank);
+  }
+  QList<WbDockWidget *> docks;
+  docks.append(mTextEditor);
+  foreach (WbConsole *console, mConsoles)
+    docks.append(console);
+  foreach (WbDockWidget *dock, docks) {
+    const bool isTabbed = !dock->isFloating() && !tabifiedDockWidgets(dock).isEmpty();
+    dock->setTitleBarVisible(!isTabbed || mMaximizedWidget == dock);
+  }
+}
+
 void WbMainWindow::raiseTextEditor() {
   if (!mTextEditor)
     return;
@@ -468,6 +489,9 @@ void WbMainWindow::createMainTools() {
     // the inspector takes the full height of the right side
     setCorner(Qt::TopRightCorner, Qt::RightDockWidgetArea);
     setCorner(Qt::BottomRightCorner, Qt::RightDockWidgetArea);
+    // the tabs of the bottom panel sit on top, like in the mockup
+    setTabPosition(Qt::BottomDockWidgetArea, QTabWidget::North);
+    setTabPosition(Qt::RightDockWidgetArea, QTabWidget::North);
   }
 
   mSimulationView = new WbSimulationView(this, toolBarAlign());
@@ -492,6 +516,8 @@ void WbMainWindow::createMainTools() {
   addDockWidget(WbFluentStyle::isEnabled() ? Qt::BottomDockWidgetArea : Qt::RightDockWidgetArea, mTextEditor, Qt::Vertical);
   addDock(mTextEditor);
   if (WbFluentStyle::isEnabled()) {
+    connect(mTextEditor, &QDockWidget::visibilityChanged, this, &WbMainWindow::updateBottomPanelTitleBars);
+    connect(mTextEditor, &QDockWidget::dockLocationChanged, this, &WbMainWindow::updateBottomPanelTitleBars);
     createInspectorDock();
     connect(WbActionManager::instance()->action(WbAction::OPEN_FILE), &QAction::triggered, this,
             &WbMainWindow::raiseTextEditor);
@@ -1329,6 +1355,7 @@ void WbMainWindow::restoreFactoryDocks() {
     for (int i = 0; i < mConsoles.size(); ++i)
       tabifyDockWidget(mTextEditor, mConsoles.at(i));
     mConsoles.at(0)->raise();
+    updateBottomPanelTitleBars();
   } else {
     for (int i = 1; i < mConsoles.size(); ++i)
       tabifyDockWidget(mConsoles.at(0), mConsoles.at(i));
@@ -1489,6 +1516,7 @@ void WbMainWindow::restorePerspective(bool reloading, bool firstLoad, bool loadi
     // update icons
     foreach (QWidget *dock, mDockWidgets)
       setWidgetMaximized(dock, dock == mMaximizedWidget);
+    updateBottomPanelTitleBars();
   } else if (firstLoad)
     // set default simulation view perspective
     mSimulationView->restoreFactoryLayout();
@@ -1600,6 +1628,7 @@ void WbMainWindow::updateBeforeWorldLoading(bool reloading) {
   foreach (WbConsole *console, mConsoles) {
     mDockWidgets.removeAll(console);
     delete console;
+    updateBottomPanelTitleBars();
   }
   mConsoles.clear();
 }
@@ -2166,6 +2195,11 @@ void WbMainWindow::openNewConsole(const QString &name) {
   console->setStyleSheet(styleSheet());
   console->setVisible(true);
   mConsoles.append(console);
+  if (WbFluentStyle::isEnabled()) {
+    connect(console, &QDockWidget::visibilityChanged, this, &WbMainWindow::updateBottomPanelTitleBars);
+    connect(console, &QDockWidget::dockLocationChanged, this, &WbMainWindow::updateBottomPanelTitleBars);
+    updateBottomPanelTitleBars();
+  }
 }
 
 void WbMainWindow::handleConsoleClosure() {

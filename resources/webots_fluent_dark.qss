@@ -1270,3 +1270,40 @@ QFileDialog QListView::item:selected {
   border-left: 3px solid #60CDFF;
   color: #FFFFFF;
 }
+
+/* ===== ux-layout task 2: toolbar View and Capture menus, clock ===== */
+QToolButton#fluentTextButton[hasMenu="true"] {
+  padding-right: 12px;
+}
+
+QToolButton#fluentTextButton::menu-indicator {
+  image: url(enabledIcons:menu-drop-down.png);
+  width: 10px;
+  height: 10px;
+  subcontrol-position: right center;
+  subcontrol-origin: padding;
+  right: 8px;
+}
+
+QFrame#simulationIndicatorFrame {
+  min-width: 150px;
+}
+
+QLabel#fluentClockTime {
+  font-family: "Cascadia Mono", "Consolas", "DejaVu Sans Mono", "Menlo", monospace;
+  font-size: 12px;
+  font-weight: 600;
+  min-width: 88px;
+  background: transparent;
+  color: rgba(255, 255, 255, 90%);
+  qproperty-alignment: 'AlignLeft | AlignVCenter';
+}
+
+QLabel#fluentClockSpeed {
+  font-size: 12px;
+  min-width: 40px;
+  background: transparent;
+  color: rgba(255, 255, 255, 60%);
+  qproperty-alignment: 'AlignRight | AlignVCenter';
+}
+/* ===== end ux-layout task 2 ===== */

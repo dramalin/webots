@@ -47,6 +47,7 @@
 #include <QtCore/QTimer>
 #include <QtGui/QAction>
 #include <QtGui/QImage>
+#include <QtGui/QPainter>
 #include <QtGui/QPainterPath>
 #include <QtGui/QPlatformSurfaceEvent>
 #include <QtGui/QRegion>
@@ -81,6 +82,8 @@ WbSimulationView::WbSimulationView(QWidget *parent, const QString &toolBarAlign)
   mToolBarLabelledWidth(0),
   mToolBarCompactWidth(0),
   mIsView3DMaskDecorated(false),
+  mCaptureAction(NULL),
+  mIsRecording(false),
   mSupervisorMovieRecordingEnabled(false) {
   // add container widget to 'hide' the black window by forcing it to
   // have the same position of the rendering window
@@ -331,6 +334,78 @@ static QWidget *createToolBarSpacer(QWidget *parent) {
   return spacer;
 }
 
+QToolButton *WbSimulationView::addFluentMenuButton(QAction *action, QMenu *menu) {
+  QToolButton *button = addToolBarButton(action, action->text());
+  button->setPopupMode(QToolButton::InstantPopup);
+  button->setMenu(menu);
+  // the style sheet makes room for the drop-down arrow
+  button->setProperty("hasMenu", true);
+  return button;
+}
+
+QMenu *WbSimulationView::createFluentViewMenu() {
+  WbActionManager *manager = WbActionManager::instance();
+  QMenu *menu = new QMenu(mToolBar);
+  menu->addAction(manager->action(WbAction::RENDERING));
+  menu->addAction(manager->action(WbAction::RESTORE_VIEWPOINT));
+  menu->addSeparator();
+  const QList<WbAction::WbActionKind> viewActions = {WbAction::EAST_VIEW,  WbAction::WEST_VIEW, WbAction::NORTH_VIEW,
+                                                     WbAction::SOUTH_VIEW, WbAction::TOP_VIEW,  WbAction::BOTTOM_VIEW};
+  foreach (const WbAction::WbActionKind kind, viewActions)
+    menu->addAction(manager->action(kind));
+  menu->addSeparator();
+  menu->addAction(manager->action(WbAction::PERSPECTIVE_PROJECTION));
+  menu->addAction(manager->action(WbAction::ORTHOGRAPHIC_PROJECTION));
+  menu->addSeparator();
+  menu->addAction(manager->action(WbAction::PLAIN_RENDERING));
+  menu->addAction(manager->action(WbAction::WIREFRAME_RENDERING));
+  menu->addSeparator();
+  QMenu *optionalRenderingMenu = menu->addMenu(tr("&Optional Rendering"));
+  const QList<WbAction::WbActionKind> optionalActions = {
+    WbAction::COORDINATE_SYSTEM,    WbAction::BOUNDING_OBJECT,   WbAction::CONTACT_POINTS,
+    WbAction::CONNECTOR_AXES,       WbAction::JOINT_AXES,        WbAction::RANGE_FINDER_FRUSTUMS,
+    WbAction::LIDAR_RAYS_PATH,      WbAction::LIDAR_POINT_CLOUD, WbAction::CAMERA_FRUSTUM,
+    WbAction::DISTANCE_SENSOR_RAYS, WbAction::LIGHT_SENSOR_RAYS, WbAction::LIGHT_POSITIONS,
+    WbAction::PEN_PAINTING_RAYS,    WbAction::NORMALS,           WbAction::RADAR_FRUSTUMS,
+    WbAction::SKIN_SKELETON};
+  foreach (const WbAction::WbActionKind kind, optionalActions)
+    optionalRenderingMenu->addAction(manager->action(kind));
+  if (!WbSysInfo::environmentVariable("WEBOTS_DEBUG").isEmpty()) {
+    optionalRenderingMenu->addSeparator();
+    optionalRenderingMenu->addAction(manager->action(WbAction::BOUNDING_SPHERE));
+    optionalRenderingMenu->addAction(manager->action(WbAction::PHYSICS_CLUSTERS));
+  }
+  // these optional renderings are selection dependent
+  optionalRenderingMenu->addSeparator();
+  optionalRenderingMenu->addAction(manager->action(WbAction::CENTER_OF_MASS));
+  optionalRenderingMenu->addAction(manager->action(WbAction::CENTER_OF_BUOYANCY));
+  optionalRenderingMenu->addAction(manager->action(WbAction::SUPPORT_POLYGON));
+  return menu;
+}
+
+void WbSimulationView::updateCaptureAction(bool isRecording) {
+  mIsRecording = isRecording;
+  if (!mCaptureAction)
+    return;
+  QIcon icon("enabledIcons:screenshot_button.png");
+  if (isRecording) {
+    // the camera icon with a red recording dot in its lower right corner
+    // the pixmap carries its device pixel ratio, so the painter works in icon pixels
+    const QSize iconSize = mToolBar->iconSize();
+    QPixmap pixmap = icon.pixmap(iconSize, mToolBar->devicePixelRatioF());
+    QPainter painter(&pixmap);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(QColor("#E5484D"));
+    const int dotSize = iconSize.width() / 2;
+    painter.drawEllipse(QRect(iconSize.width() - dotSize, iconSize.height() - dotSize, dotSize, dotSize));
+    painter.end();
+    icon = QIcon(pixmap);
+  }
+  mCaptureAction->setIcon(icon);
+  mCaptureAction->setToolTip(isRecording ? tr("Recording a movie") : tr("Capture"));
+}
+
 QToolBar *WbSimulationView::createFluentToolBar() {
   mToolBar = new QToolBar(this);
   // the Fluent button style sizes the icons to 16 px
@@ -388,14 +463,18 @@ QToolBar *WbSimulationView::createFluentToolBar() {
   connect(manager->action(WbAction::PAUSE), &QAction::changed, this, &WbSimulationView::updatePlayButtons);
   connect(manager->action(WbAction::FAST), &QAction::changed, this, &WbSimulationView::updatePlayButtons);
 
-  // right: rendering, recording, sound and viewpoint
-  addToolBarButton(manager->action(WbAction::RENDERING));
+  // right: the View and Capture menus, then sound, then the maximize button
+  addFluentMenuButton(new QAction(QIcon("enabledIcons:rendering.png"), tr("View"), this), createFluentViewMenu());
   WbActionManager::instance()->updateRenderingButton();
   connect(WbSimulationState::instance(), &WbSimulationState::renderingStateChanged, this, &WbSimulationView::updateRendering);
 
-  addToolBarButton(mTakeScreenshotAction);
-  addToolBarButton(mMovieAction);
-  addToolBarButton(manager->action(WbAction::ANIMATION));
+  mCaptureAction = new QAction(QIcon("enabledIcons:screenshot_button.png"), tr("Capture"), this);
+  QMenu *captureMenu = new QMenu(mToolBar);
+  captureMenu->addAction(mTakeScreenshotAction);
+  captureMenu->addAction(mMovieAction);
+  captureMenu->addAction(manager->action(WbAction::ANIMATION));
+  addFluentMenuButton(mCaptureAction, captureMenu);
+  updateCaptureAction(mIsRecording);
 
   QAction *action = mSoundAnchor = new QAction(this);  // anchor to help replacing actions
   mToolBar->addAction(action);
@@ -407,22 +486,10 @@ QToolBar *WbSimulationView::createFluentToolBar() {
   else
     mSoundVolumeSlider->setSliderPosition(WbPreferences::instance()->value("Sound/volume", 80).toInt());
   mSoundVolumeSlider->setFocusPolicy(Qt::ClickFocus);
-  mSoundVolumeSlider->setFixedWidth(102);
+  mSoundVolumeSlider->setFixedWidth(72);
   mToolBar->addWidget(mSoundVolumeSlider);
   connect(mSoundVolumeSlider, &QSlider::valueChanged, this, &WbSimulationView::updateSoundVolume);
   updateSoundButtons();
-
-  addToolBarButton(manager->action(WbAction::RESTORE_VIEWPOINT));
-  QToolButton *viewMenuButton = addToolBarButton(manager->action(WbAction::VIEW_MENU));
-  viewMenuButton->setPopupMode(QToolButton::InstantPopup);
-  QMenu *viewMenu = new QMenu(viewMenuButton);
-  viewMenu->addAction(manager->action(WbAction::EAST_VIEW));
-  viewMenu->addAction(manager->action(WbAction::WEST_VIEW));
-  viewMenu->addAction(manager->action(WbAction::NORTH_VIEW));
-  viewMenu->addAction(manager->action(WbAction::SOUTH_VIEW));
-  viewMenu->addAction(manager->action(WbAction::TOP_VIEW));
-  viewMenu->addAction(manager->action(WbAction::BOTTOM_VIEW));
-  viewMenuButton->setMenu(viewMenu);
 
   // the simulation view title bar is hidden: its maximize button moves here
   mMaximizeButton = new QToolButton(mToolBar);
@@ -593,7 +660,7 @@ void WbSimulationView::setFluentToolBarCompact(bool compact) {
   // QToolBar reads its spacing and margins from the style on a style change only
   QEvent styleChange(QEvent::StyleChange);
   QCoreApplication::sendEvent(mToolBar, &styleChange);
-  mSoundVolumeSlider->setFixedWidth(compact ? 64 : 102);
+  mSoundVolumeSlider->setFixedWidth(compact ? 64 : 72);
   const Qt::ToolButtonStyle labelStyle = compact ? Qt::ToolButtonIconOnly : Qt::ToolButtonTextBesideIcon;
   foreach (QToolButton *button, mFluentTextButtons)
     button->setToolButtonStyle(labelStyle);
@@ -786,6 +853,8 @@ void WbSimulationView::toggleMovieAction(bool isRecording) {
   }
 
   mMovieAction->setToolTip(mMovieAction->statusTip());
+  if (WbFluentStyle::isEnabled())
+    updateCaptureAction(isRecording);
 }
 
 void WbSimulationView::toggleRecordingIcon() {

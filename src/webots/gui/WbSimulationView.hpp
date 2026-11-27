@@ -182,6 +182,8 @@ private:
   QSize mView3DMaskSize;
   bool mIsView3DMaskDecorated;
   QAction *mMovieAction, *mTakeScreenshotAction;
+  QAction *mCaptureAction;
+  bool mIsRecording;
 
   QTimer *mRecordingTimer;
   bool mSupervisorMovieRecordingEnabled;
@@ -195,6 +197,9 @@ private:
   void createActions();
   QToolBar *createToolBar();
   QToolBar *createFluentToolBar();
+  QToolButton *addFluentMenuButton(QAction *action, QMenu *menu);
+  QMenu *createFluentViewMenu();
+  void updateCaptureAction(bool isRecording);
   QToolButton *addToolBarButton(QAction *action, const QString &label = QString());
   void updateFluentPlayButtons();
   void updateView3DMask();

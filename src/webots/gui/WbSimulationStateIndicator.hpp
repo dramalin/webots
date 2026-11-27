@@ -33,6 +33,10 @@ public:
 private:
   QLabel *mTimeLabel, *mSpeedLabel;
   double mLastSpeedIndicatorTime;
+  bool mIsFluent;
+
+  QString timeText(int hours, int minutes, int seconds, int milliseconds) const;
+  QString speedText(double speed, int accuracy) const;
 
 private slots:
   void update();

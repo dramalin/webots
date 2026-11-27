@@ -99,11 +99,6 @@ public slots:
 protected:
   bool event(QEvent *event) override;
   void closeEvent(QCloseEvent *event) override;
-#ifdef _WIN32
-  void changeEvent(QEvent *event) override;
-  // Fluent layout: removes the native caption and gives its behaviour to the Fluent title bar
-  bool nativeEvent(const QByteArray &eventType, void *message, qintptr *result) override;
-#endif
 
 private slots:
   void updateBeforeWorldLoading(bool reloading);
@@ -238,10 +233,6 @@ private:
   char mUploadType;
 
   QWidget *createFluentTopArea();
-#ifdef _WIN32
-  WbFluentTitleBar *mFluentTitleBar;  // NULL unless a Fluent theme is loaded
-  void installFluentWindowFrame();
-#endif
 
 private slots:
   void showOnlineDocumentation(const QString &book, const QString &page = "index");
@@ -264,6 +255,17 @@ private slots:
   void prepareNodeRegeneration(WbNode *node);
   void discardNodeRegeneration() { finalizeNodeRegeneration(NULL); }
   void finalizeNodeRegeneration(WbNode *node);
+
+#ifdef _WIN32
+protected:
+  void changeEvent(QEvent *event) override;
+  // Fluent layout: removes the native caption and gives its behaviour to the Fluent title bar
+  bool nativeEvent(const QByteArray &eventType, void *message, qintptr *result) override;
+
+private:
+  WbFluentTitleBar *mFluentTitleBar;  // NULL unless a Fluent theme is loaded
+  void installFluentWindowFrame();
+#endif
 };
 
 #endif

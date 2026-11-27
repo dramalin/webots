@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>Webots GUI — Fluent 風格提案</title>
+<style>
+  :root { --page:#f3f3f3; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:24px 32px 48px; background:var(--page); color:#1b1b1b;
+         font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Noto Sans TC",sans-serif; }
+  h1 { font-size:24px; font-weight:600; margin:0 0 4px; }
+  .lead { color:#555; margin:0 0 20px; max-width:980px; line-height:1.55; }
+  .tabs { display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap; }
+  .tabs button { font:inherit; font-size:14px; padding:7px 14px; border-radius:6px; border:1px solid #d0d0d0;
+                 background:#fff; cursor:pointer; }
+  .tabs button[aria-selected="true"] { background:#005fb8; border-color:#005fb8; color:#fff; }
+  .mode { margin-left:auto; display:flex; gap:6px; align-items:center; font-size:13px; color:#555; }
+  .panel { display:none; } .panel.on { display:block; }
+  .desc { display:grid; grid-template-columns: 1fr 1fr 1fr; gap:12px; margin:14px 0 0; max-width:1180px; }
+  .desc div { background:#fff; border:1px solid #e3e3e3; border-radius:8px; padding:12px 14px; font-size:13.5px; line-height:1.55; }
+  .desc b { display:block; font-size:12px; letter-spacing:.04em; color:#666; margin-bottom:4px; text-transform:uppercase; }
+  .rec { display:inline-block; font-size:11px; background:#dff6dd; color:#0e700e; border-radius:4px; padding:1px 6px; margin-left:6px; vertical-align:2px; }
+
+  /* ---------- generic window skeleton ---------- */
+  .win { width:1180px; height:640px; display:flex; flex-direction:column; overflow:hidden;
+         box-shadow:0 8px 32px rgba(0,0,0,.18); }
+  .titlebar, .menubar, .toolbar, .status { display:flex; align-items:center; }
+  .titlebar, .menubar, .toolbar, .status { flex:none; }
+  .body { flex:1; display:grid; grid-template-columns: 260px 1fr 300px; grid-template-rows: 1fr 150px; min-height:0; }
+  .tree { grid-column:1; grid-row:1 / span 2; overflow:hidden; }
+  .view3d { grid-column:2; grid-row:1; position:relative; overflow:hidden; }
+  .editor { grid-column:3; grid-row:1 / span 2; overflow:hidden; }
+  .console { grid-column:2; grid-row:2; overflow:hidden; }
+  .scene { position:absolute; inset:0; background:
+      radial-gradient(ellipse at 50% 120%, #9fb7c9 0%, #c9d8e3 45%, #e7eef3 70%); }
+  .floor { position:absolute; left:-10%; right:-10%; bottom:-30%; height:70%;
+      background: repeating-conic-gradient(#b9c3ca 0 25%, #d3dbe0 0 50%) 0 0/60px 60px;
+      transform: perspective(500px) rotateX(62deg); transform-origin: bottom; }
+  .robot { position:absolute; left:46%; top:48%; width:70px; height:46px; background:#3d6fb6; border-radius:10px;
+      box-shadow: 0 10px 14px rgba(0,0,0,.25); }
+  .robot:before, .robot:after { content:""; position:absolute; bottom:-10px; width:22px; height:22px; border-radius:50%; background:#222; }
+  .robot:before { left:4px; } .robot:after { right:4px; }
+  .cam { position:absolute; left:12px; bottom:12px; width:150px; height:96px; background:linear-gradient(#6c8aa1,#a7b9c6); }
+  .tree ul { list-style:none; margin:0; padding:0; }
+  .tree li { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  pre { margin:0; font-family:"Cascadia Code","Consolas","DejaVu Sans Mono",monospace; white-space:pre; }
+  svg.i { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+
+  /* ---------- CURRENT (Webots Night) ---------- */
+  .cur { font-family: "DejaVu Sans","Segoe UI",sans-serif; font-size:12px; color:#fff; background:#444; }
+  .cur .titlebar { height:30px; background:#2b2b2b; padding:0 10px; font-size:12px; color:#ddd; }
+  .cur .menubar { height:24px; background:#444; padding:0 6px; gap:2px; }
+  .cur .menubar span { padding:2px 8px; } .cur .menubar span:first-child { background:#c8c4ff; color:#222; }
+  .cur .toolbar { height:40px; background:#444; justify-content:center; gap:3px; border-bottom:2px solid #333; }
+  .cur .tb { width:30px; height:30px; display:grid; place-items:center; background:linear-gradient(#5a5a5a,#3e3e3e);
+             border:1px solid #2a2a2a; color:#eee; }
+  .cur .tb.sep { width:2px; background:#333; border:none; margin:0 6px; }
+  .cur .tb svg { stroke-width:2.2; }
+  .cur .tb.time { width:auto; padding:0 8px; background:#222; font-family:monospace; color:#bab5ff; }
+  .cur .body { gap:2px; background:#333; }
+  .cur .tree { background:#222; padding:4px 0; color:#bab5ff; }
+  .cur .tree li { padding:1px 6px; } .cur .tree li.sel { background:#9b93ff; color:#111; }
+  .cur .tree .fields { background:#444; color:#fff; padding:6px; margin-top:8px; border-top:2px solid #333; }
+  .cur .tree .fields div { display:flex; justify-content:space-between; padding:2px 0; }
+  .cur .tree .fields span:last-child { background:#222; padding:0 4px; min-width:90px; }
+  .cur .dockhead { background:#3a3a3a; padding:3px 6px; font-weight:bold; border-bottom:1px solid #222; }
+  .cur .editor { background:#222; } .cur .editor pre { padding:6px; color:#ddd; font-size:11.5px; }
+  .cur .console { background:#222; } .cur .console pre { padding:6px; color:#ccc; font-size:11px; }
+  .cur .status { height:22px; background:#444; padding:0 8px; font-size:11px; color:#ccc; border-top:2px solid #333; }
+  .cur .cam { border:2px solid #9b93ff; }
+
+  /* ---------- FLUENT shared ---------- */
+  .fl { --bg:#202020; --layer:#272727; --card:#2c2c2c; --card2:#323232; --stroke:rgba(255,255,255,.07);
+        --stroke2:rgba(255,255,255,.11); --text:#fff; --text2:rgba(255,255,255,.72); --text3:rgba(255,255,255,.5);
+        --accent:#60cdff; --accentText:#003a57; --hover:rgba(255,255,255,.06); --sel:rgba(255,255,255,.08);
+        --code:#1c1c1c;
+        font-family:"Segoe UI Variable Text","Segoe UI","Inter",system-ui,sans-serif; font-size:13px; color:var(--text); background:var(--bg); }
+  .fl.light { --bg:#f3f3f3; --layer:#f9f9f9; --card:#ffffff; --card2:#fbfbfb; --stroke:rgba(0,0,0,.06);
+        --stroke2:rgba(0,0,0,.1); --text:#1b1b1b; --text2:rgba(0,0,0,.62); --text3:rgba(0,0,0,.45);
+        --accent:#005fb8; --accentText:#fff; --hover:rgba(0,0,0,.04); --sel:rgba(0,0,0,.06); --code:#fbfbfb; }
+  .fl .titlebar { height:32px; padding:0 12px; font-size:12px; color:var(--text2); gap:8px; }
+  .fl .menubar { height:30px; padding:0 6px; gap:2px; }
+  .fl .menubar span { padding:4px 10px; border-radius:4px; } .fl .menubar span:first-child { background:var(--hover); }
+  .fl .toolbar { height:44px; padding:0 8px; gap:2px; justify-content:center; }
+  .fl .tb { height:32px; min-width:34px; padding:0 8px; display:flex; gap:6px; align-items:center; justify-content:center;
+            border-radius:4px; color:var(--text); }
+  .fl .tb:hover { background:var(--hover); }
+  .fl .tb.sep { min-width:1px; width:1px; height:20px; padding:0; background:var(--stroke2); margin:0 6px; }
+  .fl .tb.time { font-family:"Cascadia Code",Consolas,monospace; font-size:12px; color:var(--text2);
+                 background:var(--card); border:1px solid var(--stroke); }
+  .fl .tb.primary { background:var(--accent); color:var(--accentText); }
+  .fl .tree li { padding:5px 10px; margin:1px 6px; border-radius:4px; position:relative; color:var(--text); }
+  .fl .tree li.sel { background:var(--sel); }
+  .fl .tree li.sel:before { content:""; position:absolute; left:0; top:7px; bottom:7px; width:3px; border-radius:2px; background:var(--accent); }
+  .fl .tree .fields { margin-top:10px; padding:10px; border-top:1px solid var(--stroke); }
+  .fl .tree .fields div { display:flex; justify-content:space-between; align-items:center; padding:3px 0; color:var(--text2); }
+  .fl .tree .fields span:last-child { background:var(--card2); border:1px solid var(--stroke2); border-bottom-color:var(--text3);
+         border-radius:4px; padding:2px 8px; min-width:100px; color:var(--text); }
+  .fl .dockhead { padding:8px 12px; font-weight:600; font-size:12.5px; display:flex; align-items:center; gap:8px; color:var(--text); }
+  .fl .dockhead .x { margin-left:auto; color:var(--text3); }
+  .fl .editor pre, .fl .console pre { padding:8px 12px; font-size:12px; color:var(--text2); }
+  .fl .status { height:26px; padding:0 12px; font-size:12px; color:var(--text2); gap:16px; }
+  .fl .cam { border-radius:8px; border:1px solid var(--stroke2); box-shadow:0 4px 12px rgba(0,0,0,.25); }
+  .fl .kw { color:#c586c0; } .fl.light .kw { color:#9b00a6; } .fl .fn { color:#4fc1ff; } .fl.light .fn { color:#005fb8; } .fl .cm { color:var(--text3); }
+
+  /* A: flat panes, same layout */
+  .A .titlebar, .A .menubar, .A .toolbar { background:var(--bg); }
+  .A .toolbar { border-bottom:1px solid var(--stroke); }
+  .A .body { gap:1px; background:var(--stroke); }
+  .A .tree, .A .editor, .A .console { background:var(--layer); }
+  .A .status { background:var(--bg); border-top:1px solid var(--stroke); }
+
+  /* B: same as A + Fluent icons (line icons) — difference shown in toolbar + tree icons */
+  .B .titlebar, .B .menubar, .B .toolbar { background:var(--bg); }
+  .B .toolbar { border-bottom:1px solid var(--stroke); }
+  .B .body { gap:1px; background:var(--stroke); }
+  .B .tree, .B .editor, .B .console { background:var(--layer); }
+  .B .status { background:var(--bg); border-top:1px solid var(--stroke); }
+  .B .tree li svg, .C .tree li svg { width:14px; height:14px; vertical-align:-2px; margin-right:6px; color:var(--text2); }
+
+  /* C: Mica + cards + integrated title bar */
+  .C { background: linear-gradient(135deg, #1f2430 0%, #202020 40%, #241f27 100%); }
+  .C.light { background: linear-gradient(135deg, #e9eef6 0%, #f3f3f3 45%, #f1ecf3 100%); }
+  .C .titlebar { height:40px; gap:4px; }
+  .C .titlebar .menus { display:flex; gap:2px; margin-left:8px; color:var(--text); font-size:13px; }
+  .C .titlebar .menus span { padding:5px 10px; border-radius:4px; }
+  .C .titlebar .menus span:first-child { background:var(--hover); }
+  .C .titlebar .caption { margin-left:auto; display:flex; gap:18px; color:var(--text2); padding-right:4px; }
+  .C .menubar { display:none; }
+  .C .toolbar { height:46px; margin:0 8px; justify-content:flex-start; }
+  .C .toolbar .spacer { flex:1; }
+  .C .body { gap:8px; padding:0 8px; }
+  .C .tree, .C .editor, .C .console, .C .view3d { background:var(--layer); border:1px solid var(--stroke); border-radius:8px; }
+  .C .view3d { overflow:hidden; }
+  .C .status { background:transparent; }
+  .C .seg { display:flex; background:var(--card); border:1px solid var(--stroke); border-radius:6px; padding:2px; gap:2px; }
+  .C .seg .tb { height:28px; }
+  .C .dockhead.tabs2 { gap:4px; padding:6px 8px; border-bottom:1px solid var(--stroke); }
+  .C .dockhead.tabs2 span { padding:4px 10px; border-radius:4px; font-weight:500; color:var(--text2); }
+  .C .dockhead.tabs2 span.on { background:var(--card); color:var(--text); box-shadow:0 1px 0 var(--stroke2); }
+</style>
+</head>
+<body>
+<h1>Webots GUI：改成 Fluent 風格的三種做法</h1>
+<p class="lead">以下是同一個畫面（scene tree｜3D 視圖｜程式碼編輯器｜console）的示意圖，不是實際截圖。
+3D 視圖由 WREN 繪製，不受主題影響，所以每張圖的 3D 內容都一樣。切換上方分頁比較；Fluent 版可切換深色與淺色。</p>
+
+<div class="tabs" role="tablist">
+  <button role="tab" data-p="cur" aria-selected="true">現在（Webots Night）</button>
+  <button role="tab" data-p="A">A．只換 QSS 主題</button>
+  <button role="tab" data-p="B">B．QSS 主題 + Fluent 圖示 <span class="rec" style="margin:0">推薦</span></button>
+  <button role="tab" data-p="C">C．B + Mica 與卡片式版面（改 C++）</button>
+  <span class="mode">Fluent 配色：
+    <button class="mbtn" data-m="dark" style="font:inherit;padding:4px 10px;border-radius:5px;border:1px solid #ccc;background:#fff;cursor:pointer">深色</button>
+    <button class="mbtn" data-m="light" style="font:inherit;padding:4px 10px;border-radius:5px;border:1px solid #ccc;background:#fff;cursor:pointer">淺色</button>
+  </span>
+</div>
+
+<!-- icon sprites -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- "old" glyphs (heavier, filled feel) -->
+    <symbol id="o-open" viewBox="0 0 16 16"><path d="M1.5 4.5h5l1.5 1.5h6.5v7.5h-13z" fill="#e8c060" stroke="#7a5a10"/></symbol>
+    <symbol id="o-save" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="#6a8cc8" stroke="#1d3460"/><rect x="5" y="2.5" width="6" height="4" fill="#fff"/></symbol>
+    <symbol id="o-reload" viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.6M12 1.5v3h-3" stroke="#7fd07f"/></symbol>
+    <symbol id="o-reset" viewBox="0 0 16 16"><path d="M3 3v10M13 3 5 8l8 5z" fill="#ddd" stroke="#ddd"/></symbol>
+    <symbol id="o-step" viewBox="0 0 16 16"><path d="M3 3l7 5-7 5zM12 3v10" fill="#ddd" stroke="#ddd"/></symbol>
+    <symbol id="o-play" viewBox="0 0 16 16"><path d="M4 2.5l9 5.5-9 5.5z" fill="#ddd" stroke="#ddd"/></symbol>
+    <symbol id="o-fast" viewBox="0 0 16 16"><path d="M1.5 3l6 5-6 5zM8 3l6 5-6 5z" fill="#ddd" stroke="#ddd"/></symbol>
+    <symbol id="o-rec" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5" fill="#e04040" stroke="#801010"/></symbol>
+    <symbol id="o-add" viewBox="0 0 16 16"><path d="M8 2v12M2 8h12" stroke="#7fd07f" stroke-width="3"/></symbol>
+    <symbol id="o-view" viewBox="0 0 16 16"><path d="M1 8s3-5 7-5 7 5 7 5-3 5-7 5-7-5-7-5z" fill="#ddd"/><circle cx="8" cy="8" r="2" fill="#333"/></symbol>
+    <!-- Fluent-like line icons (in the spirit of Fluent UI System Icons; final set would use the MIT-licensed originals) -->
+    <symbol id="f-open" viewBox="0 0 16 16"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.6l1.4 1.5h5A1.5 1.5 0 0 1 14 6v5.5A1.5 1.5 0 0 1 12.5 13h-9A1.5 1.5 0 0 1 2 11.5z"/></symbol>
+    <symbol id="f-save" viewBox="0 0 16 16"><path d="M3 4a1 1 0 0 1 1-1h6.6L13 5.4V12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M5.5 3v3h4V3M5.5 13V9.5h5V13"/></symbol>
+    <symbol id="f-reload" viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.6-3.7"/><path d="M12 2v3h-3"/></symbol>
+    <symbol id="f-reset" viewBox="0 0 16 16"><path d="M3.5 3v10"/><path d="M12.5 3.8v8.4a.6.6 0 0 1-.9.5L6 8.5a.6.6 0 0 1 0-1l5.6-4.2a.6.6 0 0 1 .9.5z"/></symbol>
+    <symbol id="f-step" viewBox="0 0 16 16"><path d="M3.5 3.8v8.4a.6.6 0 0 0 .9.5L10 8.5a.6.6 0 0 0 0-1L4.4 3.3a.6.6 0 0 0-.9.5z"/><path d="M12.5 3v10"/></symbol>
+    <symbol id="f-play" viewBox="0 0 16 16"><path d="M5 3.3v9.4a.7.7 0 0 0 1 .6l7.5-4.7a.7.7 0 0 0 0-1.2L6 2.7a.7.7 0 0 0-1 .6z"/></symbol>
+    <symbol id="f-fast" viewBox="0 0 16 16"><path d="M2 4.2v7.6a.6.6 0 0 0 .9.5L8 8.5a.6.6 0 0 0 0-1L2.9 3.7a.6.6 0 0 0-.9.5zM8.5 4.2v7.6a.6.6 0 0 0 .9.5l5.1-3.8a.6.6 0 0 0 0-1L9.4 3.7a.6.6 0 0 0-.9.5z"/></symbol>
+    <symbol id="f-rec" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2.5" fill="currentColor"/></symbol>
+    <symbol id="f-add" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+    <symbol id="f-view" viewBox="0 0 16 16"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></symbol>
+    <symbol id="f-cube" viewBox="0 0 16 16"><path d="M8 1.8 13.5 5v6L8 14.2 2.5 11V5z"/><path d="M2.5 5 8 8.2 13.5 5M8 8.2v6"/></symbol>
+    <symbol id="f-bot" viewBox="0 0 16 16"><rect x="3" y="5" width="10" height="7.5" rx="2"/><path d="M8 5V2.5"/><circle cx="6" cy="8.7" r=".6" fill="currentColor"/><circle cx="10" cy="8.7" r=".6" fill="currentColor"/></symbol>
+    <symbol id="f-sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/></symbol>
+    <symbol id="f-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 7.3V11M8 5v.1"/></symbol>
+    <symbol id="f-cam" viewBox="0 0 16 16"><rect x="2" y="4.5" width="12" height="8.5" rx="1.5"/><circle cx="8" cy="8.7" r="2.3"/><path d="M6 4.5 7 3h2l1 1.5"/></symbol>
+    <symbol id="f-term" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M5 7l2 1.5L5 10M8.5 10.5H11"/></symbol>
+    <symbol id="f-proto" viewBox="0 0 16 16"><path d="M8 1.8 13.5 5v6L8 14.2 2.5 11V5z" stroke-dasharray="2 1.6"/><path d="M2.5 5 8 8.2 13.5 5M8 8.2v6"/></symbol>
+    <symbol id="f-code" viewBox="0 0 16 16"><path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5"/></symbol>
+  </defs>
+</svg>
+
+<template id="tplScene">
+  <div class="scene"></div><div class="floor"></div><div class="robot"></div><div class="cam"></div>
+</template>
+
+<!-- ============ CURRENT ============ -->
+<section class="panel on" id="p-cur">
+  <div class="win cur">
+    <div class="titlebar">Webots R2025a — e-puck_tutorial.wbt</div>
+    <div class="menubar"><span>File</span><span>Edit</span><span>View</span><span>Simulation</span><span>Build</span><span>Overlays</span><span>Tools</span><span>Help</span></div>
+    <div class="toolbar">
+      <span class="tb"><svg class="i"><use href="#o-view"/></svg></span>
+      <span class="tb"><svg class="i"><use href="#o-add"/></svg></span>
+      <span class="tb sep"></span>
+      <span class="tb"><svg class="i"><use href="#o-open"/></svg></span>
+      <span class="tb"><svg class="i"><use href="#o-save"/></svg></span>
+      <span class="tb"><svg class="i"><use href="#o-reload"/></svg></span>
+      <span class="tb sep"></span>
+      <span class="tb time">0:00:12:480 &nbsp;-1.00x</span>
+      <span class="tb"><svg class="i"><use href="#o-reset"/></svg></span>
+      <span class="tb"><svg class="i"><use href="#o-step"/></svg></span>
+      <span class="tb"><svg class="i"><use href="#o-play"/></svg></span>
+      <span class="tb"><svg class="i"><use href="#o-fast"/></svg></span>
+      <span class="tb sep"></span>
+      <span class="tb"><svg class="i"><use href="#o-rec"/></svg></span>
+    </div>
+    <div class="body">
+      <div class="tree">
+        <ul>
+          <li>WorldInfo</li><li>Viewpoint</li><li>TexturedBackground</li><li>TexturedBackgroundLight</li>
+          <li>RectangleArena</li><li class="sel">DEF EPUCK E-puck "e-puck"</li><li>&nbsp;&nbsp;translation 0 0 0</li><li>&nbsp;&nbsp;rotation 0 0 1 0</li><li>&nbsp;&nbsp;controller "epuck_go_forward"</li><li>WoodenBox</li>
+        </ul>
+        <div class="fields">
+          <div><span>translation</span><span>0  0  0</span></div>
+          <div><span>controller</span><span>"epuck_go_fo…"</span></div>
+          <div><span>supervisor</span><span>FALSE</span></div>
+        </div>
+      </div>
+      <div class="view3d" data-scene></div>
+      <div class="editor">
+        <div class="dockhead">epuck_go_forward.c</div>
+<pre>#include &lt;webots/robot.h&gt;
+#include &lt;webots/motor.h&gt;
+
+#define TIME_STEP 64
+
+int main(int argc, char **argv) {
+  wb_robot_init();
+  WbDeviceTag left =
+    wb_robot_get_device("left wheel motor");
+  WbDeviceTag right =
+    wb_robot_get_device("right wheel motor");
+  wb_motor_set_position(left, INFINITY);
+  ...</pre>
+      </div>
+      <div class="console">
+        <div class="dockhead">Console - All</div>
+<pre>INFO: epuck_go_forward: Starting controller: ./epuck_go_forward
+INFO: 'e-puck' extern controller: waiting for connection…</pre>
+      </div>
+    </div>
+    <div class="status">Simulation time 0:00:12:480</div>
+  </div>
+  <div class="desc">
+    <div><b>現況</b>QSS 已經提供三套主題，但風格停在約 2015 年：方角、2px 實心分隔線、漸層按鈕、粗重的 PNG 圖示，字型與間距偏擠。</div>
+    <div><b>可改之處</b>顏色、圓角、間距、字型、hover／focus 狀態、選取標示、捲軸、圖示路徑：全部在 QSS 裡。</div>
+    <div><b>不受主題影響</b>3D 視圖（WREN）、版面結構、Windows 原生標題列。</div>
+  </div>
+</section>
+
+<!-- ============ A ============ -->
+<section class="panel" id="p-A">
+  <div class="win fl A">
+    <div class="titlebar">Webots R2025a — e-puck_tutorial.wbt</div>
+    <div class="menubar"><span>File</span><span>Edit</span><span>View</span><span>Simulation</span><span>Build</span><span>Overlays</span><span>Tools</span><span>Help</span></div>
+    <div class="toolbar">
+      <span class="tb"><svg class="i"><use href="#o-view"/></svg></span>
+      <span class="tb"><svg class="i"><use href="#o-add"/></svg></span>
+      <span class="tb sep"></span>
+      <span class="tb"><svg class="i"><use href="#o-open"/></svg></span>
+      <span class="tb"><svg class="i"><use href="#o-save"/></svg></span>
+      <span class="tb"><svg class="i"><use href="#o-reload"/></svg></span>
+      <span class="tb sep"></span>
+      <span class="tb time">0:00:12:480 · 1.00×</span>
+      <span class="tb"><svg class="i"><use href="#o-reset"/></svg></span>
+      <span class="tb"><svg class="i"><use href="#o-step"/></svg></span>
+      <span class="tb primary"><svg class="i"><use href="#o-play"/></svg></span>
+      <span class="tb"><svg class="i"><use href="#o-fast"/></svg></span>
+      <span class="tb sep"></span>
+      <span class="tb"><svg class="i"><use href="#o-rec"/></svg></span>
+    </div>
+    <div class="body">
+      <div class="tree">
+        <div class="dockhead">Scene tree</div>
+        <ul>
+          <li>WorldInfo</li><li>Viewpoint</li><li>TexturedBackground</li><li>TexturedBackgroundLight</li>
+          <li>RectangleArena</li><li class="sel">DEF EPUCK E-puck "e-puck"</li><li>WoodenBox</li>
+        </ul>
+        <div class="fields">
+          <div><span>translation</span><span>0  0  0</span></div>
+          <div><span>controller</span><span>"epuck_go_fo…"</span></div>
+          <div><span>supervisor</span><span>FALSE</span></div>
+        </div>
+      </div>
+      <div class="view3d" data-scene></div>
+      <div class="editor">
+        <div class="dockhead">epuck_go_forward.c <span class="x">✕</span></div>
+<pre><span class="kw">#include</span> &lt;webots/robot.h&gt;
+<span class="kw">#include</span> &lt;webots/motor.h&gt;
+
+<span class="kw">#define</span> TIME_STEP 64
+
+<span class="kw">int</span> main(<span class="kw">int</span> argc, <span class="kw">char</span> **argv) {
+  <span class="fn">wb_robot_init</span>();
+  WbDeviceTag left =
+    <span class="fn">wb_robot_get_device</span>("left wheel motor");
+  WbDeviceTag right =
+    <span class="fn">wb_robot_get_device</span>("right wheel motor");
+  <span class="fn">wb_motor_set_position</span>(left, INFINITY);
+  <span class="cm">...</span></pre>
+      </div>
+      <div class="console">
+        <div class="dockhead">Console <span class="x">✕</span></div>
+<pre>INFO: epuck_go_forward: Starting controller: ./epuck_go_forward
+INFO: 'e-puck' extern controller: waiting for connection…</pre>
+      </div>
+    </div>
+    <div class="status"><span>Simulation time 0:00:12:480</span><span>1.00×</span></div>
+  </div>
+  <div class="desc">
+    <div><b>做什麼</b>新增 <code>webots_fluent_dark.qss</code>、<code>webots_fluent_light.qss</code>：Fluent 配色（#202020 底、#60CDFF／#005FB8 強調色）、4–8px 圓角、細分隔線、Segoe UI Variable、較寬鬆的間距、選取項目左側的強調色條。</div>
+    <div><b>改動</b>只有兩個新的 .qss 檔，自動出現在「偏好設定 → 主題」。不改 C++，可以送回上游。</div>
+    <div><b>缺點</b>圖示仍是舊的 PNG，和新外觀落差明顯（工具列最顯眼）。原生標題列與版面不變。</div>
+  </div>
+</section>
+
+<!-- ============ B ============ -->
+<section class="panel" id="p-B">
+  <div class="win fl B">
+    <div class="titlebar">Webots R2025a — e-puck_tutorial.wbt</div>
+    <div class="menubar"><span>File</span><span>Edit</span><span>View</span><span>Simulation</span><span>Build</span><span>Overlays</span><span>Tools</span><span>Help</span></div>
+    <div class="toolbar">
+      <span class="tb"><svg class="i"><use href="#f-view"/></svg></span>
+      <span class="tb"><svg class="i"><use href="#f-add"/></svg></span>
+      <span class="tb sep"></span>
+      <span class="tb"><svg class="i"><use href="#f-open"/></svg></span>
+      <span class="tb"><svg class="i"><use href="#f-save"/></svg></span>
+      <span class="tb"><svg class="i"><use href="#f-reload"/></svg></span>
+      <span class="tb sep"></span>
+      <span class="tb time">0:00:12:480 · 1.00×</span>
+      <span class="tb"><svg class="i"><use href="#f-reset"/></svg></span>
+      <span class="tb"><svg class="i"><use href="#f-step"/></svg></span>
+      <span class="tb primary"><svg class="i"><use href="#f-play"/></svg></span>
+      <span class="tb"><svg class="i"><use href="#f-fast"/></svg></span>
+      <span class="tb sep"></span>
+      <span class="tb"><svg class="i"><use href="#f-rec"/></svg></span>
+    </div>
+    <div class="body">
+      <div class="tree">
+        <div class="dockhead">Scene tree</div>
+        <ul>
+          <li><svg class="i"><use href="#f-cube"/></svg>WorldInfo</li><li><svg class="i"><use href="#f-cube"/></svg>Viewpoint</li>
+          <li><svg class="i"><use href="#f-proto"/></svg>TexturedBackground</li><li><svg class="i"><use href="#f-proto"/></svg>TexturedBackgroundLight</li>
+          <li><svg class="i"><use href="#f-proto"/></svg>RectangleArena</li><li class="sel"><svg class="i"><use href="#f-proto"/></svg>DEF EPUCK E-puck "e-puck"</li>
+          <li><svg class="i"><use href="#f-proto"/></svg>WoodenBox</li>
+        </ul>
+        <div class="fields">
+          <div><span>translation</span><span>0  0  0</span></div>
+          <div><span>controller</span><span>"epuck_go_fo…"</span></div>
+          <div><span>supervisor</span><span>FALSE</span></div>
+        </div>
+      </div>
+      <div class="view3d" data-scene></div>
+      <div class="editor">
+        <div class="dockhead"><svg class="i"><use href="#f-code"/></svg>epuck_go_forward.c <span class="x">✕</span></div>
+<pre><span class="kw">#include</span> &lt;webots/robot.h&gt;
+<span class="kw">#include</span> &lt;webots/motor.h&gt;
+
+<span class="kw">#define</span> TIME_STEP 64
+
+<span class="kw">int</span> main(<span class="kw">int</span> argc, <span class="kw">char</span> **argv) {
+  <span class="fn">wb_robot_init</span>();
+  WbDeviceTag left =
+    <span class="fn">wb_robot_get_device</span>("left wheel motor");
+  WbDeviceTag right =
+    <span class="fn">wb_robot_get_device</span>("right wheel motor");
+  <span class="fn">wb_motor_set_position</span>(left, INFINITY);
+  <span class="cm">...</span></pre>
+      </div>
+      <div class="console">
+        <div class="dockhead"><svg class="i"><use href="#f-term"/></svg>Console <span class="x">✕</span></div>
+<pre>INFO: epuck_go_forward: Starting controller: ./epuck_go_forward
+INFO: 'e-puck' extern controller: waiting for connection…</pre>
+      </div>
+    </div>
+    <div class="status"><span>Simulation time 0:00:12:480</span><span>1.00×</span></div>
+  </div>
+  <div class="desc">
+    <div><b>做什麼</b>A 的兩個主題，加上一套 Fluent 線條圖示：取自 Microsoft 的 Fluent UI System Icons（MIT 授權），依現有程式用到的 52 個圖示（工具列、選單、scene tree 的 node／field／PROTO 圖示）對應，轉成和現在同檔名的 PNG，放進 <code>icons/fluent_light</code>、<code>icons/fluent_dark</code>。</div>
+    <div><b>改動</b>兩個 .qss + 兩套圖示資料夾，由 QSS 的 <code>qproperty-enabledIconPath</code> 指過去。仍然不改 C++，舊主題照常可選。</div>
+    <div><b>缺點</b>scene tree 只有 node、field、PROTO 三種通用圖示，不會依 node 類型區分（那屬於 C）。原生標題列與版面不變。</div>
+  </div>
+</section>
+
+<!-- ============ C ============ -->
+<section class="panel" id="p-C">
+  <div class="win fl C">
+    <div class="titlebar">
+      <svg class="i" style="color:var(--accent)"><use href="#f-cube"/></svg>
+      <span>Webots</span>
+      <div class="menus"><span>File</span><span>Edit</span><span>View</span><span>Simulation</span><span>Build</span><span>Overlays</span><span>Tools</span><span>Help</span></div>
+      <div class="caption"><span>—</span><span>☐</span><span>✕</span></div>
+    </div>
+    <div class="menubar"></div>
+    <div class="toolbar">
+      <span class="tb"><svg class="i"><use href="#f-open"/></svg>Open</span>
+      <span class="tb"><svg class="i"><use href="#f-save"/></svg>Save</span>
+      <span class="tb"><svg class="i"><use href="#f-reload"/></svg>Reload</span>
+      <span class="tb sep"></span>
+      <span class="tb"><svg class="i"><use href="#f-add"/></svg>Add node</span>
+      <span class="spacer"></span>
+      <div class="seg">
+        <span class="tb"><svg class="i"><use href="#f-reset"/></svg></span>
+        <span class="tb"><svg class="i"><use href="#f-step"/></svg></span>
+        <span class="tb primary"><svg class="i"><use href="#f-play"/></svg>Run</span>
+        <span class="tb"><svg class="i"><use href="#f-fast"/></svg></span>
+      </div>
+      <span class="tb time" style="margin-left:8px">0:00:12:480 · 1.00×</span>
+      <span class="spacer"></span>
+      <span class="tb"><svg class="i"><use href="#f-rec"/></svg></span>
+      <span class="tb"><svg class="i"><use href="#f-view"/></svg></span>
+    </div>
+    <div class="body">
+      <div class="tree">
+        <div class="dockhead">Scene tree</div>
+        <ul>
+          <li><svg class="i"><use href="#f-info"/></svg>WorldInfo</li><li><svg class="i"><use href="#f-cam"/></svg>Viewpoint</li>
+          <li><svg class="i"><use href="#f-sun"/></svg>TexturedBackground</li><li><svg class="i"><use href="#f-sun"/></svg>TexturedBackgroundLight</li>
+          <li><svg class="i"><use href="#f-cube"/></svg>RectangleArena</li><li class="sel"><svg class="i"><use href="#f-bot"/></svg>DEF EPUCK E-puck "e-puck"</li>
+          <li><svg class="i"><use href="#f-cube"/></svg>WoodenBox</li>
+        </ul>
+        <div class="fields">
+          <div><span>translation</span><span>0  0  0</span></div>
+          <div><span>controller</span><span>"epuck_go_fo…"</span></div>
+          <div><span>supervisor</span><span>FALSE</span></div>
+        </div>
+      </div>
+      <div class="view3d" data-scene></div>
+      <div class="editor">
+        <div class="dockhead tabs2"><span class="on">epuck_go_forward.c</span><span>Makefile</span></div>
+<pre><span class="kw">#include</span> &lt;webots/robot.h&gt;
+<span class="kw">#include</span> &lt;webots/motor.h&gt;
+
+<span class="kw">#define</span> TIME_STEP 64
+
+<span class="kw">int</span> main(<span class="kw">int</span> argc, <span class="kw">char</span> **argv) {
+  <span class="fn">wb_robot_init</span>();
+  WbDeviceTag left =
+    <span class="fn">wb_robot_get_device</span>("left wheel motor");
+  WbDeviceTag right =
+    <span class="fn">wb_robot_get_device</span>("right wheel motor");
+  <span class="fn">wb_motor_set_position</span>(left, INFINITY);
+  <span class="cm">...</span></pre>
+      </div>
+      <div class="console">
+        <div class="dockhead tabs2"><span class="on">Console - All</span><span>Console - Controllers</span></div>
+<pre>INFO: epuck_go_forward: Starting controller: ./epuck_go_forward
+INFO: 'e-puck' extern controller: waiting for connection…</pre>
+      </div>
+    </div>
+    <div class="status"><span>Simulation time 0:00:12:480</span><span>1.00×</span></div>
+  </div>
+  <div class="desc">
+    <div><b>做什麼</b>B 的全部，再加：Windows 11 的 Mica 背景與自繪標題列（選單併入標題列）、面板改成有間距的圓角卡片、scene tree 依 node 類型顯示不同圖示（機器人、光源、相機…）、模擬控制做成一組 segmented 按鈕、工具列按鈕帶文字標籤。</div>
+    <div><b>改動</b>要改 C++：<code>WbMainWindow</code>（無框視窗、自繪標題列）、<code>WbGuiApplication</code>（DWM Mica API）、工具列建構方式、dock 標題列、<code>WbTreeItem::pixmap()</code>。</div>
+    <div><b>缺點</b>Mica 只有 Windows 11 有，Linux／macOS 只能退回純色。自繪標題列在三個平台的拖曳、貼齊、縮放都要處理，回歸風險最高，也很難送回上游。</div>
+  </div>
+</section>
+
+<script>
+  const tpl = document.getElementById('tplScene');
+  document.querySelectorAll('[data-scene]').forEach(el => el.appendChild(tpl.content.cloneNode(true)));
+  document.querySelectorAll('.tabs button[role=tab]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button[role=tab]').forEach(x => x.setAttribute('aria-selected', x === b));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + b.dataset.p));
+  }));
+  document.querySelectorAll('.mbtn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.fl').forEach(w => w.classList.toggle('light', b.dataset.m === 'light'));
+  }));
+</script>
+</body>
+</html>

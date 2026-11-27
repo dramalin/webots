@@ -56,7 +56,7 @@ void WbExternProtoEditor::updateContents() {
   info->setStyleSheet("background-color: transparent;");
   mLayout->addWidget(info, 0, 0, 1, 2);
 
-  mInsertButton = new QPushButton("Insert new", this);
+  mInsertButton = new QPushButton(tr("Insert new"), this);
   mInsertButton->setToolTip(tr("Declare additional IMPORTABLE EXTERNPROTO."));
   mInsertButton->setMaximumWidth(125);
   mLayout->addWidget(mInsertButton, 1, 0, 1, 2, Qt::AlignCenter);

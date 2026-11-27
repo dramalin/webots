@@ -374,7 +374,7 @@ int WbProjectRelocationDialog::copyWorldFiles() {
 }
 
 void WbProjectRelocationDialog::selectDirectory() {
-  const QString &path = QFileDialog::getExistingDirectory(this, "Select a directory", mTargetEdit->text());
+  const QString &path = QFileDialog::getExistingDirectory(this, tr("Select a directory"), mTargetEdit->text());
 
   if (path.isEmpty())
     return;

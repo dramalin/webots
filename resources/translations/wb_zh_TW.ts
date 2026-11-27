@@ -737,14 +737,6 @@ This can be caused by duplicate vertices in your mesh. Try to open your model in
         <translation>在「%1」找不到資源。</translation>
     </message>
     <message>
-        <source>Failure exporting texture, too many textures share the same name: %1.</source>
-        <translation>匯出紋理失敗，有太多紋理使用相同的名稱：%1。</translation>
-    </message>
-    <message>
-        <source>Failure exporting mesh, too many meshes share the same name: %1.</source>
-        <translation>匯出網格失敗，有太多網格使用相同的名稱：%1。</translation>
-    </message>
-    <message>
         <source>URL &apos;%1&apos; changed by fallback mechanism. Ensure you are opening the correct world.</source>
         <translation>URL「%1」已被備援機制變更。請確認您開啟的是正確的世界。</translation>
     </message>
@@ -834,6 +826,28 @@ To fix the problem, you should:
         <source>Corrupted WAVE file: data chunk not found</source>
         <translation>WAVE 檔案已損毀：找不到資料區塊</translation>
     </message>
+    <message>
+        <source>To fix the problem, you should set the full path of your python command in Webots-&gt;preferences-&gt;python command.
+</source>
+        <translation>若要修正此問題，請在「Webots &gt; 偏好設定 &gt; Python 指令」中設定 Python 指令的完整路徑。
+</translation>
+    </message>
+    <message>
+        <source>Cannot insert %1 node in &apos;%2&apos; field of %3 node: a Transform node cannot contain %1 nodes, use a Pose node instead.</source>
+        <translation>無法將 %1 節點插入 %3 節點的「%2」欄位：Transform 節點不能包含 %1 節點，請改用 Pose 節點。</translation>
+    </message>
+    <message>
+        <source>Could not open audio device: &apos;%1&apos;.</source>
+        <translation>無法開啟音訊裝置：「%1」。</translation>
+    </message>
+    <message>
+        <source>Could not create temporary audio file: &apos;%1&apos;.</source>
+        <translation>無法建立暫存音訊檔案：「%1」。</translation>
+    </message>
+    <message>
+        <source>Failure exporting resource, too many resources share the same name: %1.</source>
+        <translation>匯出資源失敗，太多資源使用相同名稱：%1。</translation>
+    </message>
 </context>
 <context>
     <name>T</name>
@@ -852,16 +866,18 @@ To fix the problem, you should:
 <context>
     <name>WbAbstractCamera</name>
     <message>
-        <source>Cannot allocate memory mapped file for camera image.</source>
-        <translation>無法為攝影機影像配置記憶體對應檔案。</translation>
-    </message>
-    <message>
         <source>Invalid &apos;fieldOfView&apos; changed to 0.7854. The field of view is limited to pi if the &apos;projection&apos; field is &quot;planar&quot;.</source>
         <translation>無效的「fieldOfView」已改為 0.7854。若「projection」欄位為「planar」，視野上限為 pi。</translation>
     </message>
     <message>
         <source>Unknown &apos;projection&apos; value &quot;%1&quot;: field value reset to &quot;planar&quot;.</source>
         <translation>未知的「projection」值「%1」：欄位值已重設為「planar」。</translation>
+    </message>
+    <message>
+        <source>Cannot allocate memory mapped file for camera image.
+Caused by: %1.</source>
+        <translation>無法為攝影機影像配置記憶體對應檔案。
+原因：%1。</translation>
     </message>
 </context>
 <context>
@@ -1981,6 +1997,10 @@ Restore initial state of the simulation. (%1+Shift+T)</source>
         <source>Could not open file: &apos;%1&apos;. The world file extension must be &apos;.wbt&apos;.</source>
         <translation>無法開啟檔案：「%1」。世界檔案的副檔名必須為「.wbt」。</translation>
     </message>
+    <message>
+        <source>Could not create loading signal file: &apos;%1&apos;.</source>
+        <translation>無法建立載入訊號檔案：「%1」。</translation>
+    </message>
 </context>
 <context>
     <name>WbBackground</name>
@@ -2839,6 +2859,10 @@ and show the new robot window)</source>
         <source>Remove.</source>
         <translation>移除。</translation>
     </message>
+    <message>
+        <source>Insert new</source>
+        <translation>新增</translation>
+    </message>
 </context>
 <context>
     <name>WbField</name>
@@ -2959,6 +2983,14 @@ and show the new robot window)</source>
     <message>
         <source>Find in %1</source>
         <translation>在 %1 中尋找</translation>
+    </message>
+    <message>
+        <source>Find &amp;Previous</source>
+        <translation>尋找上一個(&amp;P)</translation>
+    </message>
+    <message>
+        <source>Find &amp;Next</source>
+        <translation>尋找下一個(&amp;N)</translation>
     </message>
 </context>
 <context>
@@ -3093,6 +3125,14 @@ and show the new robot window)</source>
     <message>
         <source>could not open file: &apos;%1&apos;.</source>
         <translation>無法開啟檔案：「%1」。</translation>
+    </message>
+    <message>
+        <source>Could not open theme file: &apos;%1&apos;.</source>
+        <translation>無法開啟佈景主題檔案：「%1」。</translation>
+    </message>
+    <message>
+        <source>Could not open stylesheet file: &apos;%1&apos;.</source>
+        <translation>無法開啟樣式表檔案：「%1」。</translation>
     </message>
 </context>
 <context>
@@ -4221,6 +4261,10 @@ As a consequence, some project-related functionalities may not work.</source>
         <source>Display Devices</source>
         <translation>顯示器裝置</translation>
     </message>
+    <message>
+        <source>Could not open file for editing: &apos;%1&apos;.</source>
+        <translation>無法開啟要編輯的檔案：「%1」。</translation>
+    </message>
 </context>
 <context>
     <name>WbMatter</name>
@@ -4859,6 +4903,10 @@ a larger node.</source>
         <source>Please specify a world name and not a path.</source>
         <translation>請指定世界名稱，而不是路徑。</translation>
     </message>
+    <message>
+        <source>Could not create world file: &apos;%1&apos;.</source>
+        <translation>無法建立世界檔案：「%1」。</translation>
+    </message>
 </context>
 <context>
     <name>WbNode</name>
@@ -4962,6 +5010,10 @@ Do you want to continue?</source>
 Do you want to continue?</source>
         <translation>此 DEF 字串已被後續的 USE 與 DEF 節點使用。套用此變更會修改所有參照先前同名 DEF 節點的 USE 節點，以及參照所選節點的 USE 節點。 
 要繼續嗎？</translation>
+    </message>
+    <message>
+        <source>Print EXTERNPROTO</source>
+        <translation>列印 EXTERNPROTO</translation>
     </message>
 </context>
 <context>
@@ -5550,6 +5602,26 @@ Webots 會擷取並儲存一張 768px × 432px（16:9）的 .jpg 格式世界螢
         <translation>允許的 IPv4 位址：
 （留空表示所有主機）</translation>
     </message>
+    <message>
+        <source>Webots (default)</source>
+        <translation>Webots（預設）</translation>
+    </message>
+    <message>
+        <source>Blender</source>
+        <translation>Blender</translation>
+    </message>
+    <message>
+        <source>Selects the mouse navigation scheme used in the 3D view.
+  - Webots (default): left = orbit, right = pan, middle = zoom + rotate, wheel = zoom.
+  - Blender: middle = orbit, Shift+middle = pan, Ctrl+middle = zoom, wheel = zoom.</source>
+        <translation>選擇 3D 檢視中使用的滑鼠操作方式。
+  - Webots（預設）：左鍵 = 環繞，右鍵 = 平移，中鍵 = 縮放 + 旋轉，滾輪 = 縮放。
+  - Blender：中鍵 = 環繞，Shift+中鍵 = 平移，Ctrl+中鍵 = 縮放，滾輪 = 縮放。</translation>
+    </message>
+    <message>
+        <source>Mouse mode:</source>
+        <translation>滑鼠模式：</translation>
+    </message>
 </context>
 <context>
     <name>WbProjectRelocationDialog</name>
@@ -5664,6 +5736,10 @@ Webots 會擷取並儲存一張 768px × 432px（16:9）的 .jpg 格式世界螢
     <message>
         <source>You are trying to modify a remote file.</source>
         <translation>您正嘗試修改遠端檔案。</translation>
+    </message>
+    <message>
+        <source>Select a directory</source>
+        <translation>選擇目錄</translation>
     </message>
 </context>
 <context>
@@ -6001,6 +6077,18 @@ Webots 會擷取並儲存一張 768px × 432px（16:9）的 .jpg 格式世界螢
         <source>Normalize</source>
         <translation>正規化</translation>
     </message>
+    <message>
+        <source>Rotation type:</source>
+        <translation>旋轉類型：</translation>
+    </message>
+    <message>
+        <source>Axis-Angle</source>
+        <translation>軸角</translation>
+    </message>
+    <message>
+        <source>Quaternions</source>
+        <translation>四元數</translation>
+    </message>
 </context>
 <context>
     <name>WbRotationalMotor</name>
@@ -6170,6 +6258,18 @@ Do you want to continue?</source>
         <source>, including possibly children.</source>
         <translation>，可能包含子節點。</translation>
     </message>
+    <message>
+        <source>You cannot insert a device inside a Joint node which is not part of a Robot. Consider transforming the Solid at the top into a Robot</source>
+        <translation>無法在不屬於 Robot 的 Joint 節點內插入裝置。請考慮將最上層的 Solid 轉換為 Robot</translation>
+    </message>
+    <message>
+        <source>Device insertion disabled</source>
+        <translation>已停用裝置插入</translation>
+    </message>
+    <message>
+        <source>Could not create temporary file: &apos;%1&apos;.</source>
+        <translation>無法建立暫存檔案：「%1」。</translation>
+    </message>
 </context>
 <context>
     <name>WbShape</name>
@@ -6193,6 +6293,14 @@ export animation</source>
     <message>
         <source>Export scene</source>
         <translation>匯出場景</translation>
+    </message>
+    <message>
+        <source>Upload to %1</source>
+        <translation>上傳至 %1</translation>
+    </message>
+    <message>
+        <source>Save as local files</source>
+        <translation>另存為本機檔案</translation>
     </message>
 </context>
 <context>
@@ -6825,6 +6933,10 @@ Please save the current world to get rid of this message.</source>
         <source>Cannot get the PROTO instance for node &apos;%1&apos;.</source>
         <translation>無法取得節點「%1」的 PROTO 實例。</translation>
     </message>
+    <message>
+        <source>wb_supervisor_field_*_mf_*() called with index out of range.</source>
+        <translation>呼叫 wb_supervisor_field_*_mf_*() 時索引超出範圍。</translation>
+    </message>
 </context>
 <context>
     <name>WbTcpServer</name>
@@ -6949,6 +7061,14 @@ Please save the current world to get rid of this message.</source>
         <source>Unable to save &apos;%1&apos;.</source>
         <translation>無法儲存「%1」。</translation>
     </message>
+    <message>
+        <source>Go To Line</source>
+        <translation>跳至行</translation>
+    </message>
+    <message>
+        <source>Enter the line you want to go to:</source>
+        <translation>請輸入要跳至的行號：</translation>
+    </message>
 </context>
 <context>
     <name>WbTextEditor</name>
@@ -6993,6 +7113,10 @@ Do you want to save it before closing?</source>
     <message>
         <source>Unable to save &apos;%1&apos;.</source>
         <translation>無法儲存「%1」。</translation>
+    </message>
+    <message>
+        <source>Toggle the view of the text editor.</source>
+        <translation>切換文字編輯器的顯示。</translation>
     </message>
 </context>
 <context>
@@ -7051,24 +7175,24 @@ Do you want to save it before closing?</source>
         <translation>關閉</translation>
     </message>
     <message>
-        <source>Welcome to Webots R2025a</source>
-        <translation>歡迎使用 Webots R2025a</translation>
-    </message>
-    <message>
-        <source>&lt;b&gt;Thank you for using Webots R2025a.&lt;/b&gt;</source>
-        <translation>&lt;b&gt;感謝您使用 Webots R2025a。&lt;/b&gt;</translation>
-    </message>
-    <message>
-        <source>Find out the new features, enhancements and bug fixes of Webots R2025a in the &lt;a style=&apos;color: #5DADE2;&apos; href=&apos;https://cyberbotics.com/doc/reference/changelog-r2023&apos;&gt;changelog&lt;/a&gt;.</source>
-        <translation>請在&lt;a style=&apos;color: #5DADE2;&apos; href=&apos;https://cyberbotics.com/doc/reference/changelog-r2023&apos;&gt;變更記錄&lt;/a&gt;中查看 Webots R2025a 的新功能、增強項目與錯誤修正。</translation>
-    </message>
-    <message>
         <source>Important Note for Users of Previous Versions</source>
         <translation>給舊版使用者的重要提示</translation>
     </message>
     <message>
         <source>&lt;p style=&quot;line-height:1.2&quot;&gt;Some features introduced in this version may break backward compatibility with your worlds and PROTO models. &lt;br /&gt; &lt;br /&gt; Please refer to the &lt;a style=&apos;color: #5DADE2;&apos; href=&apos;https://cyberbotics.com/doc/guide/upgrading-webots&apos;&gt;upgrade guide&lt;/a&gt;.&lt;/p&gt;</source>
         <translation>&lt;p style=&quot;line-height:1.2&quot;&gt;此版本引入的部分功能可能會與您現有的世界和 PROTO 模型不相容。&lt;br /&gt; &lt;br /&gt; 請參閱&lt;a style=&apos;color: #5DADE2;&apos; href=&apos;https://cyberbotics.com/doc/guide/upgrading-webots&apos;&gt;升級指南&lt;/a&gt;。&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <source>Welcome to Webots %1</source>
+        <translation>歡迎使用 Webots %1</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Thank you for using Webots %1.&lt;/b&gt;</source>
+        <translation>&lt;b&gt;感謝您使用 Webots %1。&lt;/b&gt;</translation>
+    </message>
+    <message>
+        <source>Find out the new features, enhancements and bug fixes of Webots %1 in the &lt;a style=&apos;color: #5DADE2;&apos; href=&apos;https://cyberbotics.com/doc/reference/changelog-r%2&apos;&gt;changelog&lt;/a&gt;.</source>
+        <translation>請在&lt;a style=&apos;color: #5DADE2;&apos; href=&apos;https://cyberbotics.com/doc/reference/changelog-r%2&apos;&gt;變更記錄&lt;/a&gt;中查看 Webots %1 的新功能、改進與錯誤修正。</translation>
     </message>
 </context>
 <context>
@@ -7205,6 +7329,14 @@ Do you want to play it back?
         <source>Recording at %1 FPS, %2 bit/s.</source>
         <translation>以 %1 FPS、%2 bit/s 錄製中。</translation>
     </message>
+    <message>
+        <source>Nothing was recorded because the simulation didn&apos;t run.</source>
+        <translation>模擬沒有執行，因此沒有錄下任何內容。</translation>
+    </message>
+    <message>
+        <source>Warning</source>
+        <translation>警告</translation>
+    </message>
 </context>
 <context>
     <name>WbVideoRecorderDialog</name>
@@ -7227,6 +7359,10 @@ Do you want to play it back?
     <message>
         <source>Video caption:</source>
         <translation>影片字幕：</translation>
+    </message>
+    <message>
+        <source>Show acceleration value</source>
+        <translation>顯示加速倍率</translation>
     </message>
 </context>
 <context>

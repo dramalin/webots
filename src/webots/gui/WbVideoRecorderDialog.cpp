@@ -70,7 +70,7 @@ WbVideoRecorderDialog::WbVideoRecorderDialog(QWidget *parent, const QSize &curre
     "The minimum value depends on the `WorldInfo.basicTimeStep` value.\nReduce it to enable a bigger slow motion effect.");
 
   // caption
-  mCaptionCheckBox = new QCheckBox("Show acceleration value", this);
+  mCaptionCheckBox = new QCheckBox(tr("Show acceleration value"), this);
 
   // dialog buttons
   QDialogButtonBox *buttonBox = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, Qt::Horizontal, this);

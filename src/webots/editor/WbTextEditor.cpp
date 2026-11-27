@@ -41,7 +41,7 @@
 
 WbTextEditor::WbTextEditor(QWidget *parent, const QString &toolBarAlign) : WbDockWidget(parent) {
   setObjectName("TextEditor");
-  setTabbedTitle("Text Editor");
+  setTabbedTitle(tr("Text Editor"));
 
   mCurrentBuffer = NULL;
   mFindDialog = NULL;
@@ -54,7 +54,7 @@ WbTextEditor::WbTextEditor(QWidget *parent, const QString &toolBarAlign) : WbDoc
   // setup for main window
   QAction *action = toggleViewAction();
   action->setText("&Text Editor");
-  action->setStatusTip("Toggle the view of the text editor.");
+  action->setStatusTip(tr("Toggle the view of the text editor."));
   action->setShortcut(Qt::CTRL | Qt::Key_E);
 
   connectActions();

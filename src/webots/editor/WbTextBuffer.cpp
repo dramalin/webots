@@ -644,7 +644,7 @@ void WbTextBuffer::matchParentheses() {
 void WbTextBuffer::goToLine() {
   int max = document()->lineCount();
   bool ok;
-  int line = QInputDialog::getInt(this, "Go To Line", "Enter the line you want to go to:", 1, 1, max, 1, &ok);
+  int line = QInputDialog::getInt(this, tr("Go To Line"), tr("Enter the line you want to go to:"), 1, 1, max, 1, &ok);
   if (!ok)
     return;
 

@@ -942,9 +942,9 @@ void WbSceneTree::addNew() {
 
   assert(selectedNodeParent && selectedField);
   if (selectedField->name().startsWith("device") && WbNodeUtilities::hasARobotAncestor(selectedNodeParent) == false) {
-    WbMessageBox::info("You cannot insert a device inside a Joint node which is not part of a Robot. Consider transforming the "
-                       "Solid at the top into a Robot",
-                       this, "Device insertion disabled");
+    WbMessageBox::info(tr("You cannot insert a device inside a Joint node which is not part of a Robot. Consider "
+                          "transforming the Solid at the top into a Robot"),
+                       this, tr("Device insertion disabled"));
     return;
   }
 

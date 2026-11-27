@@ -39,10 +39,10 @@ WbShareWindow::WbShareWindow(QWidget *parent) : QDialog(parent) {
   QGridLayout *layout = new QGridLayout(this);
 
   QRadioButton *boxButtons[2];
-  boxButtons[0] = new QRadioButton("Upload to " + uploadUrl, this);
+  boxButtons[0] = new QRadioButton(tr("Upload to %1").arg(uploadUrl), this);
   layout->addWidget(boxButtons[0], 1, 0, 2, 2);
 
-  boxButtons[1] = new QRadioButton("Save as local files", this);
+  boxButtons[1] = new QRadioButton(tr("Save as local files"), this);
   layout->addWidget(boxButtons[1], 3, 0, 2, 2);
 
   QSpacerItem *verticalSpacer = new QSpacerItem(100, 10);

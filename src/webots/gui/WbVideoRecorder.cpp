@@ -291,7 +291,7 @@ void WbVideoRecorder::stopRecording(bool canceled) {
     emit videoCreationStatusChanged(WB_SUPERVISOR_MOVIE_SIMULATION_ERROR);
 
     if (!canceled)
-      WbMessageBox::warning("Nothing was recorded because the simulation didn't run.", cMainWindow, "Warning");
+      WbMessageBox::warning(tr("Nothing was recorded because the simulation didn't run."), cMainWindow, tr("Warning"));
 
     return;
   }

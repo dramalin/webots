@@ -83,8 +83,8 @@ WbFindReplaceDialog::WbFindReplaceDialog(WbTextFind *textFind, bool replace, con
   buttonBox->addButton(mNextButton, QDialogButtonBox::ActionRole);
 
   if (replace) {
-    prevButton->setText("Find &Previous");
-    mNextButton->setText("Find &Next");
+    prevButton->setText(tr("Find &Previous"));
+    mNextButton->setText(tr("Find &Next"));
 
     QPushButton *replaceButton = new QPushButton(tr("&Replace"), this);
     QPushButton *replaceAllButton = new QPushButton(tr("Replace &All"), this);

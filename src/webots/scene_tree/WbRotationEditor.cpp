@@ -43,11 +43,11 @@ static const QVector<QStringList> UNITS(QVector<QStringList>() << (QStringList()
                                                                                  << " "));
 
 WbRotationEditor::WbRotationEditor(QWidget *parent) : WbValueEditor(parent), mApplied(false) {
-  mRotationTypeLabel = new QLabel("Rotation type:", this);
+  mRotationTypeLabel = new QLabel(tr("Rotation type:"), this);
   mLayout->addWidget(mRotationTypeLabel, 1, 0, Qt::AlignRight);
   mRotationTypeComboBox = new QComboBox(this);
-  mRotationTypeComboBox->addItem("Axis-Angle");
-  mRotationTypeComboBox->addItem("Quaternions");
+  mRotationTypeComboBox->addItem(tr("Axis-Angle"));
+  mRotationTypeComboBox->addItem(tr("Quaternions"));
   connect(mRotationTypeComboBox, SIGNAL(currentIndexChanged(int)), this, SLOT(updateRotationType(int)));
   mLayout->addWidget(mRotationTypeComboBox, 1, 1);
   mCurrentRotationType = 0;

@@ -48,7 +48,7 @@ WbNodeEditor::WbNodeEditor(QWidget *parent) :
   mNode(NULL),
   mDefEdit(new WbFieldLineEdit(this)),
   mUseCount(new QLabel(this)),
-  mPrintUrl(new QPushButton("Print EXTERNPROTO", this)),
+  mPrintUrl(new QPushButton(tr("Print EXTERNPROTO"), this)),
   mNbTriangles(new QLabel(this)),
   mStackedWidget(new QStackedWidget(this)),
   mMessageBox(false),

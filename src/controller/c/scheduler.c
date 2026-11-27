@@ -328,19 +328,25 @@ int scheduler_receive_meta(int pointer, size_t type_size) {
   return curr_size;
 }
 
+static void scheduler_connection_lost() {
+  fprintf(stderr, "Error: Connection to Webots lost.\n");
+  exit(EXIT_FAILURE);
+}
+
 int scheduler_receive_data(int pointer, int chunk_size) {
   int curr_size = 0;
   while (curr_size < chunk_size) {
-    int block_size = chunk_size - curr_size;
-    if (block_size > 4096)
-      block_size = 4096;
-
+    const int block_size = chunk_size - curr_size;
+    int received;
     if (scheduler_is_ipc())
-      curr_size += g_pipe_receive(scheduler_pipe, scheduler_data + pointer + curr_size, block_size);
+      received = g_pipe_receive(scheduler_pipe, scheduler_data + pointer + curr_size, block_size);
     else {
       assert(scheduler_is_tcp());
-      curr_size += tcp_client_receive(scheduler_client, scheduler_data + pointer + curr_size, block_size);
+      received = tcp_client_receive(scheduler_client, scheduler_data + pointer + curr_size, block_size);
     }
+    if (received <= 0)
+      scheduler_connection_lost();
+    curr_size += received;
   }
 
   return curr_size;
@@ -349,11 +355,10 @@ int scheduler_receive_data(int pointer, int chunk_size) {
 void scheduler_receive_image(const unsigned char *buffer, int size) {
   int curr_size = 0;
   while (curr_size < size) {
-    int block_size = size - curr_size;
-    if (block_size > 4096)
-      block_size = 4096;
-
-    curr_size += tcp_client_receive(scheduler_client, (char *)buffer + curr_size, block_size);
+    const int received = tcp_client_receive(scheduler_client, (char *)buffer + curr_size, size - curr_size);
+    if (received <= 0)
+      scheduler_connection_lost();
+    curr_size += received;
   }
 }
 

@@ -23,8 +23,10 @@
 #include "WbVariant.hpp"
 #include "WbWorld.hpp"
 
+#include <QtWidgets/QAbstractSpinBox>
 #include <QtWidgets/QComboBox>
 #include <QtWidgets/QGridLayout>
+#include <QtWidgets/QLabel>
 
 WbValueEditor::WbValueEditor(QWidget *parent) :
   QWidget(parent),
@@ -131,4 +133,30 @@ void WbValueEditor::updateComboBoxIndex() {
       mComboBox->setCurrentText(mValue->toString().chopped(1).remove(0, 1));
   }
   connect(mComboBox, SIGNAL(currentIndexChanged(int)), this, SLOT(apply()), Qt::UniqueConnection);
+}
+
+QString WbValueEditor::compactAxisLabel(const QString &label) {
+  // "x:" -> "x", also for the full-width colon of the Chinese translations
+  QString text = label;
+  return text.remove(':').remove(QChar(0xFF1A)).trimmed();
+}
+
+void WbValueEditor::moveAxisToCompactRow(QLabel *label, QAbstractSpinBox *spinBox, int row, int axis) {
+  mLayout->removeWidget(label);
+  mLayout->removeWidget(spinBox);
+  label->setText(compactAxisLabel(label->text()));
+  label->setObjectName("compactAxisLabel");
+  // the three inputs share the row equally and shrink with it
+  spinBox->setButtonSymbols(QAbstractSpinBox::NoButtons);
+  spinBox->setMinimumWidth(36);
+  spinBox->setSizePolicy(QSizePolicy::Ignored, spinBox->sizePolicy().verticalPolicy());
+  mLayout->addWidget(label, row, 2 * axis);
+  mLayout->addWidget(spinBox, row, 2 * axis + 1);
+  mLayout->setColumnStretch(2 * axis, 0);
+  mLayout->setColumnStretch(2 * axis + 1, 1);
+}
+
+void WbValueEditor::moveComboBoxToCompactRow(int columnSpan) {
+  mLayout->removeWidget(mComboBox);
+  mLayout->addWidget(mComboBox, 0, 0, 1, columnSpan);
 }

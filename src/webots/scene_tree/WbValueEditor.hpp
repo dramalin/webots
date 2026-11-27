@@ -25,8 +25,10 @@
 
 #include <QtWidgets/QWidget>
 
+class QAbstractSpinBox;
 class QComboBox;
 class QGridLayout;
+class QLabel;
 
 class WbNode;
 class WbField;
@@ -85,6 +87,11 @@ protected:
 
   // return the item index in case the value is multiple
   int index() const { return mIndex; }
+
+  // compact layout of the vector and rotation editors (node inspector): one axis label and spin box per grid column pair
+  void moveAxisToCompactRow(QLabel *label, QAbstractSpinBox *spinBox, int row, int axis);
+  void moveComboBoxToCompactRow(int columnSpan);
+  static QString compactAxisLabel(const QString &label);
 
   WbVariant *mNewValue;
   WbVariant *mPreviousValue;

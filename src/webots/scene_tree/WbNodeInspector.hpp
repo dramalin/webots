@@ -95,6 +95,7 @@ private:
   struct Row {
     WbField *field;
     QWidget *widget;
+    QLabel *nameLabel;
     WbValueEditor *editor;  // single-value fields
     QLabel *summary;        // SFNode and MF* fields
     bool isDirty;
@@ -106,6 +107,7 @@ private:
   QList<int> mDirtyRows;
   QList<QMetaObject::Connection> mConnections;
   int mHighlightedRow;
+  int mLabelWidth;
   // incremented each time the rows are cleared, so that loops calling into editors stop if the rows were rebuilt meanwhile
   int mRowsGeneration;
   bool mIsAwaitingRegeneration;
@@ -146,6 +148,7 @@ private:
   void updateLiveValuesSelection(bool isShown);
   void clearLiveValues();
   void setHighlightedRow(int index);
+  void updateLabelWidth();
 
 private slots:
   void flushDirtyRows();

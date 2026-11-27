@@ -22,7 +22,6 @@
 #include "WbDoubleEditor.hpp"
 #include "WbExtendedStringEditor.hpp"
 #include "WbField.hpp"
-#include "WbFluentStyle.hpp"
 #include "WbGuiRefreshOracle.hpp"
 #include "WbIntEditor.hpp"
 #include "WbMultipleValue.hpp"
@@ -64,8 +63,9 @@
 namespace {
   enum Page { EMPTY_PAGE = 0, NODE_PAGE };
 
-  // width of the field name column, as in the mockup
-  const int cLabelWidth = 96;
+  // width of the field name column: as in the mockup, narrower in a narrow inspector
+  const int cMaximumLabelWidth = 96;
+  const int cMinimumLabelWidth = 56;
 
   // label that elides its text to its width instead of widening its parent: long PROTO paths and field names must not
   // widen the inspector dock
@@ -143,6 +143,7 @@ WbNodeInspector::WbNodeInspector(QWidget *parent) :
   QWidget(parent),
   mNode(NULL),
   mHighlightedRow(-1),
+  mLabelWidth(cMaximumLabelWidth),
   mRowsGeneration(0),
   mIsAwaitingRegeneration(false),
   mScrollValueBeforeRegeneration(0) {
@@ -163,10 +164,8 @@ WbNodeInspector::WbNodeInspector(QWidget *parent) :
   mainLayout->setSpacing(0);
   QWidget *const card = new QWidget(this);
   mainLayout->addWidget(card);
-  if (WbFluentStyle::isEnabled()) {
-    card->setObjectName("fluentCard");
-    card->setAttribute(Qt::WA_StyledBackground);
-  }
+  card->setObjectName("fluentCard");
+  card->setAttribute(Qt::WA_StyledBackground);
   QVBoxLayout *const cardLayout = new QVBoxLayout(card);
   cardLayout->setContentsMargins(0, 0, 0, 0);
   mPages = new QStackedWidget(card);
@@ -240,6 +239,9 @@ WbNodeInspector::WbNodeInspector(QWidget *parent) :
   QWidget *const viewers[] = {mPositionViewer, mVelocityViewer, mPhysicsViewer};
   for (int i = 0; i < 3; ++i) {
     viewerLabels[i]->setObjectName("inspectorFieldLabel");
+    // flat inside the inspector card rather than a card in a card, which also saves their margins in a narrow dock
+    viewers[i]->setObjectName("inspectorViewer");
+    viewers[i]->layout()->setContentsMargins(0, 0, 0, 0);
     mLiveValuesSection.bodyLayout->addWidget(viewerLabels[i]);
     mLiveValuesSection.bodyLayout->addWidget(viewers[i]);
   }
@@ -255,6 +257,7 @@ WbNodeInspector::WbNodeInspector(QWidget *parent) :
 
   bodyLayout->addStretch(1);
   mScrollArea->setWidget(body);
+  mScrollArea->viewport()->installEventFilter(this);
 
   // footer: robot actions
   mFooter = new QWidget(nodePage);
@@ -335,12 +338,21 @@ WbValueEditor *WbNodeInspector::createEditor(const WbField *field, QWidget *pare
       return new WbIntEditor(parent);
     case WB_SF_FLOAT:
       return new WbDoubleEditor(parent);
-    case WB_SF_VEC2F:
-      return new WbVector2Editor(parent);
-    case WB_SF_VEC3F:
-      return new WbVector3Editor(parent);
-    case WB_SF_ROTATION:
-      return new WbRotationEditor(parent);
+    case WB_SF_VEC2F: {
+      WbVector2Editor *const editor = new WbVector2Editor(parent);
+      editor->setCompactLayout();
+      return editor;
+    }
+    case WB_SF_VEC3F: {
+      WbVector3Editor *const editor = new WbVector3Editor(parent);
+      editor->setCompactLayout();
+      return editor;
+    }
+    case WB_SF_ROTATION: {
+      WbRotationEditor *const editor = new WbRotationEditor(parent);
+      editor->setCompactLayout();
+      return editor;
+    }
     case WB_SF_COLOR:
       return new WbColorEditor(parent);
     default:
@@ -355,6 +367,7 @@ void WbNodeInspector::createRow(WbField *field, Section &section) {
 
   Row row;
   row.field = field;
+  row.nameLabel = NULL;
   row.editor = NULL;
   row.summary = NULL;
   row.isDirty = false;
@@ -366,19 +379,24 @@ void WbNodeInspector::createRow(WbField *field, Section &section) {
   layout->setSpacing(8);
 
   WbInspectorElidedLabel *const nameLabel = createElidedLabel("inspectorFieldLabel", Qt::ElideRight, row.widget);
-  nameLabel->setFixedWidth(cLabelWidth);
+  nameLabel->setFixedWidth(mLabelWidth);
   nameLabel->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Preferred);  // layouts give no width to Ignored widgets
   nameLabel->setMinimumHeight(24);
   nameLabel->setFullText(field->name());
   nameLabel->setToolTip(QString("%1 (%2)").arg(field->name(), field->value()->shortTypeName()));
   layout->addWidget(nameLabel, 0, Qt::AlignTop);
+  row.nameLabel = nameLabel;
 
   if (field->isSingle() && field->type() != WB_SF_NODE) {
     // edited in place, bound and applied as in WbFieldEditor::editField()
     row.editor = createEditor(field, row.widget);
     row.editor->layout()->setContentsMargins(0, 0, 0, 0);
-    // free text fills the value column, the other controls keep their size on its left, like a property grid
-    if (field->type() == WB_SF_STRING && !field->hasRestrictedValues())
+    // free text, vectors and rotations fill the value column and shrink with it, the other controls keep their size on
+    // its left, like a property grid
+    const WbFieldType type = field->type();
+    const bool isFillingRow = !field->hasRestrictedValues() &&
+                              (type == WB_SF_STRING || type == WB_SF_VEC2F || type == WB_SF_VEC3F || type == WB_SF_ROTATION);
+    if (isFillingRow)
       layout->addWidget(row.editor, 1);
     else {
       layout->addWidget(row.editor);
@@ -724,7 +742,23 @@ void WbNodeInspector::setHighlightedRow(int index) {
   }
 }
 
+void WbNodeInspector::updateLabelWidth() {
+  const int labelWidth = qBound(cMinimumLabelWidth, mScrollArea->viewport()->width() * 28 / 100, cMaximumLabelWidth);
+  if (labelWidth == mLabelWidth)
+    return;
+
+  mLabelWidth = labelWidth;
+  for (const Row &row : mRows)
+    row.nameLabel->setFixedWidth(mLabelWidth);
+}
+
 bool WbNodeInspector::eventFilter(QObject *watched, QEvent *event) {
+  if (watched == mScrollArea->viewport()) {
+    if (event->type() == QEvent::Resize)
+      updateLabelWidth();
+    return false;
+  }
+
   if (event->type() == QEvent::Wheel) {
     const QWidget *const widget = qobject_cast<QWidget *>(watched);
     if (widget && !widget->hasFocus()) {

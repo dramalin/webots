@@ -1370,4 +1370,31 @@ QWidget#inspectorFooter {
   background: transparent;
   border-top: 1px solid rgba(255, 255, 255, 7%);
 }
+
+QLabel#compactAxisLabel {
+  background: transparent;
+  color: rgba(255, 255, 255, 50%);
+  font-size: 11px;
+}
+
+QToolButton#compactMoreButton {
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+
+QToolButton#compactMoreButton:hover {
+  background: rgba(255, 255, 255, 6%);
+}
+
+QToolButton#compactMoreButton::menu-indicator {
+  image: none;
+  width: 0px;
+}
+
+QWidget#inspectorViewer {
+  background: transparent;
+  border: none;
+}
 /* ===== end ux-layout task 1 ===== */

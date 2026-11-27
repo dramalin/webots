@@ -33,13 +33,22 @@
 #include <QtWidgets/QStyle>
 #include <QtWidgets/QVBoxLayout>
 
-static const QString gThemeNamesAndDescription[NUMBER_OF_THEMES][2] = {
-  {"Classic",
+// label (with its mnemonic), object name (gives the theme file "webots_<name>.qss" and its preview) and description
+static const QString gThemeNamesAndDescription[NUMBER_OF_THEMES][3] = {
+  {"&Fluent Dark", "fluent_dark",
+   QObject::tr("The Fluent Dark theme follows the Windows 11 Fluent design: rounded cards, a calm dark palette and a light "
+               "blue accent color.")},
+  {"Fluent &Light", "fluent_light",
+   QObject::tr("The Fluent Light theme is the light variant of the Fluent design, with a bright palette and a blue accent "
+               "color.")},
+  {"&Classic", "classic",
    QObject::tr("The Classic theme is the theme you are already familiar with, Webots' look for the last few years.")},
-  {"Night", QObject::tr("The Night theme features clean lines, flat design, and a subdued color palette with highlights in "
-                        "just the right places to make interacting with Webots even more intuitive.")},
-  {"Dusk", QObject::tr("The Dusk theme is a second modern dark theme, also featuring the same clean flat design, with a light "
-                       "green accent color. It's the developers' favorite!")}};
+  {"&Night", "night",
+   QObject::tr("The Night theme features clean lines, flat design, and a subdued color palette with highlights in "
+               "just the right places to make interacting with Webots even more intuitive.")},
+  {"&Dusk", "dusk",
+   QObject::tr("The Dusk theme is a second modern dark theme, also featuring the same clean flat design, with a light "
+               "green accent color. It's the developers' favorite!")}};
 
 bool WbNewVersionDialog::run() {
   WbNewVersionDialog dialog;
@@ -69,20 +78,19 @@ WbNewVersionDialog::WbNewVersionDialog() {
   QVBoxLayout *groupBoxLayout = new QVBoxLayout();
 
   // list of themes
+  const QString currentTheme = WbPreferences::instance()->value("General/theme").toString();
   for (int i = 0; i < NUMBER_OF_THEMES; ++i) {
     if (i > 0)
       groupBoxLayout->addSpacing(10);
     QHBoxLayout *themeLayout = new QHBoxLayout();
-    mRadioButtons[i] = new QRadioButton('&' + gThemeNamesAndDescription[i][0], this);
+    mRadioButtons[i] = new QRadioButton(gThemeNamesAndDescription[i][0], this);
     mRadioButtons[i]->setMinimumWidth(80);
-    mRadioButtons[i]->setObjectName(gThemeNamesAndDescription[i][0].toLower());
-    if (i == 0 || WbPreferences::instance()
-                    ->value("General/theme")
-                    .toString()
-                    .contains(gThemeNamesAndDescription[i][0], Qt::CaseInsensitive))
+    mRadioButtons[i]->setObjectName(gThemeNamesAndDescription[i][1]);
+    // the first theme is checked unless the current theme is another one
+    if (i == 0 || currentTheme == "webots_" + gThemeNamesAndDescription[i][1] + ".qss")
       mRadioButtons[i]->setChecked(true);
     themeLayout->addWidget(mRadioButtons[i]);
-    QLabel *themeDescription = new QLabel(gThemeNamesAndDescription[i][1]);
+    QLabel *themeDescription = new QLabel(gThemeNamesAndDescription[i][2]);
     themeDescription->setWordWrap(true);
     themeLayout->addWidget(themeDescription, 1);
     groupBoxLayout->addLayout(themeLayout);

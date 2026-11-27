@@ -504,6 +504,7 @@ OTHER_SOURCES = \
   WbEditCommand.cpp \
   WbFieldModel.cpp \
   WbFileUtil.cpp \
+  WbFluentStyle.cpp \
   WbHiddenKinematicParameters.cpp \
   WbHttpReply.cpp \
   WbIniParser.cpp \

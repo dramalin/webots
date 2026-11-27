@@ -23,6 +23,7 @@
 #include "WbApplication.hpp"
 #include "WbApplicationInfo.hpp"
 #include "WbConsole.hpp"
+#include "WbFluentStyle.hpp"
 #include "WbMainWindow.hpp"
 #include "WbMessageBox.hpp"
 #include "WbMultimediaStreamingServer.hpp"
@@ -564,6 +565,10 @@ static void setDarkTitlebar(HWND hwnd) {
 
 void WbGuiApplication::updateStyleSheet() {
   mThemeLoaded = WbPreferences::instance()->value("General/theme").toString();
+  WbFluentStyle::setEnabled(mThemeLoaded.startsWith("webots_fluent_"));
+  WbFluentStyle::setDark(mThemeLoaded == "webots_fluent_dark.qss");
+  // the Fluent themes style Qt's own file dialogs instead of the native ones
+  QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs, WbFluentStyle::isEnabled());
   QFile qssFile(WbStandardPaths::resourcesPath() + mThemeLoaded);
   QString styleSheet;
   if (qssFile.open(QFile::ReadOnly))
@@ -587,8 +592,7 @@ void WbGuiApplication::updateStyleSheet() {
 
   qApp->setStyleSheet(styleSheet);
 #ifdef _WIN32
-  if (mThemeLoaded != "webots_classic.qss")
-    windowsDarkMode = true;
+  windowsDarkMode = mThemeLoaded != "webots_classic.qss" && mThemeLoaded != "webots_fluent_light.qss";
 #endif
 }
 

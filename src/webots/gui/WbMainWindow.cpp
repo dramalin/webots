@@ -27,6 +27,7 @@
 #include "WbDesktopServices.hpp"
 #include "WbDockWidget.hpp"
 #include "WbFileUtil.hpp"
+#include "WbFluentStyle.hpp"
 #include "WbGuiApplication.hpp"
 #include "WbGuidedTour.hpp"
 #include "WbJoystickInterface.hpp"
@@ -117,6 +118,7 @@ WbMainWindow::WbMainWindow(bool minimizedOnStart, WbTcpServer *tcpServer, QWidge
   mWorldLoadingProgressDialog(NULL),
   mIsFullScreenLocked(false),
   mMaximizedWidget(NULL),
+  mLayoutStyle("classic"),
   mTcpServer(tcpServer) {
 #ifdef __APPLE__
   // This flag is required to hide a second and useless title bar.
@@ -133,6 +135,8 @@ WbMainWindow::WbMainWindow(bool minimizedOnStart, WbTcpServer *tcpServer, QWidge
   QDir::addSearchPath("disabledIcons", WbStandardPaths::resourcesPath() + disabledIconPath());
   QDir::addSearchPath("coreIcons", WbStandardPaths::resourcesPath() + coreIconPath());
   style()->polish(this);
+  // the theme file name and the layout style its QSS sets must agree
+  assert(WbFluentStyle::isEnabled() == (layoutStyle() == "fluent"));
 
   QApplication::setWindowIcon(QIcon("coreIcons:webots.png"));
 

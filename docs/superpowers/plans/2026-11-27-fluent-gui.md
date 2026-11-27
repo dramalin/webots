@@ -72,6 +72,8 @@
   - full build: `make -j10 debug CC="ccache gcc" CXX="ccache g++"`
   - after C++ edits: `make -j10 -C src/webots debug CC="ccache gcc" CXX="ccache g++"`
 
+  A new worktree needs `git submodule update --init` (for `src/glm` and `src/stb`) before its first build.
+
   `CCACHE_BASEDIR` lets every worktree under `/home/drama/prog` share the cache. Debug keeps `assert` active. A `release` build happens only in Task 9.
 - **Commits:** imperative mood, no `Co-Authored-By` or any Claude attribution line.
 - **Format:** C++ is formatted with `dependencies/.clang-format-9` (copied to `.clang-format` as CI does) and must pass `tests/sources/test_clang_format.py`.

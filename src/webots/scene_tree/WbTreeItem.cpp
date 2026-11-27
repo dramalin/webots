@@ -162,9 +162,8 @@ QString WbTreeItem::data() const {
 }
 
 // the Fluent icons are 128x128 px: scale them to 16 logical px, sharp on HiDPI screens
-static QPixmap fluentPixmap(const QString &name) {
+static QPixmap fluentPixmap(const QString &name, qreal ratio) {
   const int logicalSize = 16;
-  const qreal ratio = qApp->devicePixelRatio();
   QPixmap pixmap(QString("enabledIcons:%1.png").arg(name));
   pixmap = pixmap.scaled(logicalSize * ratio, logicalSize * ratio, Qt::KeepAspectRatio, Qt::SmoothTransformation);
   pixmap.setDevicePixelRatio(ratio);
@@ -243,9 +242,12 @@ const QPixmap &WbTreeItem::pixmap() const {
       default:
         return emptyPixmap;
     }
-    if (!fluentPixmaps.contains(name))
-      fluentPixmaps.insert(name, fluentPixmap(name));
-    return fluentPixmaps[name];
+    // the highest device pixel ratio of the screens changes when a higher-DPI screen is connected
+    const qreal ratio = qApp->devicePixelRatio();
+    const QString key = QString("%1@%2").arg(name).arg(ratio);
+    if (!fluentPixmaps.contains(key))
+      fluentPixmaps.insert(key, fluentPixmap(name, ratio));
+    return fluentPixmaps[key];
   }
 
   static const QPixmap nodePixmap("enabledIcons:node.png");

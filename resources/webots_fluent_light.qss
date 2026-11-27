@@ -1053,6 +1053,11 @@ QWidget#fluentToolBarArea QToolBar {
   background: transparent;
 }
 
+/* a toolbar too narrow for the labels (WbSimulationView): icon-only buttons, packed closer */
+QWidget#fluentToolBarArea QToolBar[compact="true"] {
+  spacing: 0px;
+}
+
 /* toolbar buttons with a text label (Open, Save, Reload, Add node): the width follows the label */
 QToolButton#fluentTextButton {
   height: 16px;
@@ -1130,6 +1135,16 @@ QWidget#fluentDialogFooter {
   padding: 20px 24px;
 }
 
+/* a check box or a label moved to the footer with a row of buttons (Guided Tour) shows the footer background */
+QWidget#fluentDialogFooter QCheckBox, QWidget#fluentDialogFooter QLabel {
+  background: transparent;
+}
+
+/* Fluent dialog buttons are text-only: no standard icons on OK, Cancel, Apply... */
+QDialogButtonBox {
+  dialogbuttonbox-buttons-have-icons: 0;
+}
+
 /* min-width and min-height size the contents rect: 66 + 2 x 14 padding + 2 x 1 border = 96 px wide,
    20 + 2 x 5 padding + 2 x 1 border = 32 px high */
 QWidget#fluentDialogFooter QPushButton, QDialogButtonBox QPushButton {
@@ -1185,6 +1200,10 @@ QWidget#fluentMessageIcon {
   max-height: 40px;
   border-radius: 20px;
   background: rgba(0, 95, 184, 16%);
+}
+
+QWidget#fluentMessageIcon QLabel {
+  background: transparent;
 }
 
 /* wizards: palette().highlight() paints the current step */

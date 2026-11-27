@@ -20,9 +20,11 @@
 #include <QtWidgets/QDialog>
 #include <QtWidgets/QDialogButtonBox>
 #include <QtWidgets/QGridLayout>
+#include <QtWidgets/QInputDialog>
 #include <QtWidgets/QLabel>
 #include <QtWidgets/QMessageBox>
 #include <QtWidgets/QPushButton>
+#include <QtWidgets/QStyle>
 #include <QtWidgets/QWizard>
 
 bool WbFluentStyle::cIsEnabled = false;
@@ -147,20 +149,54 @@ namespace {
     return NULL;
   }
 
+  QLabel *findMessageTextLabel(QMessageBox *messageBox) {
+    QLabel *label = messageBox->findChild<QLabel *>("qt_msgbox_label");
+    // a previous decoration renames the label of a message box with an informative text
+    return label ? label : messageBox->findChild<QLabel *>("fluentMessageTitle");
+  }
+
+  void setObjectNameAndRepolish(QWidget *widget, const QString &name) {
+    if (widget->objectName() == name)
+      return;
+    widget->setObjectName(name);
+    widget->style()->unpolish(widget);
+    widget->style()->polish(widget);
+  }
+
   // QMessageBox sizes itself from its own grid layout, so it is decorated in place: the grid keeps its cells, the contents
-  // get their 24 px padding as label margins, the standard icon sits in a round 40 px badge and the button box in a footer
-  void decorateMessageBox(QMessageBox *messageBox, QGridLayout *grid) {
+  // get their 24 px padding as label margins, the standard icon sits in a round 40 px badge and the button box in a footer.
+  // Qt rebuilds the grid when the text, the icon or the style changes: the button box is then back in the grid, and the
+  // message box is decorated again (and resizes itself on the resulting layout request)
+  void decorateMessageBox(QMessageBox *messageBox) {
+    QGridLayout *grid = qobject_cast<QGridLayout *>(messageBox->layout());
+    QDialogButtonBox *buttonBox = messageBox->findChild<QDialogButtonBox *>();
+    if (!grid || !buttonBox || grid->indexOf(buttonBox) < 0)
+      return;  // not a standard message box, or already decorated
+
+    // the wrappers of a previous decoration are no longer in the grid: give their contents back, then delete them
+    QLabel *iconLabel = messageBox->findChild<QLabel *>("qt_msgboxex_icon_label");
+    if (iconLabel && iconLabel->parentWidget() != messageBox)
+      iconLabel->setParent(messageBox);  // Qt keeps the label of a message box without icon out of the grid, hidden
+    const QList<QWidget *> wrappers = messageBox->findChildren<QWidget *>(QString(), Qt::FindDirectChildrenOnly);
+    foreach (QWidget *wrapper, wrappers) {
+      if (wrapper->objectName() == "fluentDialogFooter" || wrapper->objectName() == "fluentMessageIconHolder")
+        delete wrapper;
+    }
+
     grid->setContentsMargins(0, 0, 0, 0);
 
-    QLabel *iconLabel = messageBox->findChild<QLabel *>("qt_msgboxex_icon_label");
-    const bool hasIcon = iconLabel && iconLabel->isVisibleTo(messageBox) && !iconLabel->pixmap().isNull();
+    const bool hasIcon = iconLabel && grid->indexOf(iconLabel) >= 0 && !iconLabel->pixmap().isNull();
     if (hasIcon) {
       int row, column, rowSpan, columnSpan;
       grid->getItemPosition(grid->indexOf(iconLabel), &row, &column, &rowSpan, &columnSpan);
       iconLabel->setPixmap(iconLabel->pixmap().scaled(MESSAGE_ICON_SIZE * iconLabel->devicePixelRatioF(),
                                                       MESSAGE_ICON_SIZE * iconLabel->devicePixelRatioF(), Qt::KeepAspectRatio,
                                                       Qt::SmoothTransformation));
-      QWidget *badge = new QWidget(messageBox);
+      QWidget *iconHolder = new QWidget(messageBox);
+      iconHolder->setObjectName("fluentMessageIconHolder");
+      // the text column takes the extra width of the message box
+      iconHolder->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Preferred);
+      QWidget *badge = new QWidget(iconHolder);
       badge->setObjectName("fluentMessageIcon");
       badge->setAttribute(Qt::WA_StyledBackground);
       badge->setFixedSize(MESSAGE_BADGE_SIZE, MESSAGE_BADGE_SIZE);
@@ -168,33 +204,25 @@ namespace {
       badgeLayout->setContentsMargins(0, 0, 0, 0);
       badgeLayout->addWidget(iconLabel, 0, Qt::AlignCenter);
 
-      QWidget *iconHolder = new QWidget(messageBox);
       QVBoxLayout *holderLayout = new QVBoxLayout(iconHolder);
       holderLayout->setContentsMargins(DIALOG_PADDING, DIALOG_PADDING, 0, 0);
       holderLayout->addWidget(badge, 0, Qt::AlignTop);
       holderLayout->addStretch();
-      grid->addWidget(iconHolder, row, column, rowSpan, columnSpan, Qt::AlignTop | Qt::AlignLeft);
+      grid->addWidget(iconHolder, row, column, rowSpan, columnSpan, Qt::AlignTop);
     }
 
     const int leftPadding = hasIcon ? MESSAGE_TEXT_INDENT : DIALOG_PADDING;
-    QLabel *textLabel = messageBox->findChild<QLabel *>("qt_msgbox_label");
+    QLabel *textLabel = findMessageTextLabel(messageBox);
     if (textLabel) {
       textLabel->setContentsMargins(leftPadding, DIALOG_PADDING, DIALOG_PADDING, 0);
-      if (!messageBox->informativeText().isEmpty())
-        textLabel->setObjectName("fluentMessageTitle");
+      setObjectNameAndRepolish(textLabel, messageBox->informativeText().isEmpty() ? "qt_msgbox_label" : "fluentMessageTitle");
     }
     QLabel *informativeLabel = messageBox->findChild<QLabel *>("qt_msgbox_informativelabel");
     if (informativeLabel)
       informativeLabel->setContentsMargins(leftPadding, 0, DIALOG_PADDING, 0);
 
-    QDialogButtonBox *buttonBox = messageBox->findChild<QDialogButtonBox *>();
-    if (!buttonBox)
-      return;
-    const int index = grid->indexOf(buttonBox);
-    if (index < 0)
-      return;
     int row, column, rowSpan, columnSpan;
-    grid->getItemPosition(index, &row, &column, &rowSpan, &columnSpan);
+    grid->getItemPosition(grid->indexOf(buttonBox), &row, &column, &rowSpan, &columnSpan);
     QWidget *footer = new QWidget(messageBox);
     footer->setObjectName("fluentDialogFooter");
     footer->setAttribute(Qt::WA_StyledBackground);
@@ -206,24 +234,28 @@ namespace {
 }  // namespace
 
 void WbFluentStyle::decorateDialog(QDialog *dialog) {
-  if (!isEnabled() || !dialog || dialog->property("fluentDecorated").toBool())
+  if (!isEnabled() || !dialog)
+    return;
+
+  QMessageBox *messageBox = qobject_cast<QMessageBox *>(dialog);
+  if (messageBox) {
+    dialog->setProperty("fluentDecorated", true);
+    decorateMessageBox(messageBox);
+    return;
+  }
+
+  if (dialog->property("fluentDecorated").toBool())
     return;
   dialog->setProperty("fluentDecorated", true);
 
-  // the wizard pages are decorated by WbWizardStepIndicator::install(), and QWizard manages its own layout
-  if (qobject_cast<QWizard *>(dialog))
+  // the wizard pages are decorated by WbWizardStepIndicator::install(), and QWizard manages its own layout;
+  // QInputDialog keeps a pointer to its top layout to swap its input widget: both keep their layout
+  if (qobject_cast<QWizard *>(dialog) || qobject_cast<QInputDialog *>(dialog))
     return;
 
   QLayout *layout = dialog->layout();
   if (!layout)
     return;
-
-  QMessageBox *messageBox = qobject_cast<QMessageBox *>(dialog);
-  QGridLayout *messageBoxGrid = qobject_cast<QGridLayout *>(layout);
-  if (messageBox && messageBoxGrid) {
-    decorateMessageBox(messageBox, messageBoxGrid);
-    return;
-  }
 
   QLayout *body = createLayoutLike(layout);
   if (!body)
@@ -232,32 +264,37 @@ void WbFluentStyle::decorateDialog(QDialog *dialog) {
   FooterSource source = {NULL, NULL, NULL};
   findFooterSource(layout, source);
 
+  // the layouts are filled before they are set on their widget: setLayout() reparents the widgets they manage
   QWidget *footer = NULL;
   if (source.buttonBox || source.buttonRow) {
     footer = new QWidget(dialog);
     footer->setObjectName("fluentDialogFooter");
     footer->setAttribute(Qt::WA_StyledBackground);
-    QHBoxLayout *footerLayout = new QHBoxLayout(footer);
-    footerLayout->setContentsMargins(DIALOG_PADDING, FOOTER_PADDING_VERTICAL, DIALOG_PADDING, FOOTER_PADDING_VERTICAL);
-    footerLayout->setSpacing(FOOTER_SPACING);
+    QHBoxLayout *footerLayout = new QHBoxLayout();
     if (source.buttonBox) {
       // the file dialog stacks its buttons vertically next to the file name
       source.buttonBox->setOrientation(Qt::Horizontal);
       source.holder->removeWidget(source.buttonBox);
       footerLayout->addWidget(source.buttonBox);
     } else {
+      // the emptied row stays in the body (the dialog may keep a pointer to it): an empty layout gets no spacing
       moveItems(source.buttonRow, footerLayout);
-      footerLayout->setSpacing(FOOTER_SPACING);
     }
+    footerLayout->setContentsMargins(DIALOG_PADDING, FOOTER_PADDING_VERTICAL, DIALOG_PADDING, FOOTER_PADDING_VERTICAL);
+    footerLayout->setSpacing(FOOTER_SPACING);
+    footer->setLayout(footerLayout);
   }
 
   QWidget *bodyWidget = new QWidget(dialog);
   moveItems(layout, body);
   body->setContentsMargins(DIALOG_PADDING, DIALOG_PADDING, DIALOG_PADDING, DIALOG_PADDING);
   bodyWidget->setLayout(body);
+  // a fixed-size dialog (QColorDialog, the video recorder dialog) keeps its size constraint
+  const QLayout::SizeConstraint sizeConstraint = layout->sizeConstraint();
   delete layout;
 
   QVBoxLayout *outerLayout = new QVBoxLayout(dialog);
+  outerLayout->setSizeConstraint(sizeConstraint);
   outerLayout->setContentsMargins(0, 0, 0, 0);
   outerLayout->setSpacing(0);
   outerLayout->addWidget(bodyWidget, 1);

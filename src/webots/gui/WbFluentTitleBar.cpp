@@ -14,6 +14,7 @@
 
 #include "WbFluentTitleBar.hpp"
 
+#include <QtCore/QStringList>
 #include <QtGui/QFontDatabase>
 #include <QtGui/QIcon>
 #include <QtWidgets/QHBoxLayout>
@@ -21,15 +22,24 @@
 #include <QtWidgets/QMenuBar>
 #include <QtWidgets/QToolButton>
 
-// Segoe Fluent Icons glyphs, with a plain text fallback when the font is missing (before Windows 11)
-static const QString gFluentIconsFamily("Segoe Fluent Icons");
+// Segoe Fluent Icons glyphs (Windows 11), or the same code points of Segoe MDL2 Assets (Windows 10),
+// with a plain text fallback when neither font is installed
 static const QChar gMinimizeGlyph(0xE921), gMaximizeGlyph(0xE922), gRestoreGlyph(0xE923), gCloseGlyph(0xE8BB);
 static const QString gMinimizeText(QChar(0x2013)), gMaximizeText(QChar(0x25A1)), gCloseText(QChar(0x2715));
+
+static QString captionIconsFamily() {
+  const QStringList families = {"Segoe Fluent Icons", "Segoe MDL2 Assets"};
+  foreach (const QString &family, families) {
+    if (QFontDatabase::hasFamily(family))
+      return family;
+  }
+  return QString();
+}
 
 WbFluentTitleBar::WbFluentTitleBar(QMenuBar *menuBar, QWidget *parent) :
   QWidget(parent),
   mMenuBar(menuBar),
-  mHasFluentIconsFont(QFontDatabase::hasFamily(gFluentIconsFamily)) {
+  mIconsFamily(captionIconsFamily()) {
   setObjectName("fluentTitleBar");
   setAttribute(Qt::WA_StyledBackground);
   setFixedHeight(40);
@@ -42,18 +52,18 @@ WbFluentTitleBar::WbFluentTitleBar(QMenuBar *menuBar, QWidget *parent) :
     button->setObjectName(objectName);
     button->setToolTip(toolTip);
     button->setFocusPolicy(Qt::NoFocus);
-    if (mHasFluentIconsFont) {
-      QFont font(gFluentIconsFamily);
+    if (!mIconsFamily.isEmpty()) {
+      QFont font(mIconsFamily);
       font.setPixelSize(10);
       button->setFont(font);
     }
     return button;
   };
   mMinimizeButton = createCaptionButton("fluentCaptionButton", tr("Minimize"));
-  mMinimizeButton->setText(mHasFluentIconsFont ? QString(gMinimizeGlyph) : gMinimizeText);
+  mMinimizeButton->setText(!mIconsFamily.isEmpty() ? QString(gMinimizeGlyph) : gMinimizeText);
   mMaximizeButton = createCaptionButton("fluentCaptionButton", QString());
   mCloseButton = createCaptionButton("fluentCloseButton", tr("Close"));
-  mCloseButton->setText(mHasFluentIconsFont ? QString(gCloseGlyph) : gCloseText);
+  mCloseButton->setText(!mIconsFamily.isEmpty() ? QString(gCloseGlyph) : gCloseText);
   setMaximized(false);
 
   connect(mMinimizeButton, &QToolButton::clicked, this, &WbFluentTitleBar::minimizeClicked);
@@ -83,7 +93,7 @@ bool WbFluentTitleBar::isDragArea(const QPoint &localPos) const {
 }
 
 void WbFluentTitleBar::setMaximized(bool maximized) {
-  if (mHasFluentIconsFont)
+  if (!mIconsFamily.isEmpty())
     mMaximizeButton->setText(QString(maximized ? gRestoreGlyph : gMaximizeGlyph));
   else
     mMaximizeButton->setText(gMaximizeText);

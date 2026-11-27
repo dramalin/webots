@@ -46,7 +46,7 @@ signals:
 private:
   QMenuBar *mMenuBar;
   QToolButton *mMinimizeButton, *mMaximizeButton, *mCloseButton;
-  bool mHasFluentIconsFont;
+  QString mIconsFamily;  // font of the caption glyphs, empty when the text fallback is used
 };
 
 #endif

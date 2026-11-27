@@ -52,6 +52,7 @@
 #include <QtGui/QFontDatabase>
 #include <QtGui/QScreen>
 #include <QtWidgets/QDialog>
+#include <QtWidgets/QMessageBox>
 
 #ifdef __APPLE__
 #include <QtGui/QFileOpenEvent>
@@ -570,6 +571,12 @@ bool WbGuiApplication::eventFilter(QObject *object, QEvent *event) {
     QDialog *dialog = qobject_cast<QDialog *>(object);
     if (dialog)
       WbFluentStyle::decorateDialog(dialog);
+  } else if (event->type() == QEvent::ChildAdded && WbFluentStyle::isEnabled()) {
+    // a message box rebuilds its layout when its text, icon or style changes: its button box comes back as a direct child.
+    // The message box is decorated again once Qt has set the new layout
+    QMessageBox *messageBox = qobject_cast<QMessageBox *>(object);
+    if (messageBox && messageBox->property("fluentDecorated").toBool())
+      QTimer::singleShot(0, messageBox, [messageBox]() { WbFluentStyle::decorateDialog(messageBox); });
   }
   return QApplication::eventFilter(object, event);
 }
@@ -582,6 +589,8 @@ void WbGuiApplication::updateStyleSheet() {
   QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs, WbFluentStyle::isEnabled());
   if (WbFluentStyle::isEnabled())
     installEventFilter(this);  // installing it again just moves it to the front of the filters
+  else
+    removeEventFilter(this);  // the first-run dialog may switch from a Fluent theme to an old one
   QFile qssFile(WbStandardPaths::resourcesPath() + mThemeLoaded);
   QString styleSheet;
   if (qssFile.open(QFile::ReadOnly))

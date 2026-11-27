@@ -20,6 +20,8 @@
 
 #include "../../../include/controller/c/webots/lidar_point.h"
 
+#include <vector>
+
 struct WrRenderable;
 struct WrDynamicMesh;
 struct WrStaticMesh;
@@ -99,9 +101,9 @@ private:
   double mCurrentRotatingAngle;
   double mPreviousRotatingAngle;
   double mCurrentTiltAngle;
-  float *mTemporaryImage;
-  float *mTcpImage;
-  WbLidarPoint *mTcpCloudPoints;
+  std::vector<float> mTemporaryImage;
+  std::vector<float> mTcpImage;
+  std::vector<WbLidarPoint> mTcpCloudPoints;
 
   int mActualNumberOfLayers;
   int mActualHorizontalResolution;
@@ -141,7 +143,7 @@ private:
 
   WbLidarPoint *pointArray() {
     return mIsRemoteExternController ?
-             mTcpCloudPoints :
+             mTcpCloudPoints.data() :
              reinterpret_cast<WbLidarPoint *>(lidarImage() + actualHorizontalResolution() * actualNumberOfLayers());
   }
 

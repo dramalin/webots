@@ -31,6 +31,8 @@
 #include <QtCore/QDataStream>
 #include <QtCore/QVector>
 
+#include <algorithm>
+
 #include <wren/config.h>
 #include <wren/dynamic_mesh.h>
 #include <wren/material.h>
@@ -47,7 +49,6 @@ void WbLidar::init() {
   mCurrentRotatingAngle = 0;
   mPreviousRotatingAngle = 0;
   mCurrentTiltAngle = 0;
-  mTemporaryImage = NULL;
 
   mTiltAngle = findSFDouble("tiltAngle");
   mHorizontalResolution = findSFInt("horizontalResolution");
@@ -80,8 +81,6 @@ void WbLidar::init() {
   mActualFieldOfView = mFieldOfView->value();
   mIsActuallyRotating = mType->value().startsWith('r', Qt::CaseInsensitive);
 
-  mTcpImage = NULL;
-  mTcpCloudPoints = NULL;
 
   // backward compatibility
   WbSFBool *sphericalField = findSFBool("spherical");
@@ -106,12 +105,6 @@ WbLidar::WbLidar(const WbNode &other) : WbAbstractCamera(other) {
 }
 
 WbLidar::~WbLidar() {
-  delete mTemporaryImage;
-  if (mIsRemoteExternController) {
-    if (mIsPointCloudEnabled)
-      delete mTcpCloudPoints;
-    delete mTcpImage;
-  }
   if (areWrenObjectsInitialized())
     deleteWren();
 }
@@ -171,8 +164,7 @@ void WbLidar::reset(const QString &id) {
   mIsPointCloudEnabled = false;
   mCurrentRotatingAngle = 0;
   mPreviousRotatingAngle = 0;
-  if (mTemporaryImage)
-    memset(mTemporaryImage, 0, actualHorizontalResolution() * height() * sizeof(float));
+  std::fill(mTemporaryImage.begin(), mTemporaryImage.end(), 0.0f);
   hidePointCloud();
 }
 
@@ -197,7 +189,7 @@ void WbLidar::initializeImageMemoryMappedFile() {
     for (int i = 0; i < s; i++)
       im[i] = 0.0f;
   }
-  mTemporaryImage = new float[actualHorizontalResolution() * height()];
+  mTemporaryImage.resize(actualHorizontalResolution() * height());
 }
 
 QString WbLidar::pixelInfo(int x, int y) const {
@@ -275,11 +267,11 @@ void WbLidar::writeAnswer(WbDataStream &stream) {
       stream << (unsigned char)C_ABSTRACT_CAMERA_SERIAL_IMAGE;
       int streamLength = stream.length();
       stream.resize(lidarDataSize * sizeof(float) + streamLength);
-      memcpy(stream.data() + streamLength, mTcpImage, lidarDataSize * sizeof(float));
+      memcpy(stream.data() + streamLength, mTcpImage.data(), lidarDataSize * sizeof(float));
       if (mIsPointCloudEnabled) {
         streamLength = stream.length();
         stream.resize(lidarDataSize * sizeof(WbLidarPoint) + streamLength);
-        memcpy(stream.data() + streamLength, mTcpCloudPoints, lidarDataSize * sizeof(WbLidarPoint));
+        memcpy(stream.data() + streamLength, mTcpCloudPoints.data(), lidarDataSize * sizeof(WbLidarPoint));
       }
 
       // prepare next chunk
@@ -314,13 +306,13 @@ void WbLidar::handleMessage(QDataStream &stream) {
     return;
   } else if (command == C_LIDAR_ENABLE_POINT_CLOUD) {
     mIsPointCloudEnabled = true;
-    mTcpCloudPoints =
-      mIsRemoteExternController ? new WbLidarPoint[actualHorizontalResolution() * actualNumberOfLayers()] : NULL;
+    if (mIsRemoteExternController)
+      mTcpCloudPoints.resize(actualHorizontalResolution() * actualNumberOfLayers());
     return;
   } else if (command == C_LIDAR_DISABLE_POINT_CLOUD) {
     mIsPointCloudEnabled = false;
-    if (mIsRemoteExternController)
-      delete mTcpCloudPoints;
+    mTcpCloudPoints.clear();
+    mTcpCloudPoints.shrink_to_fit();
     hidePointCloud();
     return;
   } else if (command == C_LIDAR_SET_FREQUENCY) {
@@ -338,10 +330,10 @@ void WbLidar::copyAllLayersToMemoryMappedFile() {
   if (!hasBeenSetup() || !mImageMemoryMappedFile)
     return;
 
-  delete mTcpImage;
-  mTcpImage = mIsRemoteExternController ? new float[actualHorizontalResolution() * actualNumberOfLayers()] : NULL;
+  if (mIsRemoteExternController)
+    mTcpImage.resize(actualHorizontalResolution() * actualNumberOfLayers());
 
-  float *data = mIsRemoteExternController ? mTcpImage : lidarImage();
+  float *data = mIsRemoteExternController ? mTcpImage.data() : lidarImage();
   double skip = 1.0;
   if (height() != actualNumberOfLayers() && actualNumberOfLayers() != 1)
     skip = (double)(height() - 1) / (double)(actualNumberOfLayers() - 1);
@@ -352,7 +344,7 @@ void WbLidar::copyAllLayersToMemoryMappedFile() {
   int widthOffset = 0;
 
   mWrenCamera->enableCopying(true);
-  mWrenCamera->copyContentsToMemory(mTemporaryImage);
+  mWrenCamera->copyContentsToMemory(mTemporaryImage.data());
   // if rotating compute which part of the image should be updated
   if (mIsActuallyRotating) {
     double deltaAngle = fabs(mCurrentRotatingAngle - mPreviousRotatingAngle);
@@ -373,18 +365,18 @@ void WbLidar::copyAllLayersToMemoryMappedFile() {
 
   for (int i = 0; i < actualNumberOfLayers(); ++i) {
     if ((maxWidth + widthOffset) <= resolution && (minWidth + widthOffset) >= 0)
-      memcpy(data + i * resolution + minWidth + widthOffset, mTemporaryImage + width() * (int)(i * skip) + minWidth,
+      memcpy(data + i * resolution + minWidth + widthOffset, mTemporaryImage.data() + width() * (int)(i * skip) + minWidth,
              sizeof(float) * (maxWidth - minWidth));
     else {  // we need two split into two because the current image is 'across' the lidar image (avoid overflow)
       if ((maxWidth + widthOffset) > resolution) {
-        memcpy(data + i * resolution + minWidth + widthOffset, mTemporaryImage + width() * (int)(i * skip) + minWidth,
+        memcpy(data + i * resolution + minWidth + widthOffset, mTemporaryImage.data() + width() * (int)(i * skip) + minWidth,
                sizeof(float) * (resolution - minWidth - widthOffset));
-        memcpy(data + i * resolution, mTemporaryImage + width() * (int)(i * skip) + resolution - widthOffset,
+        memcpy(data + i * resolution, mTemporaryImage.data() + width() * (int)(i * skip) + resolution - widthOffset,
                sizeof(float) * (maxWidth + widthOffset - resolution));
       } else {  // (minWidth + widthOffset) < 0
-        memcpy(data + (i + 1) * resolution + minWidth + widthOffset, mTemporaryImage + width() * (int)(i * skip) + minWidth,
-               sizeof(float) * abs(minWidth + widthOffset));
-        memcpy(data + i * resolution, mTemporaryImage + width() * (int)(i * skip) - widthOffset,
+        memcpy(data + (i + 1) * resolution + minWidth + widthOffset,
+               mTemporaryImage.data() + width() * (int)(i * skip) + minWidth, sizeof(float) * abs(minWidth + widthOffset));
+        memcpy(data + i * resolution, mTemporaryImage.data() + width() * (int)(i * skip) - widthOffset,
                sizeof(float) * abs(maxWidth + widthOffset));
       }
     }
@@ -410,7 +402,7 @@ void WbLidar::copyAllLayersToMemoryMappedFile() {
 
 void WbLidar::updatePointCloud(int minWidth, int maxWidth) {
   WbLidarPoint *lidarPoints = pointArray();
-  const float *image = mIsRemoteExternController ? mTcpImage : lidarImage();
+  const float *image = mIsRemoteExternController ? mTcpImage.data() : lidarImage();
   const int resolution = actualHorizontalResolution();
   const int numberOfLayers = actualNumberOfLayers();
   const double w = width();

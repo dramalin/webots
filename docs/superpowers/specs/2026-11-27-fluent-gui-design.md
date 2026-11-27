@@ -24,11 +24,17 @@ The work stays in the owner's fork, so it doesn't have to meet upstream review r
    - text labels on the primary buttons
    - per-node-type scene tree icons
 4. **Windows only:** a frameless main window with a custom title bar containing the app icon, the menu bar and the caption buttons, plus a Mica backdrop on Windows 11.
+5. **Every sub-page** gets the Fluent look when a Fluent theme is active (section 7):
+   - all dialogs, wizards and message boxes
+   - the field editors and viewers under the scene tree
+   - the file dialogs
+   - the HTML robot windows
 
 ## Non-goals
 
 - No change to the 3D view's rendering. WREN, backgrounds and manipulator colours stay as they are.
-- No change to the web interface (`resources/web`).
+- No change to the web interface (`resources/web`: streaming viewer and animation player).
+- No per-dialog re-layout: sub-pages get a shared Fluent dialog style, and each dialog's contents keep their current arrangement.
 - No custom title bar on Linux or macOS. Those keep the native title bar and a normal menu bar, with the cards, icons and colours.
 - No new features and no change to what any action does.
 
@@ -62,6 +68,17 @@ The work stays in the owner's fork, so it doesn't have to meet upstream review r
 - **Existing Windows DWM code:** `WbGuiApplication.cpp:499-600` already calls `SetWindowCompositionAttribute(WCA_USEDARKMODECOLORS)` for dark themes on Windows.
 - **Qt version:** 6.5.3, bundled by `dependencies/Makefile.linux` and the Windows/macOS installers.
 - **Scene tree icons:** `WbTreeItem::pixmap()` (`scene_tree/WbTreeItem.cpp:161`) returns one of three static pixmaps: `node.png`, `proto.png` or `field.png`.
+- **Sub-pages (Qt):**
+  - 14 `QDialog` subclasses: About, Add inertia matrix, Add node, Find/Replace, Guided tour, Insert EXTERNPROTO, New version, Open sample world, Preferences, Project relocation, Share, Updated, Video recorder, Webots update.
+  - 5 `QWizard` subclasses: New world, New controller, New PROTO, New physics plugin, New project.
+  - `WbSaveWarningDialog` (a `QMessageBox`), plus about 130 `WbMessageBox`/`QMessageBox` calls.
+  - The field editors in `scene_tree/` (`Wb*Editor`, `WbFieldEditor`, `WbValueEditor`) and `WbPositionViewer`, `WbVelocityViewer`, `WbPhysicsViewer`.
+  - All of these inherit the application stylesheet already.
+  - 12 call sites use `QFileDialog` static functions, which are native dialogs today.
+- **Robot windows (HTML):**
+  - `WbRobotWindow` opens `http://localhost:<port>/robot_windows/<name>/<name>.html?name=<robot>` in the user's browser (`gui/WbRobotWindow.cpp:45`).
+  - The shared generic window is `resources/projects/plugins/robot_windows/generic/` (`generic.html`, `generic.css`, `device_widget.js`, plot and radar widgets).
+  - 19 project-specific robot windows (`projects/**/plugins/robot_windows/*/*.html`) carry their own CSS.
 - **Verification limits:**
   - This WSL machine (Ubuntu 26.04, a supported build OS) can build Webots for Linux and screenshot it under WSLg.
   - Windows-only parts (frameless window, Mica) can only be built and checked by the owner on Windows.
@@ -76,12 +93,16 @@ The work stays in the owner's fork, so it doesn't have to meet upstream review r
 
 The owner picked C after seeing the mockup. The mockup is `2026-11-27-fluent-gui-mockup.html`, next to this document.
 
+For sub-pages the owner picked a **shared Fluent dialog style** over re-laying-out each dialog. The sub-page mockup is `2026-11-27-fluent-gui-subpages-mockup.html`.
+
 ## Decisions made by the owner
 
 - **Title bar:** custom title bar and Mica on Windows only. Linux and macOS keep the native title bar but get everything else.
 - **Themes:** Fluent Dark and Fluent Light are added next to Classic, Dusk and Night. **Fluent Dark becomes the default on all platforms.** The Fluent layout is active only while a Fluent theme is selected. The old themes keep today's layout.
 - **Scope:** personal fork. Larger C++ changes are acceptable.
 - **Structure:** follow mockup C. In the Fluent layout the toolbar moves to window level, the simulation view's title bar is hidden, and the scene tree and the 3D view become separate cards (section 4).
+- **Sub-page scope:** everything Qt draws, plus the HTML robot windows, plus the file dialogs. The web interface stays out.
+- **File dialogs:** in the Fluent themes, use Qt's own file dialog with the theme applied, accepting the loss of native features (recent files, cloud folders). The old themes keep native dialogs.
 - **Toolbar labels:** these buttons show icon and text: Open, Save, Reload, Add node, Run/Pause. All other buttons are icon-only and must have a tooltip. Buttons with text need no tooltip.
 
 ## Design
@@ -262,6 +283,78 @@ Installed with `QMainWindow::setMenuWidget`. Left to right:
   - The radio button object names must map to the file names (`webots_fluent_dark.qss`).
   - Take the preview images from the finished Linux build.
 
+### 7. Sub-pages
+
+Mockup: `2026-11-27-fluent-gui-subpages-mockup.html`. Everything here is active only with a Fluent theme.
+
+#### Shared dialog style (QSS plus a little C++)
+
+- **Content area:** 24 px padding on the window's layer colour.
+- **Page title:** 20 px, weight 600, where a dialog or page has a title. Subtitle in secondary text.
+- **Button row (footer):**
+  - sits on a darker band (`#1C1C1C` dark, `#F3F3F3` light), separated by a 1 px stroke, with 20 px × 24 px padding
+  - buttons 32 px high, at least 96 px wide, 4 px radius
+  - the **default** button (`QPushButton:default`, or the `QDialogButtonBox` accept role) uses the accent fill
+  - Cancel stays on the right next to the others, except in wizards, where it is on the left as today
+- **How to build it:**
+  - QSS alone can't give the button row its own band. Add a small shared helper, for example `WbFluentDialog::decorate(QDialog *)`, that tags the button row with an object name and sets the content margins.
+  - Call it from each dialog's constructor in the Fluent layout, or install it once through an application-wide event filter on `QEvent::Show` for `QDialog` widgets. That choice is the builder's.
+- **Tabs (Preferences):** an underline indicator: 3 px accent bar under the selected tab, no tab boxes.
+- **Inputs:** combo boxes, line edits, spin boxes and check boxes follow section 2. Checked boxes are accent-filled with a check mark.
+- **Native title bars:** dialogs keep them (Windows 11 rounds them already). On Windows, apply the same immersive dark-mode attribute as the main window for Fluent Dark.
+
+#### Message boxes
+
+`WbMessageBox`, `WbSaveWarningDialog` and plain `QMessageBox` follow the Fluent ContentDialog look:
+
+- an 18 px title (the box's text) beside a round tinted icon badge
+- the informative text in secondary colour below
+- the shared footer, with the default button accented
+- **Implementation:** QSS on `QMessageBox` plus the shared helper. `WbMessageBox`'s public API doesn't change.
+
+#### Wizards (all five)
+
+- Use `QWizard::ModernStyle` on every platform in the Fluent layout. Today the default on Windows is AeroStyle.
+- Add a **step indicator** above the page: one numbered circle per page, plus the page title.
+  - Done pages show a check mark; the current page is accent-filled.
+  - Use the pages' existing titles.
+  - Implement it as one shared widget in the wizard's header area, for all five wizards.
+- Then the page title (20 px) and subtitle, the page's existing fields, and the footer with Cancel on the left and Back / Next (accented) / Finish on the right.
+
+#### Field editors and viewers (under the scene tree)
+
+- Show them as a card: layer colour, 8 px radius, 12 px padding.
+- Header: field name in 600 weight, plus the field type in secondary text.
+- Inputs as in section 2. The X/Y/Z (and angle) labels use tertiary text.
+- No change to which editor appears for which field type.
+
+#### File dialogs
+
+- In the Fluent layout, set `QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs)` at startup. Every `QFileDialog` (12 call sites) and `QColorDialog`/`QFontDialog` then uses Qt's widgets, themed by the QSS.
+- Style the sidebar, the list view and the path field per section 2.
+- The old themes keep native dialogs.
+
+#### Robot windows (HTML)
+
+- **Telling the page the theme:** in the Fluent layout, `WbRobotWindow` appends `&theme=fluent_dark` or `&theme=fluent_light` to the URL. Pages read it and set `<html data-theme="…">`. Without the parameter (old themes), pages look exactly as today.
+- **Shared stylesheet:** add `resources/projects/plugins/robot_windows/generic/fluent.css`. It must live under `generic/`: `WbTcpServer` (`gui/WbTcpServer.cpp:376-379`) serves only `robot_windows/generic/…` from Webots' resources, and maps every other `robot_windows/…` URL to the current project's plugins folder. Project windows link it as `../generic/fluent.css`. The stylesheet holds:
+  - the palette as CSS custom properties, for dark and light
+  - fonts
+  - buttons, selects and inputs
+  - toggles (replacing the enable checkboxes)
+  - range sliders
+  - cards
+  - a navigation menu style
+  
+  Every rule is scoped under `html[data-theme^="fluent"]`.
+- **Generic robot window** (`generic.html/.css/.js`, `device_widget.js`, plot widgets):
+  - link `fluent.css` and add the theme-reading snippet
+  - left device-type menu with an accent selection bar
+  - one card per device, enable checkbox → toggle, motor slider → Fluent slider
+  - plot lines in the accent colour, plot backgrounds on the layer colour
+  - the existing DOM structure and behaviour are kept; only classes, styles and plot colours change
+- **The 19 project-specific robot windows:** each links `fluent.css` and the theme snippet, so their controls, fonts and colours turn Fluent. Their own layouts aren't reworked. Where a window's own CSS hard-codes colours that clash in dark mode, override them inside the Fluent scope in that window's CSS.
+
 ## Verification
 
 - **Linux (this machine):**
@@ -270,6 +363,15 @@ Installed with `QMainWindow::setMenuWidget`. Left to right:
   3. Take screenshots of the main window with a sample world (for example `projects/robots/gctronic/e-puck/worlds/e-puck.wbt`).
   4. Check that Classic, Dusk and Night look **identical to before**: compare screenshots before and after on the same world.
   5. Check that the Fluent layout matches the mockup.
+- **Sub-pages (Linux):**
+  - Open and screenshot, in both Fluent themes and in one old theme:
+    - every dialog
+    - every wizard (each page)
+    - a message box
+    - the field editor for each field type
+    - the Position, Velocity and Physics viewers
+    - the file dialog
+  - Open the generic robot window (e-puck world) and three project robot windows (e-puck, thymio2, automobile) in a browser, in both Fluent themes and with no theme parameter. Check that the old look is unchanged without the parameter.
 - **Source checks:**
   - `python -m unittest tests/sources/test_clang_format.py`, with `dependencies/.clang-format-9` copied in as CI does
   - `test_cppcheck`, `test_license`, `test_line_ending`
@@ -290,6 +392,11 @@ Installed with `QMainWindow::setMenuWidget`. Left to right:
 - The simulation view's maximize button moves to the right end of the toolbar, because its title bar is hidden.
 - PROTO instances in the scene tree show their base type's category icon. There is no separate PROTO icon in the Fluent layout.
 - The Fluent Light theme gets light Windows caption colours.
+- **Sub-pages:**
+  - The dialog footer band and the accent on the default button come from one shared helper; no dialog is re-laid out.
+  - Wizards switch to ModernStyle with a shared step indicator.
+  - The robot windows learn the theme through a URL parameter and share one `fluent.css`.
+  - The 19 project robot windows get the shared Fluent styles but keep their layouts.
 
 ## Left to the builder
 

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>Webots Fluent — 子頁面 mockup</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; padding:24px 32px 64px; background:#e9e9e9; color:#1b1b1b;
+         font-family:"Segoe UI Variable Text","Segoe UI",system-ui,"Noto Sans TC",sans-serif; }
+  h1 { font-size:24px; font-weight:600; margin:0 0 4px; }
+  .lead { color:#555; margin:0 0 16px; max-width:1100px; line-height:1.55; }
+  .bar { display:flex; gap:8px; align-items:center; margin-bottom:20px; font-size:13px; color:#555; }
+  .bar button { font:inherit; padding:5px 12px; border-radius:6px; border:1px solid #c8c8c8; background:#fff; cursor:pointer; }
+  .bar button.on { background:#005fb8; border-color:#005fb8; color:#fff; }
+  h2 { font-size:16px; font-weight:600; margin:32px 0 4px; }
+  .note { font-size:13px; color:#555; margin:0 0 12px; max-width:1100px; line-height:1.5; }
+  .row { display:flex; gap:28px; flex-wrap:wrap; align-items:flex-start; }
+
+  /* ---------- Fluent tokens ---------- */
+  .fl { --bg:#202020; --layer:#272727; --card:#2b2b2b; --ctl:#2d2d2d; --ctlHover:#323232; --stroke:rgba(255,255,255,.08);
+        --stroke2:rgba(255,255,255,.12); --text:#fff; --text2:rgba(255,255,255,.72); --text3:rgba(255,255,255,.5);
+        --accent:#60cdff; --onAccent:#003a57; --hover:rgba(255,255,255,.06); --sel:rgba(255,255,255,.08); --footer:#1c1c1c;
+        --chrome:#2b2b2b; --shadow:0 16px 48px rgba(0,0,0,.45);
+        font-size:13px; color:var(--text); }
+  .light .fl, .fl.light { --bg:#f3f3f3; --layer:#f9f9f9; --card:#fff; --ctl:#fbfbfb; --ctlHover:#f6f6f6; --stroke:rgba(0,0,0,.07);
+        --stroke2:rgba(0,0,0,.12); --text:#1b1b1b; --text2:rgba(0,0,0,.62); --text3:rgba(0,0,0,.45); --accent:#005fb8;
+        --onAccent:#fff; --hover:rgba(0,0,0,.04); --sel:rgba(0,0,0,.06); --footer:#f3f3f3; --chrome:#f3f3f3;
+        --shadow:0 16px 48px rgba(0,0,0,.18); }
+  .dlg { background:var(--layer); border:1px solid var(--stroke2); border-radius:8px; box-shadow:var(--shadow); overflow:hidden;
+         display:flex; flex-direction:column; }
+  .chrome { height:32px; display:flex; align-items:center; padding:0 0 0 12px; background:var(--chrome); font-size:12px; color:var(--text2); }
+  .chrome .cap { margin-left:auto; display:flex; } .chrome .cap span { width:46px; text-align:center; line-height:32px; }
+  .content { padding:24px; flex:1; }
+  .title { font-size:20px; font-weight:600; margin:0 0 4px; }
+  .sub { color:var(--text2); margin:0 0 18px; line-height:1.45; }
+  .footer { background:var(--footer); border-top:1px solid var(--stroke); padding:20px 24px; display:flex; gap:8px; justify-content:flex-end; }
+  .footer .left { margin-right:auto; }
+  .btn { min-width:96px; height:32px; padding:0 14px; border-radius:4px; border:1px solid var(--stroke2); background:var(--ctl);
+         color:var(--text); font:inherit; display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+  .btn.primary { background:var(--accent); color:var(--onAccent); border-color:transparent; font-weight:500; }
+  .in { height:32px; border-radius:4px; border:1px solid var(--stroke2); border-bottom:1px solid var(--text3); background:var(--ctl);
+        color:var(--text); padding:0 10px; display:flex; align-items:center; font:inherit; }
+  .in.focus { border-bottom:2px solid var(--accent); }
+  .in.combo:after { content:"⌄"; margin-left:auto; color:var(--text2); padding-left:8px; }
+  .chk { display:flex; align-items:center; gap:10px; }
+  .chk i { width:18px; height:18px; border-radius:4px; border:1px solid var(--text3); display:inline-grid; place-items:center; font-style:normal; font-size:12px; }
+  .chk i.on { background:var(--accent); border-color:var(--accent); color:var(--onAccent); }
+  .tabs { display:flex; gap:4px; border-bottom:1px solid var(--stroke); margin:0 0 18px; }
+  .tabs span { padding:8px 12px; color:var(--text2); position:relative; }
+  .tabs span.on { color:var(--text); font-weight:600; }
+  .tabs span.on:after { content:""; position:absolute; left:12px; right:12px; bottom:-1px; height:3px; border-radius:2px; background:var(--accent); }
+  .form { display:grid; grid-template-columns: 200px 1fr; gap:10px 16px; align-items:center; }
+  .form label { color:var(--text2); }
+  .group { background:var(--card); border:1px solid var(--stroke); border-radius:8px; padding:4px 0; }
+  .tree div { padding:6px 10px; margin:1px 4px; border-radius:4px; display:flex; gap:8px; align-items:center; }
+  .tree div.sel { background:var(--sel); box-shadow: inset 3px 0 0 var(--accent); }
+  .tree .ind1 { padding-left:28px; } .tree .ind2 { padding-left:48px; }
+  .tree .tw { color:var(--text3); width:10px; }
+  svg.i { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  .muted { color:var(--text2); }
+  .steps { display:flex; gap:0; margin:0 0 20px; }
+  .steps div { flex:1; display:flex; align-items:center; gap:8px; color:var(--text3); font-size:12px; }
+  .steps div b { width:22px; height:22px; border-radius:50%; border:1px solid var(--text3); display:grid; place-items:center; font-weight:600; font-size:11px; }
+  .steps div.done { color:var(--text2); } .steps div.done b { background:var(--text3); color:var(--layer); border-color:transparent; }
+  .steps div.on { color:var(--text); } .steps div.on b { background:var(--accent); color:var(--onAccent); border-color:transparent; }
+  .steps div:not(:last-child):after { content:""; flex:1; height:1px; background:var(--stroke2); margin:0 8px; }
+  .icon-badge { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; flex:none; }
+  .fieldpane { background:var(--layer); border:1px solid var(--stroke); border-radius:8px; padding:12px; }
+  .vec { display:grid; grid-template-columns: 18px 1fr; gap:6px 8px; align-items:center; }
+  .vec span { color:var(--text3); font-weight:600; font-size:12px; }
+  .fd { display:grid; grid-template-columns: 180px 1fr; height:100%; }
+  .fd .side { border-right:1px solid var(--stroke); padding:8px 4px; }
+  .fd .side div { padding:6px 10px; border-radius:4px; display:flex; gap:8px; align-items:center; margin:1px 0; }
+  .fd .side div.sel { background:var(--sel); box-shadow: inset 3px 0 0 var(--accent); }
+  .fd table { width:100%; border-collapse:collapse; } .fd td, .fd th { text-align:left; padding:6px 10px; font-weight:400; }
+  .fd th { color:var(--text2); font-size:12px; border-bottom:1px solid var(--stroke); }
+  .fd tr.sel td { background:var(--sel); }
+  .browser { width:860px; border-radius:8px; overflow:hidden; box-shadow:0 16px 48px rgba(0,0,0,.25); border:1px solid #bbb; }
+  .browser .url { height:38px; background:#dee1e6; display:flex; align-items:center; padding:0 12px; gap:10px; font-size:12px; color:#333; }
+  .browser .url span { background:#fff; border-radius:16px; padding:5px 14px; flex:1; }
+  .rw { display:grid; grid-template-columns:200px 1fr; height:430px; background:var(--bg); }
+  .rw .menu { background:var(--layer); border-right:1px solid var(--stroke); padding:12px 6px; }
+  .rw .menu .h { font-weight:600; padding:4px 10px 10px; }
+  .rw .menu div.item { padding:7px 10px; border-radius:4px; margin:1px 0; color:var(--text2); }
+  .rw .menu div.item.sel { background:var(--sel); color:var(--text); box-shadow: inset 3px 0 0 var(--accent); }
+  .rw .main { padding:16px; display:grid; grid-template-columns:1fr 1fr; gap:12px; align-content:start; overflow:hidden; }
+  .rw .card { background:var(--card); border:1px solid var(--stroke); border-radius:8px; padding:12px; }
+  .rw .card .hd { display:flex; align-items:center; gap:8px; font-weight:600; margin-bottom:8px; }
+  .rw .card .hd .muted { font-weight:400; margin-left:auto; font-size:12px; }
+  .toggle { width:36px; height:18px; border-radius:9px; background:var(--accent); position:relative; flex:none; }
+  .toggle:after { content:""; position:absolute; right:3px; top:3px; width:12px; height:12px; border-radius:50%; background:var(--onAccent); }
+  .toggle.off { background:transparent; border:1px solid var(--text2); } .toggle.off:after { left:3px; right:auto; background:var(--text2); }
+  .slider { height:4px; background:var(--stroke2); border-radius:2px; position:relative; margin:14px 4px 6px; }
+  .slider b { position:absolute; left:0; top:0; bottom:0; width:62%; background:var(--accent); border-radius:2px; }
+  .slider i { position:absolute; left:62%; top:-8px; width:20px; height:20px; margin-left:-10px; border-radius:50%; background:var(--ctl);
+              border:1px solid var(--stroke2); box-shadow:0 1px 3px rgba(0,0,0,.3); }
+  .slider i:after { content:""; position:absolute; inset:5px; border-radius:50%; background:var(--accent); }
+  .plot { height:90px; border-radius:4px; background:var(--layer); border:1px solid var(--stroke); position:relative; overflow:hidden; }
+</style>
+</head>
+<body>
+<h1>Webots Fluent：子頁面 mockup</h1>
+<p class="lead">主視窗以外的介面套用同一套 Fluent 對話框樣式：20px 標題、24px 留白、下方是另一個底色的按鈕列、主要按鈕用強調色、輸入框底線在聚焦時變強調色。
+各對話框內容的排版<b>不變</b>，只換樣式；精靈加上步驟指示。這是示意圖，不是實際截圖。</p>
+<div class="bar">配色：<button id="bDark" class="on">Fluent Dark</button><button id="bLight">Fluent Light</button></div>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="cube" viewBox="0 0 16 16"><path d="M8 1.8 13.5 5v6L8 14.2 2.5 11V5z"/><path d="M2.5 5 8 8.2 13.5 5M8 8.2v6"/></symbol>
+  <symbol id="proto" viewBox="0 0 16 16"><path d="M8 1.8 13.5 5v6L8 14.2 2.5 11V5z" stroke-dasharray="2 1.6"/><path d="M2.5 5 8 8.2 13.5 5M8 8.2v6"/></symbol>
+  <symbol id="bot" viewBox="0 0 16 16"><rect x="3" y="5" width="10" height="7.5" rx="2"/><path d="M8 5V2.5"/><circle cx="6" cy="8.7" r=".6" fill="currentColor"/><circle cx="10" cy="8.7" r=".6" fill="currentColor"/></symbol>
+  <symbol id="folder" viewBox="0 0 16 16"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.6l1.4 1.5h5A1.5 1.5 0 0 1 14 6v5.5A1.5 1.5 0 0 1 12.5 13h-9A1.5 1.5 0 0 1 2 11.5z"/></symbol>
+  <symbol id="file" viewBox="0 0 16 16"><path d="M4 2h5l3 3v9H4z"/><path d="M9 2v3h3"/></symbol>
+  <symbol id="home" viewBox="0 0 16 16"><path d="M2.5 7 8 2.5 13.5 7v6.5h-11z"/><path d="M6.5 13.5v-4h3v4"/></symbol>
+  <symbol id="warn" viewBox="0 0 16 16"><path d="M8 2 14.5 13.5h-13z"/><path d="M8 6.5V9.5M8 11.5v.1"/></symbol>
+  <symbol id="search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></symbol>
+  <symbol id="motor" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.5"/><path d="M8 2.5v2M8 11.5v2M2.5 8h2M11.5 8h2"/></symbol>
+  <symbol id="sensor" viewBox="0 0 16 16"><path d="M3 13a7 7 0 0 1 10 0"/><path d="M5.5 10.5a3.5 3.5 0 0 1 5 0"/><circle cx="8" cy="13" r=".8" fill="currentColor"/></symbol>
+  <symbol id="cam" viewBox="0 0 16 16"><rect x="2" y="4.5" width="12" height="8.5" rx="1.5"/><circle cx="8" cy="8.7" r="2.3"/><path d="M6 4.5 7 3h2l1 1.5"/></symbol>
+</defs></svg>
+
+<!-- 1. Preferences -->
+<h2>1．Preferences（對話框＋分頁）</h2>
+<p class="note">分頁改成 Fluent 的底線指示；表單標籤用次要文字色；每個分頁的欄位與順序不變。視窗標題列是系統原生的（Windows 11 已是圓角，深色主題時為深色）。</p>
+<div class="row">
+  <div class="fl dlg" style="width:640px">
+    <div class="chrome">Preferences<div class="cap"><span>✕</span></div></div>
+    <div class="content">
+      <div class="tabs"><span class="on">General</span><span>OpenGL</span><span>Network</span></div>
+      <div class="form">
+        <label>Language</label><div class="in combo">English</div>
+        <label>Theme</label><div class="in combo focus">Fluent Dark</div>
+        <label>Startup mode</label><div class="in combo">Real-time</div>
+        <label></label><div class="chk"><i class="on">✓</i>Rendering</div>
+        <label>Editor font</label><div style="display:flex;gap:8px"><div class="in" style="flex:1">Cascadia Code, 10</div><span class="btn" style="min-width:0">Select…</span></div>
+        <label>Number of threads</label><div class="in combo" style="width:120px">4</div>
+        <label>Python command</label><div class="in">python3</div>
+        <label>Telemetry</label><div class="chk"><i></i>Send technical data to Webots developers</div>
+        <label>Update policy</label><div class="chk"><i class="on">✓</i>Check for Webots updates on startup</div>
+      </div>
+    </div>
+    <div class="footer"><span class="btn">Cancel</span><span class="btn primary">OK</span></div>
+  </div>
+</div>
+
+<!-- 2. Add node + message box -->
+<h2>2．Add a node（樹狀清單＋說明）與訊息框</h2>
+<p class="note">Add node 保持「搜尋、樹狀清單、右側說明」的結構，只換樣式與圖示（PROTO 用虛線方塊）。訊息框改成 Fluent 的 ContentDialog：大標題、圖示、主要按鈕用強調色。</p>
+<div class="row">
+  <div class="fl dlg" style="width:720px">
+    <div class="chrome">Add a node<div class="cap"><span>✕</span></div></div>
+    <div class="content" style="display:grid;grid-template-columns:300px 1fr;gap:16px">
+      <div>
+        <div class="in focus" style="margin-bottom:10px"><svg class="i" style="margin-right:8px;color:var(--text2)"><use href="#search"/></svg>e-puck</div>
+        <div class="group tree">
+          <div><span class="tw">⌄</span><svg class="i"><use href="#folder"/></svg>PROTO nodes (Webots Projects)</div>
+          <div class="ind1"><span class="tw">⌄</span><svg class="i"><use href="#folder"/></svg>robots</div>
+          <div class="ind2 sel"><span class="tw"></span><svg class="i"><use href="#proto"/></svg>E-puck (Robot)</div>
+          <div class="ind2"><span class="tw"></span><svg class="i"><use href="#proto"/></svg>E-puckGroundSensors (Solid)</div>
+          <div><span class="tw">›</span><svg class="i"><use href="#folder"/></svg>Base nodes</div>
+          <div><span class="tw">›</span><svg class="i"><use href="#folder"/></svg>USE</div>
+        </div>
+      </div>
+      <div>
+        <div class="group" style="height:150px;display:grid;place-items:center;margin-bottom:12px;background:linear-gradient(#5f7d93,#a8bac7)">
+          <div style="width:70px;height:46px;background:#3d6fb6;border-radius:10px"></div></div>
+        <div style="font-weight:600;font-size:15px;margin-bottom:4px">E-puck</div>
+        <div class="muted" style="line-height:1.5">Version: 2.0<br>Model of the e-puck mobile robot, developed by EPFL and distributed by GCtronic.</div>
+        <div class="muted" style="margin-top:8px;font-size:12px">License: Apache License 2.0</div>
+      </div>
+    </div>
+    <div class="footer"><span class="btn">Cancel</span><span class="btn primary">Add</span></div>
+  </div>
+
+  <div class="fl dlg" style="width:440px">
+    <div class="content" style="display:flex;gap:16px">
+      <div class="icon-badge" style="background:rgba(252,225,0,.15);color:#fce100"><svg class="i" style="width:22px;height:22px"><use href="#warn"/></svg></div>
+      <div>
+        <p class="title" style="font-size:18px">Save changes?</p>
+        <p class="sub" style="margin:0">The world "e-puck_tutorial.wbt" has been modified. Do you want to save the changes before reloading?</p>
+      </div>
+    </div>
+    <div class="footer"><span class="btn">Discard</span><span class="btn">Cancel</span><span class="btn primary">Save</span></div>
+  </div>
+</div>
+
+<!-- 3. Wizard -->
+<h2>3．New world 精靈（QWizard）</h2>
+<p class="note">所有精靈改用同一種外觀：上方步驟指示、頁面標題與副標、Cancel 靠左、Back／Next 靠右。各頁的欄位不變。</p>
+<div class="row">
+  <div class="fl dlg" style="width:640px">
+    <div class="chrome">New world creation<div class="cap"><span>✕</span></div></div>
+    <div class="content">
+      <div class="steps"><div class="done"><b>✓</b>Introduction</div><div class="on"><b>2</b>World settings</div><div><b>3</b>Conclusion</div></div>
+      <p class="title">World settings</p>
+      <p class="sub">Please choose a name for the new world and select the features you want:</p>
+      <div class="form" style="grid-template-columns:140px 1fr">
+        <label>World name</label><div class="in focus">my_first_world.wbt</div>
+        <label></label><div class="chk"><i class="on">✓</i>Center view point</div>
+        <label></label><div class="chk"><i class="on">✓</i>Add a textured background</div>
+        <label></label><div class="chk"><i class="on">✓</i>Add a directional light</div>
+        <label></label><div class="chk"><i></i>Add a rectangle arena</div>
+      </div>
+    </div>
+    <div class="footer"><span class="btn left">Cancel</span><span class="btn">‹ Back</span><span class="btn primary">Next ›</span></div>
+  </div>
+</div>
+
+<!-- 4. Field editor -->
+<h2>4．scene tree 下方的 field 編輯器</h2>
+<p class="note">選取 field 後出現的編輯區（Vector3、Rotation、Color、Bool…）改成卡片內的 Fluent 輸入框；Position／Velocity／Physics viewer 同樣處理。</p>
+<div class="row">
+  <div class="fl" style="width:300px">
+    <div class="fieldpane">
+      <div style="font-weight:600;margin-bottom:10px">translation <span class="muted" style="font-weight:400">· SFVec3f</span></div>
+      <div class="vec"><span>X</span><div class="in">0.000</div><span>Y</span><div class="in focus">0.120</div><span>Z</span><div class="in">0.000</div></div>
+    </div>
+  </div>
+  <div class="fl" style="width:300px">
+    <div class="fieldpane">
+      <div style="font-weight:600;margin-bottom:10px">Position <span class="muted" style="font-weight:400">· relative to</span></div>
+      <div class="in combo" style="margin-bottom:10px">Absolute</div>
+      <div class="vec"><span>X</span><div class="in">0.0213</div><span>Y</span><div class="in">0.1204</div><span>Z</span><div class="in">−0.0001</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 5. File dialog -->
+<h2>5．檔案對話框（改用 Qt 自繪，套用主題）</h2>
+<p class="note">依你的選擇，Fluent 主題下開啟／儲存檔案不再使用系統原生對話框，改用 Qt 的對話框並套用主題。代價：沒有系統的「最近檔案」、雲端資料夾等功能。舊主題仍用原生對話框。</p>
+<div class="row">
+  <div class="fl dlg" style="width:760px;height:420px">
+    <div class="chrome">Open World<div class="cap"><span>✕</span></div></div>
+    <div style="padding:12px 16px;display:flex;gap:8px;border-bottom:1px solid var(--stroke)">
+      <span class="btn" style="min-width:32px;padding:0 8px">‹</span><span class="btn" style="min-width:32px;padding:0 8px">›</span>
+      <div class="in" style="flex:1">~/webots/projects/robots/gctronic/e-puck/worlds</div>
+    </div>
+    <div class="fd" style="flex:1;min-height:0">
+      <div class="side">
+        <div><svg class="i"><use href="#home"/></svg>Home</div>
+        <div class="sel"><svg class="i"><use href="#folder"/></svg>worlds</div>
+        <div><svg class="i"><use href="#folder"/></svg>Webots projects</div>
+      </div>
+      <div>
+        <table>
+          <tr><th>Name</th><th>Date modified</th><th>Size</th></tr>
+          <tr><td><svg class="i" style="vertical-align:-3px;margin-right:6px"><use href="#file"/></svg>e-puck.wbt</td><td class="muted">2026-11-20</td><td class="muted">3 KB</td></tr>
+          <tr class="sel"><td><svg class="i" style="vertical-align:-3px;margin-right:6px"><use href="#file"/></svg>e-puck_botstudio.wbt</td><td class="muted">2026-11-20</td><td class="muted">4 KB</td></tr>
+          <tr><td><svg class="i" style="vertical-align:-3px;margin-right:6px"><use href="#file"/></svg>e-puck_line.wbt</td><td class="muted">2026-11-20</td><td class="muted">5 KB</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="footer" style="padding:14px 16px"><div class="in combo left" style="width:220px">World files (*.wbt)</div><span class="btn">Cancel</span><span class="btn primary">Open</span></div>
+  </div>
+</div>
+
+<!-- 6. Robot window -->
+<h2>6．Robot window（HTML，在瀏覽器中開啟）</h2>
+<p class="note">通用 robot window 改成 Fluent：左側裝置分類導覽、每個裝置一張卡片、啟用開關改成 toggle、馬達滑桿改成 Fluent slider。Webots 會在網址帶上目前主題，頁面據此切換深色或淺色；舊主題下維持現在的樣子。</p>
+<div class="row">
+  <div class="browser">
+    <div class="url">● ● ●<span>localhost:1234/robot_windows/generic/generic.html?name=e-puck&amp;theme=fluent_dark</span></div>
+    <div class="fl rw">
+      <div class="menu">
+        <div class="h">e-puck</div>
+        <div class="item sel">Motors</div><div class="item">Distance sensors</div><div class="item">Camera</div>
+        <div class="item">Accelerometer</div><div class="item">Light sensors</div><div class="item">LEDs</div>
+      </div>
+      <div class="main">
+        <div class="card"><div class="hd"><svg class="i"><use href="#motor"/></svg>left wheel motor<span class="muted">rad</span></div>
+          <div class="slider"><b></b><i></i></div><div class="muted" style="display:flex;justify-content:space-between;font-size:12px"><span>−6.28</span><span>3.10</span><span>6.28</span></div></div>
+        <div class="card"><div class="hd"><svg class="i"><use href="#motor"/></svg>right wheel motor<span class="muted">rad</span></div>
+          <div class="slider"><b style="width:40%"></b><i style="left:40%"></i></div><div class="muted" style="display:flex;justify-content:space-between;font-size:12px"><span>−6.28</span><span>−1.20</span><span>6.28</span></div></div>
+        <div class="card"><div class="hd"><svg class="i"><use href="#sensor"/></svg>ps0<span class="muted">Enabled</span><span class="toggle"></span></div>
+          <div class="plot"><svg viewBox="0 0 300 90" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><polyline fill="none" stroke="var(--accent)" stroke-width="2" points="0,70 30,66 60,60 90,62 120,40 150,35 180,44 210,30 240,34 270,22 300,26"/></svg></div></div>
+        <div class="card"><div class="hd"><svg class="i"><use href="#cam"/></svg>camera<span class="muted">Disabled</span><span class="toggle off"></span></div>
+          <div class="plot" style="display:grid;place-items:center;color:var(--text3)">Enable to see the image</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const setMode = light => {
+    document.body.classList.toggle('light', light);
+    document.getElementById('bLight').classList.toggle('on', light);
+    document.getElementById('bDark').classList.toggle('on', !light);
+  };
+  document.getElementById('bDark').onclick = () => setMode(false);
+  document.getElementById('bLight').onclick = () => setMode(true);
+</script>
+</body>
+</html>

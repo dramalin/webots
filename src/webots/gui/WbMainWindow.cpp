@@ -39,6 +39,7 @@
 #include "WbNewProjectWizard.hpp"
 #include "WbNewProtoWizard.hpp"
 #include "WbNewWorldWizard.hpp"
+#include "WbNodeInspector.hpp"
 #include "WbNodeOperations.hpp"
 #include "WbNodeUtilities.hpp"
 #include "WbOdeDebugger.hpp"
@@ -126,6 +127,11 @@ static const QMargins gFluentWindowMargins(0, 0, 0, 0);
 static const QMargins gFluentWindowMargins(8, 0, 8, 0);
 #endif
 
+// QMainWindow state version of the Fluent layout: states saved by another layout (version 0) are rejected by restoreState()
+static const int cFluentLayoutVersion = 1;
+static const int cFluentInspectorWidth = 380;
+static const int cFluentBottomPanelHeight = 220;
+
 // Fluent layout: shows the content of a dock as a rounded card
 static void wrapDockContentInCard(QDockWidget *dock) {
   QWidget *card = new QWidget(dock);
@@ -141,6 +147,7 @@ WbMainWindow::WbMainWindow(bool minimizedOnStart, WbTcpServer *tcpServer, QWidge
   QMainWindow(parent),
   mExitStatus(0),
   mTextEditor(NULL),
+  mInspectorDock(NULL),
   mSimulationView(NULL),
   mRecentFiles(NULL),
   mOdeDebugger(NULL),
@@ -221,7 +228,11 @@ WbMainWindow::WbMainWindow(bool minimizedOnStart, WbTcpServer *tcpServer, QWidge
 
   restorePreferredGeometry(minimizedOnStart);
 
-  mFactoryLayout = new QByteArray(saveState());
+  if (WbFluentStyle::isEnabled()) {
+    resizeDocks({mInspectorDock}, {cFluentInspectorWidth}, Qt::Horizontal);
+    resizeDocks({mTextEditor}, {cFluentBottomPanelHeight}, Qt::Vertical);
+  }
+  mFactoryLayout = new QByteArray(saveState(layoutStateVersion()));
 
   updateWindowTitle();
 
@@ -330,7 +341,7 @@ bool WbMainWindow::setFullScreen(bool isEnabled, bool isRecording, bool showDial
   if (isEnabled) {
     // store actual window geometry and perspective
     writePreferences();
-    currentPerspective = saveState();
+    currentPerspective = saveState(layoutStateVersion());
 
     if (showDialog) {
       QString message = msgEnterFullScreenMode;
@@ -367,6 +378,8 @@ bool WbMainWindow::setFullScreen(bool isEnabled, bool isRecording, bool showDial
       mConsoles.at(i)->hide();
     if (mTextEditor)
       mTextEditor->hide();
+    if (mInspectorDock)
+      mInspectorDock->hide();
 
     // hide menu bar (with the window-level toolbar in the Fluent layout) and status bar
     menuWidget()->hide();
@@ -393,6 +406,8 @@ bool WbMainWindow::setFullScreen(bool isEnabled, bool isRecording, bool showDial
       mConsoles.at(i)->show();
     if (mTextEditor)
       mTextEditor->show();
+    if (mInspectorDock)
+      mInspectorDock->show();
 
     // show menu bar (with the window-level toolbar in the Fluent layout) and status bar
     menuWidget()->show();
@@ -404,7 +419,7 @@ bool WbMainWindow::setFullScreen(bool isEnabled, bool isRecording, bool showDial
     mSimulationView->setDecorationVisible(true);
 
     restorePreferredGeometry();
-    restoreState(currentPerspective);
+    restoreState(currentPerspective, layoutStateVersion());
 
     // disconnect exit shortcut
     disconnect(mExitFullScreenAction, &QAction::triggered, this, &WbMainWindow::exitFullScreen);
@@ -413,10 +428,34 @@ bool WbMainWindow::setFullScreen(bool isEnabled, bool isRecording, bool showDial
   return true;
 }
 
+int WbMainWindow::layoutStateVersion() const {
+  return WbFluentStyle::isEnabled() ? cFluentLayoutVersion : 0;
+}
+
 void WbMainWindow::addDock(QWidget *dock) {
   mDockWidgets.append(dock);
   connect(dock, SIGNAL(needsMaximize()), this, SLOT(maximizeDock()));
   connect(dock, SIGNAL(needsMinimize()), this, SLOT(minimizeDock()));
+}
+
+void WbMainWindow::createInspectorDock() {
+  WbNodeInspector *inspector = new WbNodeInspector(this);
+  mInspectorDock = new WbDockWidget(this);
+  mInspectorDock->setObjectName("Inspector");
+  mInspectorDock->setWindowTitle(tr("Inspector"));
+  mInspectorDock->setTabbedTitle(tr("Inspector"));
+  mInspectorDock->setWidget(inspector);
+  wrapDockContentInCard(mInspectorDock);
+  addDockWidget(Qt::RightDockWidgetArea, mInspectorDock);
+  addDock(mInspectorDock);
+  mSimulationView->sceneTree()->setInspector(inspector);
+}
+
+void WbMainWindow::raiseTextEditor() {
+  if (!mTextEditor)
+    return;
+  mTextEditor->show();
+  mTextEditor->raise();
 }
 
 void WbMainWindow::createMainTools() {
@@ -425,6 +464,11 @@ void WbMainWindow::createMainTools() {
   setCorner(Qt::TopRightCorner, Qt::RightDockWidgetArea);
   setCorner(Qt::TopLeftCorner, Qt::LeftDockWidgetArea);
   setCorner(Qt::BottomRightCorner, Qt::BottomDockWidgetArea);
+  if (WbFluentStyle::isEnabled()) {
+    // the inspector takes the full height of the right side
+    setCorner(Qt::TopRightCorner, Qt::RightDockWidgetArea);
+    setCorner(Qt::BottomRightCorner, Qt::RightDockWidgetArea);
+  }
 
   mSimulationView = new WbSimulationView(this, toolBarAlign());
   setCentralWidget(mSimulationView);
@@ -444,8 +488,14 @@ void WbMainWindow::createMainTools() {
   mTextEditor->updateGui();
   if (WbFluentStyle::isEnabled())
     wrapDockContentInCard(mTextEditor);
-  addDockWidget(Qt::RightDockWidgetArea, mTextEditor, Qt::Vertical);
+  // the Fluent layout shows the text editor in the bottom panel, tabified with the consoles
+  addDockWidget(WbFluentStyle::isEnabled() ? Qt::BottomDockWidgetArea : Qt::RightDockWidgetArea, mTextEditor, Qt::Vertical);
   addDock(mTextEditor);
+  if (WbFluentStyle::isEnabled()) {
+    createInspectorDock();
+    connect(WbActionManager::instance()->action(WbAction::OPEN_FILE), &QAction::triggered, this,
+            &WbMainWindow::raiseTextEditor);
+  }
   connect(mTextEditor, &WbBuildEditor::reloadRequested, this, &WbMainWindow::reloadWorld, Qt::QueuedConnection);
   connect(mTextEditor, &WbBuildEditor::resetRequested, this, &WbMainWindow::resetWorldFromGui, Qt::QueuedConnection);
 
@@ -716,6 +766,10 @@ QMenu *WbMainWindow::createViewMenu() {
   subMenu->addAction(actionManager->action(WbAction::CENTER_OF_BUOYANCY));
   subMenu->addAction(actionManager->action(WbAction::SUPPORT_POLYGON));
 
+  // the Fluent layout has no Overlays menu on the menu bar
+  if (WbFluentStyle::isEnabled())
+    menu->addMenu(createOverlayMenu());
+
   menu->addSeparator();
   subMenu = menu->addMenu(tr("&Scene Interactions"));
   subMenu->addAction(actionManager->action(WbAction::LOCK_VIEWPOINT));
@@ -770,6 +824,8 @@ void WbMainWindow::enableToolsWidgetItems(bool enabled) {
   WbActionManager::setActionEnabledSilently(mSimulationView->toggleSceneTreeAction(), enabled);
   if (mTextEditor)
     WbActionManager::setActionEnabledSilently(mTextEditor->toggleViewAction(), enabled);
+  if (mInspectorDock)
+    WbActionManager::setActionEnabledSilently(mInspectorDock->toggleViewAction(), enabled);
   for (int i = 0; i < mConsoles.size(); ++i)
     WbActionManager::setActionEnabledSilently(mConsoles.at(i)->toggleViewAction(), enabled);
 }
@@ -786,7 +842,7 @@ void WbMainWindow::setWidgetMaximized(QWidget *widget, bool maximized) {
 
 // maximize the sender widget
 void WbMainWindow::maximizeDock() {
-  mMinimizedDockState = saveState();
+  mMinimizedDockState = saveState(layoutStateVersion());
   mMaximizedWidget = static_cast<QWidget *>(sender());
 
   // close every other dock widget
@@ -804,7 +860,7 @@ void WbMainWindow::minimizeDock() {
   setWidgetMaximized(mMaximizedWidget, false);
   mMaximizedWidget = NULL;
   mSimulationView->show();
-  restoreState(mMinimizedDockState);
+  restoreState(mMinimizedDockState, layoutStateVersion());
   enableToolsWidgetItems(true);
 }
 
@@ -812,10 +868,16 @@ QMenu *WbMainWindow::createToolsMenu() {
   QMenu *menu = new QMenu(this);
   menu->setTitle(tr("&Tools"));
 
+  if (WbFluentStyle::isEnabled()) {
+    menu->addMenu(createBuildMenu());
+    menu->addSeparator();
+  }
   menu->addAction(mSimulationView->toggleView3DAction());
   menu->addAction(mSimulationView->toggleSceneTreeAction());
   if (mTextEditor)
     menu->addAction(mTextEditor->toggleViewAction());
+  if (mInspectorDock)
+    menu->addAction(mInspectorDock->toggleViewAction());
 
   QAction *action = new QAction(this);
   action->setText(tr("Restore &Layout"));
@@ -998,11 +1060,13 @@ void WbMainWindow::createMenus() {
   mSimulationMenu = createSimulationMenu();
   mMenuBar->addAction(mSimulationMenu->menuAction());
 
-  menu = createBuildMenu();
-  mMenuBar->addAction(menu->menuAction());
+  if (!WbFluentStyle::isEnabled()) {
+    menu = createBuildMenu();
+    mMenuBar->addAction(menu->menuAction());
 
-  menu = createOverlayMenu();
-  mMenuBar->addAction(menu->menuAction());
+    menu = createOverlayMenu();
+    mMenuBar->addAction(menu->menuAction());
+  }
 
   menu = createToolsMenu();
   mMenuBar->addAction(menu->menuAction());
@@ -1258,16 +1322,26 @@ void WbMainWindow::closeEvent(QCloseEvent *event) {
   QCoreApplication::exit(mExitStatus);
 }
 
+// applies the factory dock layout and gathers the consoles in the bottom panel
+void WbMainWindow::restoreFactoryDocks() {
+  restoreState(*mFactoryLayout, layoutStateVersion());
+  if (WbFluentStyle::isEnabled() && !mConsoles.isEmpty()) {
+    for (int i = 0; i < mConsoles.size(); ++i)
+      tabifyDockWidget(mTextEditor, mConsoles.at(i));
+    mConsoles.at(0)->raise();
+  } else {
+    for (int i = 1; i < mConsoles.size(); ++i)
+      tabifyDockWidget(mConsoles.at(0), mConsoles.at(i));
+  }
+}
+
 void WbMainWindow::restoreLayout() {
   mSimulationView->show();
-  restoreState(*mFactoryLayout);
+  restoreFactoryDocks();
   mMaximizedWidget = NULL;
   foreach (QWidget *dock, mDockWidgets)
     setWidgetMaximized(dock, false);
-  if (mConsoles.size() >= 1) {
-    for (int i = 1; i < mConsoles.size(); ++i)
-      tabifyDockWidget(mConsoles.at(0), mConsoles.at(i));
-  } else
+  if (mConsoles.isEmpty())
     openNewConsole();
   mSimulationView->restoreFactoryLayout();
   enableToolsWidgetItems(true);
@@ -1309,7 +1383,7 @@ void WbMainWindow::savePerspective(bool reloading, bool saveToFile, bool isSaveE
     perspective->clearRenderingDevicesPerspectiveList();
   }
 
-  perspective->setMainWindowState(saveState());
+  perspective->setMainWindowState(saveState(layoutStateVersion()));
   perspective->setSimulationViewState(mSimulationView->saveState());
   perspective->setMinimizedState(mMinimizedDockState);
 
@@ -1398,9 +1472,12 @@ void WbMainWindow::restorePerspective(bool reloading, bool firstLoad, bool loadi
           showHtmlRobotWindow(robot, false);
       }
     }
-    restoreState(perspective->mainWindowState());
-    mMinimizedDockState = perspective->minimizedState();
-    const int id = perspective->maximizedDockId();
+    // a state saved by another layout version is rejected: the factory layout stays in place
+    const bool isStateRestored = restoreState(perspective->mainWindowState(), layoutStateVersion());
+    if (!isStateRestored && WbFluentStyle::isEnabled())
+      restoreFactoryDocks();
+    mMinimizedDockState = isStateRestored ? perspective->minimizedState() : *mFactoryLayout;
+    const int id = isStateRestored ? perspective->maximizedDockId() : -1;
     mMaximizedWidget = (id >= 0 && id < mDockWidgets.size()) ? mDockWidgets.at(id) : NULL;
     enableToolsWidgetItems(mMaximizedWidget == NULL);
     if (!reloading) {
@@ -2080,8 +2157,8 @@ void WbMainWindow::openNewConsole(const QString &name) {
     wrapDockContentInCard(console);
   connect(console, &WbConsole::closed, this, &WbMainWindow::handleConsoleClosure);
   addDockWidget(Qt::BottomDockWidgetArea, console);
-  if (!mConsoles.isEmpty()) {
-    tabifyDockWidget(mConsoles.at(0), console);
+  if (!mConsoles.isEmpty() || WbFluentStyle::isEnabled()) {
+    tabifyDockWidget(mConsoles.isEmpty() ? static_cast<QDockWidget *>(mTextEditor) : mConsoles.at(0), console);
     console->show();
     console->raise();
   }
@@ -2689,7 +2766,7 @@ void WbMainWindow::openFileInTextEditor(const QString &fileName, bool modify, bo
     fileToOpen = fileName;
 
   if (mTextEditor->openFile(fileToOpen, title))
-    mTextEditor->show();
+    raiseTextEditor();
 }
 
 void WbMainWindow::createWorldLoadingProgressDialog() {

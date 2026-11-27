@@ -28,6 +28,7 @@
 class WbBuildEditor;
 class WbConsole;
 class WbLinkWindow;
+class WbDockWidget;
 class WbNode;
 class WbOdeDebugger;
 class WbRecentFilesList;
@@ -136,6 +137,7 @@ private slots:
   void openWebotsUpdateDialogFromStartup();
   void openWebotsUpdateDialogFromMenu();
   void restoreLayout();
+  void raiseTextEditor();
   void editPhysicsPlugin();
   void simulationEnabledChanged(bool);
   void showStatusBarMessage(WbLog::Level level, const QString &message);
@@ -174,6 +176,7 @@ private:
   int mExitStatus;
   QList<WbConsole *> mConsoles;
   WbBuildEditor *mTextEditor;
+  WbDockWidget *mInspectorDock;
   WbSimulationView *mSimulationView;
   WbRecentFilesList *mRecentFiles;
   WbOdeDebugger *mOdeDebugger;
@@ -194,6 +197,9 @@ private:
   bool mWorldIsBeingDeleted;
 
   void createMainTools();
+  void createInspectorDock();
+  void restoreFactoryDocks();
+  int layoutStateVersion() const;
   void createMenus();
 
   QMenu *createFileMenu();

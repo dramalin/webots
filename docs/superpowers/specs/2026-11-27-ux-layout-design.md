@@ -47,7 +47,7 @@ The Fluent restyle (`2026-11-27-fluent-gui-design.md`) changed how the main wind
 ```
 
 - The scene tree stays inside `WbSimulationView`'s `mSplitter`, as today. The field editor pane under it is removed in the Fluent layout, so the tree gets the full height.
-- **Inspector:** a new dock, `WbNodeInspector`, added to `Qt::RightDockWidgetArea`. `setCorner(Qt::TopRightCorner/BottomRightCorner, Qt::RightDockWidgetArea)` makes it full height. Default width 300 px.
+- **Inspector:** a new dock, `WbNodeInspector`, added to `Qt::RightDockWidgetArea`. `setCorner(Qt::TopRightCorner/BottomRightCorner, Qt::RightDockWidgetArea)` makes it full height. Default width 380 px.
 - **Bottom panel:** the text editor dock moves to `Qt::BottomDockWidgetArea` and is tabified with the consoles. The console tab is in front by default. Opening a file in the text editor (from the inspector, the tree context menu or File > Open) raises the editor tab. Default height about 220 px.
 - **The mockup shows a "Build output" tab.** Build output already goes to the console, so there is no third tab.
 - Docks keep their float, close, restore and resize behaviour.

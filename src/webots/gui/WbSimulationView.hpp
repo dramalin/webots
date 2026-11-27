@@ -51,7 +51,7 @@ public:
   void setWorld(WbSimulationWorld *w);
 
   WbView3D *view3D() const { return mView3D; }
-  const WbSceneTree *sceneTree() const { return mSceneTree; }
+  WbSceneTree *sceneTree() const { return mSceneTree; }
 
   const WbSelection *selection() const { return mSelection; }
   WbRobot *selectedRobot() const;

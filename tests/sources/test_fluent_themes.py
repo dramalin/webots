@@ -153,11 +153,13 @@ class TestFluentThemes(unittest.TestCase):
             self.assertIn('background: %s;' % window_colors[name], rules[last][1])
 
     def test_themes_icon_urls_exist(self):
-        """Every icon a theme references has a file name of the existing icon sets."""
-        icon_names = set(os.listdir(os.path.join(RESOURCES, 'icons', 'light')))
+        """Every icon a theme references exists in the Fluent icon folders of that theme."""
+        folders = {'dark': 'fluent_on_dark', 'light': 'fluent_on_light'}
         for name, text in self.themes.items():
-            for icon in re.findall(r'url\((?:enabledIcons|disabledIcons|newVersionIconPath):([^)]+)\)', text):
-                self.assertIn(icon, icon_names, msg='Fluent %s references a missing icon: %s' % (name, icon))
+            for kind, icon in re.findall(r'url\((enabledIcons|disabledIcons|newVersionIconPath):([^)]+)\)', text):
+                folder = folders[name] + ('_disabled' if kind == 'disabledIcons' else '')
+                self.assertTrue(os.path.isfile(os.path.join(RESOURCES, 'icons', folder, icon)),
+                                msg='Fluent %s references a missing icon: %s/%s' % (name, folder, icon))
 
 
 if __name__ == '__main__':

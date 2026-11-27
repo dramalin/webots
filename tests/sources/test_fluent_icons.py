@@ -29,8 +29,12 @@ NODE_CATEGORY_ICONS = [
     'node_geometry.png', 'node_appearance.png', 'node_joint.png', 'node_world.png'
 ]
 MINIMUM_ICON_SIZE = 64
+# glyphs drawn on the accent fill of the Fluent toolbar play buttons
+ON_ACCENT_ICONS = ['real_time_button_on_accent.png', 'pause_button_on_accent.png', 'fast_button_on_accent.png']
 # the check mark is drawn on the accent-filled checked checkbox, so it takes the theme's text-on-accent colour
 CHECKMARK_COLORS = {'fluent_on_dark': (0x00, 0x3A, 0x57), 'fluent_on_light': (0xFF, 0xFF, 0xFF)}
+# the tree-branch hover glyphs take the accent colour of the theme
+ACCENT_COLORS = {'fluent_on_dark': (0x60, 0xCD, 0xFF), 'fluent_on_light': (0x00, 0x5F, 0xB8)}
 
 
 class TestFluentIcons(unittest.TestCase):
@@ -42,7 +46,7 @@ class TestFluentIcons(unittest.TestCase):
         # webots_night.qss is the base of the Fluent themes, stylesheet.*.qss apply to every theme
         style_sheets = [os.path.join(WEBOTS_HOME, 'resources', 'webots_night.qss')] + \
             glob.glob(os.path.join(WEBOTS_HOME, 'resources', 'stylesheet.*.qss'))
-        self.enabledNames = set(NODE_CATEGORY_ICONS)
+        self.enabledNames = set(NODE_CATEGORY_ICONS + ON_ACCENT_ICONS)
         self.disabledNames = set()
         for path in sources:
             with open(path, encoding='utf-8') as file:
@@ -58,6 +62,7 @@ class TestFluentIcons(unittest.TestCase):
         self.assertIn('proto.png', self.enabledNames)
         self.assertIn('field.png', self.enabledNames)
         self.assertIn('checkboxCheckmark.png', self.enabledNames)
+        self.disabledNames.update(ON_ACCENT_ICONS)
 
     def test_icon_sets_complete(self):
         """Test that each Fluent icon folder has every required icon, a licence and well-formed PNG files."""
@@ -89,6 +94,19 @@ class TestFluentIcons(unittest.TestCase):
             with Image.open(os.path.join(ICONS_PATH, folder, 'checkboxCheckmark.png')) as image:
                 opaque_colors = {pixel[:3] for pixel in image.convert('RGBA').getdata() if pixel[3] == 255}
             self.assertEqual(opaque_colors, {color}, msg='Wrong check mark colour in "%s".' % folder)
+
+    def test_accent_colored_icons(self):
+        """Test that the hover glyphs and the on-accent glyphs use the right theme colours."""
+        for folder, color in ACCENT_COLORS.items():
+            for name in ['tree_branch_closed_hover.png', 'tree_branch_open_hover.png']:
+                with Image.open(os.path.join(ICONS_PATH, folder, name)) as image:
+                    opaque_colors = {pixel[:3] for pixel in image.convert('RGBA').getdata() if pixel[3] == 255}
+                self.assertEqual(opaque_colors, {color}, msg='Wrong colour of "%s" in "%s".' % (name, folder))
+            for name in ON_ACCENT_ICONS:
+                with Image.open(os.path.join(ICONS_PATH, folder, name)) as image:
+                    opaque_colors = {pixel[:3] for pixel in image.convert('RGBA').getdata() if pixel[3] == 255}
+                self.assertEqual(opaque_colors, {CHECKMARK_COLORS[folder]},
+                                 msg='Wrong colour of "%s" in "%s".' % (name, folder))
 
 
 if __name__ == '__main__':

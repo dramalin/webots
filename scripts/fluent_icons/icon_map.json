@@ -12,6 +12,7 @@
   "dock_minimize_button": "arrow_minimize",
   "edit_field_button": "edit",
   "fast_button": "fast_forward",
+  "fast_button_on_accent": { "icon": "fast_forward", "color": "onAccent" },
   "field": "braces_variable",
   "find_button": "search",
   "front_view": "cube",
@@ -41,8 +42,10 @@
   "open_button": "folder_open",
   "paste_button": "clipboard_paste",
   "pause_button": "pause",
+  "pause_button_on_accent": { "icon": "pause", "color": "onAccent" },
   "proto": "puzzle_piece",
   "real_time_button": "play",
+  "real_time_button_on_accent": { "icon": "play", "color": "onAccent" },
   "reload_button": "arrow_clockwise",
   "rendering": "eye",
   "replace_button": "arrow_swap",
@@ -63,7 +66,7 @@
   "step_button": "next",
   "top_view": "align_top",
   "tree_branch_closed": "chevron_right",
-  "tree_branch_closed_hover": "chevron_right",
+  "tree_branch_closed_hover": { "icon": "chevron_right", "color": "accent" },
   "tree_branch_open": "chevron_down",
-  "tree_branch_open_hover": "chevron_down"
+  "tree_branch_open_hover": { "icon": "chevron_down", "color": "accent" }
 }

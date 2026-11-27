@@ -26,12 +26,12 @@ const outputFolder = path.resolve(scriptFolder, '..', '..', 'resources', 'icons'
 const licenseFile = path.join(scriptFolder, 'LICENSE');
 const iconSize = 128;
 const disabledOpacity = 0.4;
-// color: the glyph colour; onAccent: the text colour on the accent fill (used by the checked-checkbox check mark)
+// color: the glyph colour; onAccent: the text colour on the accent fill (check mark, play buttons); accent: the accent colour (hover glyphs)
 const themes = [
-  {folder: 'fluent_on_dark', color: '#FFFFFF', onAccent: '#003A57'},
-  {folder: 'fluent_on_light', color: '#1B1B1B', onAccent: '#FFFFFF'}
+  {folder: 'fluent_on_dark', color: '#FFFFFF', onAccent: '#003A57', accent: '#60CDFF'},
+  {folder: 'fluent_on_light', color: '#1B1B1B', onAccent: '#FFFFFF', accent: '#005FB8'}
 ];
-const colorRoles = ['onAccent'];
+const colorRoles = ['onAccent', 'accent'];
 
 const iconMap = JSON.parse(fs.readFileSync(path.join(scriptFolder, 'icon_map.json'), 'utf8'));
 

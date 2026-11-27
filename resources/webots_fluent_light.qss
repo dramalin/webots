@@ -1047,7 +1047,7 @@ QToolTip {
    editor (WbTextBuffer) and console (QPlainTextEdit#ConsoleEdit) set the user's editor font. */
 QMainWindow, QDialog, QDockWidget, QMenu, QMenuBar, QStatusBar, QToolTip, QLabel, QPushButton, QToolButton, QCheckBox, QRadioButton,
 QLineEdit, QComboBox, QAbstractSpinBox, QTabBar, QTreeView, QListView, QHeaderView, QGroupBox {
-  font-family: "Segoe UI Variable Text", "Segoe UI", "Noto Sans CJK TC DemiLight", "Microsoft JhengHei UI", "PingFang TC";
+  font-family: "Segoe UI Variable Text", "Segoe UI", "Noto Sans", "Noto Sans CJK TC DemiLight", "Microsoft JhengHei UI", "PingFang TC";
 }
 
 /* window-level toolbar strip */

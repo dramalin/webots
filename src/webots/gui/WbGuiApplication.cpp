@@ -569,8 +569,12 @@ bool WbGuiApplication::eventFilter(QObject *object, QEvent *event) {
   // Fluent only: lay out every dialog (message boxes, wizards and file dialogs included) the first time it is shown
   if (event->type() == QEvent::Show && WbFluentStyle::isEnabled()) {
     QDialog *dialog = qobject_cast<QDialog *>(object);
-    if (dialog)
+    if (dialog) {
       WbFluentStyle::decorateDialog(dialog);
+      // the immersive dark caption under Fluent Dark, for every dialog, wizard and message box
+      if (dialog->isWindow())
+        setWindowsDarkMode(dialog);
+    }
   } else if (event->type() == QEvent::ChildAdded && WbFluentStyle::isEnabled()) {
     // a message box rebuilds its layout when its text, icon or style changes: its button box comes back as a direct child.
     // The message box is decorated again once Qt has set the new layout

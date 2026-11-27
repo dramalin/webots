@@ -237,7 +237,7 @@ const QPixmap &WbTreeItem::pixmap() const {
         if (!isSFNode())
           name = "field";
         else
-          name = node() && node()->isProtoInstance() ? "proto" : "node";
+          name = node() ? fluentCategoryIconName(node()->nodeModelName()) : "node";
         break;
       default:
         return emptyPixmap;

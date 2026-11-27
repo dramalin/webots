@@ -19,7 +19,6 @@
 // Description: row of numbered steps shown at the top of every page of a wizard in the Fluent themes
 //
 
-#include <QtCore/QStringList>
 #include <QtWidgets/QWidget>
 
 class QWizard;
@@ -28,7 +27,7 @@ class WbWizardStepIndicator : public QWidget {
   Q_OBJECT
 
 public:
-  WbWizardStepIndicator(const QStringList &stepTitles, int currentStep, QWidget *parent);
+  WbWizardStepIndicator(QWizard *wizard, QWidget *parent);
   virtual ~WbWizardStepIndicator() {}
 
   // adds a step indicator above the content of every page of the wizard
@@ -41,8 +40,11 @@ protected:
   void paintEvent(QPaintEvent *event) override;
 
 private:
-  QStringList mStepTitles;
-  int mCurrentStep;
+  // the visited pages, then the pages the current choices lead to: the pages the path skips are left out
+  QList<int> stepIds() const;
+  void refresh();
+
+  QWizard *mWizard;
 };
 
 #endif

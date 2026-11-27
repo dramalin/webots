@@ -14,10 +14,14 @@
 
 #include "WbWizardStepIndicator.hpp"
 
+#include <QtCore/QTimer>
 #include <QtGui/QFontMetrics>
 #include <QtGui/QPainter>
 #include <QtGui/QPolygonF>
+#include <QtWidgets/QAbstractButton>
 #include <QtWidgets/QBoxLayout>
+#include <QtWidgets/QLabel>
+#include <QtWidgets/QStyle>
 #include <QtWidgets/QWizard>
 #include <QtWidgets/QWizardPage>
 
@@ -30,26 +34,50 @@ static const int HORIZONTAL_MARGIN = 11;
 static const int INDICATOR_BOTTOM_SPACING = 16;
 static const int MINIMUM_WIZARD_WIDTH = 720;
 
-WbWizardStepIndicator::WbWizardStepIndicator(const QStringList &stepTitles, int currentStep, QWidget *parent) :
-  QWidget(parent),
-  mStepTitles(stepTitles),
-  mCurrentStep(currentStep) {
+WbWizardStepIndicator::WbWizardStepIndicator(QWizard *wizard, QWidget *parent) : QWidget(parent), mWizard(wizard) {
   setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
   setContentsMargins(HORIZONTAL_MARGIN, 0, HORIZONTAL_MARGIN, 0);
+  connect(wizard, &QWizard::currentIdChanged, this, &WbWizardStepIndicator::refresh);
+}
+
+QList<int> WbWizardStepIndicator::stepIds() const {
+  const int currentId = mWizard->currentId();
+  if (currentId == -1)
+    return mWizard->pageIds();
+  QList<int> ids = mWizard->visitedIds();
+  if (ids.isEmpty() || ids.last() != currentId)
+    ids.append(currentId);
+  int id = mWizard->page(currentId)->nextId();
+  while (id != -1 && !ids.contains(id) && mWizard->page(id)) {
+    ids.append(id);
+    id = mWizard->page(id)->nextId();
+  }
+  return ids;
+}
+
+void WbWizardStepIndicator::refresh() {
+  updateGeometry();
+  update();
 }
 
 QSize WbWizardStepIndicator::sizeHint() const {
-  return QSize(mStepTitles.size() * 120 + 2 * HORIZONTAL_MARGIN, CIRCLE_DIAMETER + 2);
+  return QSize(stepIds().size() * 120 + 2 * HORIZONTAL_MARGIN, CIRCLE_DIAMETER + 2);
 }
 
 QSize WbWizardStepIndicator::minimumSizeHint() const {
-  return QSize(mStepTitles.size() * (CIRCLE_DIAMETER + 2 * CONNECTOR_MARGIN) + 2 * HORIZONTAL_MARGIN, CIRCLE_DIAMETER + 2);
+  return QSize(stepIds().size() * (CIRCLE_DIAMETER + 2 * CONNECTOR_MARGIN) + 2 * HORIZONTAL_MARGIN, CIRCLE_DIAMETER + 2);
 }
 
 void WbWizardStepIndicator::paintEvent(QPaintEvent *event) {
-  const int stepCount = mStepTitles.size();
+  const QList<int> ids = stepIds();
+  const int stepCount = ids.size();
   if (stepCount == 0)
     return;
+  QStringList stepTitles;
+  foreach (int id, ids)
+    stepTitles << mWizard->page(id)->title();
+  // the steps before the current one are the visited pages
+  const int currentStep = ids.indexOf(mWizard->currentId());
 
   QPainter painter(this);
   painter.setRenderHint(QPainter::Antialiasing);
@@ -74,7 +102,7 @@ void WbWizardStepIndicator::paintEvent(QPaintEvent *event) {
   QList<int> titleWidths;
   int titlesWidth = 0;
   for (int i = 0; i < stepCount; ++i) {
-    const int titleWidth = QFontMetrics(i == mCurrentStep ? currentFont : font()).horizontalAdvance(mStepTitles[i]);
+    const int titleWidth = QFontMetrics(i == currentStep ? currentFont : font()).horizontalAdvance(stepTitles[i]);
     titleWidths.append(titleWidth);
     titlesWidth += titleWidth;
   }
@@ -96,8 +124,8 @@ void WbWizardStepIndicator::paintEvent(QPaintEvent *event) {
   int left = 0;
   for (int i = 0; i < stepCount; ++i) {
     const QRect circle(left, centerY - CIRCLE_DIAMETER / 2, CIRCLE_DIAMETER, CIRCLE_DIAMETER);
-    const bool isDone = i < mCurrentStep;
-    const bool isCurrent = i == mCurrentStep;
+    const bool isDone = i < currentStep;
+    const bool isCurrent = i == currentStep;
 
     painter.setFont(circleFont);
     if (isDone) {
@@ -106,7 +134,9 @@ void WbWizardStepIndicator::paintEvent(QPaintEvent *event) {
       painter.drawEllipse(circle);
       // check mark
       painter.setBrush(Qt::NoBrush);
-      QPen checkPen(palette().color(QPalette::Window), 1.8);
+      // in the colour of the dialog background: the transparent background of the indicator makes its own Window colour
+      // transparent
+      QPen checkPen(window()->palette().color(QPalette::Window), 1.8);
       checkPen.setCapStyle(Qt::RoundCap);
       checkPen.setJoinStyle(Qt::RoundJoin);
       painter.setPen(checkPen);
@@ -133,7 +163,7 @@ void WbWizardStepIndicator::paintEvent(QPaintEvent *event) {
     painter.setFont(titleFont);
     painter.setPen(isCurrent ? textColor : mutedColor);
     const int textLeft = circle.right() + 1 + STEP_SPACING;
-    const QString title = QFontMetrics(titleFont).elidedText(mStepTitles[i], Qt::ElideRight, shownWidths[i] + ELIDE_SLACK);
+    const QString title = QFontMetrics(titleFont).elidedText(stepTitles[i], Qt::ElideRight, shownWidths[i] + ELIDE_SLACK);
     painter.drawText(QRect(textLeft, 0, shownWidths[i] + 2, area.height()), Qt::AlignVCenter | Qt::AlignLeft, title);
 
     left = textLeft + shownWidths[i];
@@ -146,13 +176,8 @@ void WbWizardStepIndicator::paintEvent(QPaintEvent *event) {
 }
 
 void WbWizardStepIndicator::install(QWizard *wizard) {
-  const QList<int> pageIds = wizard->pageIds();
-  QStringList titles;
-  foreach (int id, pageIds)
-    titles << wizard->page(id)->title();
-
-  for (int i = 0; i < pageIds.size(); ++i) {
-    QWizardPage *page = wizard->page(pageIds[i]);
+  foreach (int id, wizard->pageIds()) {
+    QWizardPage *page = wizard->page(id);
     QBoxLayout *oldLayout = qobject_cast<QBoxLayout *>(page->layout());
     if (!oldLayout)
       continue;
@@ -176,9 +201,38 @@ void WbWizardStepIndicator::install(QWizard *wizard) {
     QVBoxLayout *pageLayout = new QVBoxLayout(page);
     pageLayout->setContentsMargins(0, 0, 0, 0);
     pageLayout->setSpacing(INDICATOR_BOTTOM_SPACING);
-    pageLayout->addWidget(new WbWizardStepIndicator(titles, i, page));
+    WbWizardStepIndicator *indicator = new WbWizardStepIndicator(wizard, page);
+    pageLayout->addWidget(indicator);
     pageLayout->addLayout(innerLayout, 1);
     page->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    // a choice on the page may change the pages that follow it
+    foreach (QAbstractButton *button, page->findChildren<QAbstractButton *>())
+      connect(button, &QAbstractButton::toggled, indicator, &WbWizardStepIndicator::refresh);
   }
   wizard->setMinimumWidth(MINIMUM_WIZARD_WIDTH);
+
+  // the labels that show the page title above the page, outside of it, get the Fluent dialog title style.
+  // Qt sets their text when it shows the page
+  QObject::connect(wizard, &QWizard::currentIdChanged, wizard, [wizard](int id) {
+    if (id == -1)
+      return;
+    QTimer::singleShot(0, wizard, [wizard, id]() {
+      if (wizard->currentId() != id)
+        return;
+      const QString title = wizard->page(id)->title();
+      foreach (QLabel *label, wizard->findChildren<QLabel *>()) {
+        if (label->objectName() == "fluentDialogTitle" || title.isEmpty() || label->text() != title)
+          continue;
+        bool isInPage = false;
+        for (const QWidget *ancestor = label->parentWidget(); ancestor && ancestor != wizard && !isInPage;
+             ancestor = ancestor->parentWidget())
+          isInPage = qobject_cast<const QWizardPage *>(ancestor) != NULL;
+        if (isInPage)
+          continue;
+        label->setObjectName("fluentDialogTitle");
+        label->style()->unpolish(label);
+        label->style()->polish(label);
+      }
+    });
+  });
 }

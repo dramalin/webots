@@ -8,13 +8,30 @@
   document.documentElement.dataset.theme = theme;
 
   // Chromium has no pseudo-element for the filled part of a range track: fluent.css draws it from this property.
-  // A page that sets the value of a slider from a script updates the property itself (see timeplot_widget.js).
+  // A page that sets the value of a slider from a script calls window.fluentUpdateRangeProgress(slider) itself.
   function updateRangeProgress(slider) {
     const min = parseFloat(slider.min || 0);
     const max = parseFloat(slider.max || 100);
     const progress = max > min ? 100 * (parseFloat(slider.value) - min) / (max - min) : 0;
     slider.style.setProperty('--fluent-range-progress', progress + '%');
   }
+  window.fluentUpdateRangeProgress = updateRangeProgress;
+
+  // Returns a colour variable of fluent.css as the browser computes it, "rgb(r, g, b)" or "rgba(r, g, b, a)", whatever its
+  // notation in fluent.css (hex, 3-digit hex, rgb() or rgba()): the widgets draw their canvases with it.
+  // The theme does not change once the page is loaded, so every colour is resolved once.
+  const themeColors = {};
+  window.fluentThemeColor = function(name) {
+    if (!(name in themeColors)) {
+      const probe = document.createElement('span');
+      probe.style.display = 'none';
+      probe.style.color = 'var(' + name + ')';
+      document.documentElement.appendChild(probe);
+      themeColors[name] = getComputedStyle(probe).color;
+      probe.remove();
+    }
+    return themeColors[name];
+  };
   document.addEventListener('input', function(event) {
     if (event.target instanceof HTMLInputElement && event.target.type === 'range')
       updateRangeProgress(event.target);

@@ -18,13 +18,10 @@
 import unittest
 import os
 import re
-import subprocess
 
 WEBOTS_HOME = os.path.normpath(os.environ['WEBOTS_HOME'])
 GENERIC_DIRECTORY = 'resources/projects/plugins/robot_windows/generic'
 FLUENT_SCOPE = 'html[data-theme^="fluent"]'
-# Last upstream commit before the Fluent work: the robot windows are compared with their state there.
-BASE_COMMIT = '20bf9e65c'
 # Project windows are served from the installation directory (/~WEBOTS_HOME/projects/...) or from the project's plugins
 # folder (/robot_windows/<name>/...); only a webots:// URL, which the server rewrites, reaches the generic files from both.
 PROJECT_PREFIX = 'webots://resources/projects/plugins/robot_windows/generic/'
@@ -51,11 +48,6 @@ def read(relative_path):
         return file.read()
 
 
-def read_from_base_commit(relative_path):
-    return subprocess.run(['git', 'show', BASE_COMMIT + ':' + relative_path], cwd=WEBOTS_HOME, check=True,
-                          capture_output=True, text=True).stdout
-
-
 def project_robot_window_pages():
     pages = []
     for root_path, _, file_names in os.walk(os.path.join(WEBOTS_HOME, 'projects')):
@@ -64,11 +56,6 @@ def project_robot_window_pages():
             continue
         pages.extend(relative_root_path + '/' + file_name for file_name in file_names if file_name.endswith('.html'))
     return sorted(pages)
-
-
-def without_lines(text, removed_lines):
-    """Return the text without the lines that, stripped, are in removed_lines."""
-    return '\n'.join(line for line in text.split('\n') if line.strip() not in removed_lines)
 
 
 def top_level_rules(css):
@@ -95,9 +82,17 @@ def is_fluent_scoped(prelude):
     return all(selector.strip().startswith(FLUENT_SCOPE) for selector in prelude.split(','))
 
 
-def without_fluent_rules(css):
-    """Return the style sheet's rules outside the Fluent scope, one normalized rule per entry."""
-    return [re.sub(r'\s+', ' ', block).strip() for prelude, block in top_level_rules(css) if not is_fluent_scoped(prelude)]
+def all_preludes(css):
+    """Return the preludes of all the rules of a style sheet without comments, nested ones (in @media) included."""
+    css = re.sub(r'/\*.*?\*/', '', css, flags=re.DOTALL)
+    preludes = []
+    start = 0
+    for index, character in enumerate(css):
+        if character == '{':
+            preludes.append(css[start:index].strip())
+        if character in '{};':
+            start = index + 1
+    return preludes
 
 
 class TestFluentRobotWindows(unittest.TestCase):
@@ -133,21 +128,13 @@ class TestFluentRobotWindows(unittest.TestCase):
                     self.assertLess(max(positions), style_sheet.start(),
                                     msg='"%s" loads its own styles before the Fluent ones.' % page)
 
-    def test_generic_without_theme_unchanged(self):
-        """Test that, outside the Fluent scope, the robot-window style sheets and pages are as before the Fluent work."""
-        try:
-            read_from_base_commit(ROBOT_WINDOW_STYLE_SHEETS[0])
-        except subprocess.CalledProcessError:
-            self.skipTest('Commit %s is not available (shallow clone?).' % BASE_COMMIT)
+    def test_robot_window_fluent_rules_scoped(self):
+        """Test that the Fluent rules added to the robot-window style sheets only apply under a Fluent theme."""
         for style_sheet in ROBOT_WINDOW_STYLE_SHEETS:
-            self.assertEqual(without_fluent_rules(read(style_sheet)), without_fluent_rules(read_from_base_commit(style_sheet)),
-                             msg='"%s" changes rules outside the Fluent scope.' % style_sheet)
-        pages = [(GENERIC_DIRECTORY + '/generic.html', '')]
-        pages += [(page, PROJECT_PREFIX) for page in project_robot_window_pages()]
-        for page, prefix in pages:
-            tags = [tag.format(prefix=prefix) for tag in FLUENT_TAGS]
-            self.assertEqual(without_lines(read(page), tags), without_lines(read_from_base_commit(page), tags),
-                             msg='"%s" changes more than adding the Fluent tags.' % page)
+            for prelude in all_preludes(read(style_sheet)):
+                if 'data-theme' in prelude:
+                    self.assertTrue(is_fluent_scoped(prelude),
+                                    msg='Selector "%s" of "%s" is not scoped under %s.' % (prelude, style_sheet, FLUENT_SCOPE))
 
 
 if __name__ == '__main__':

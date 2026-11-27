@@ -224,7 +224,7 @@ OverviewWidget.prototype.drawRotatedRectangle = function(ctx, x, y, width, heigh
   ctx.rect(-width / 2, -height / 2, width, height);
   ctx.lineWidth = '2';
   if (document.documentElement.dataset.theme) // Fluent theme, see generic/fluent_theme.js
-    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fluent-accent');
+    ctx.strokeStyle = window.fluentThemeColor('--fluent-accent');
   else
     ctx.strokeStyle = 'blue';
   ctx.stroke();
@@ -242,7 +242,7 @@ OverviewWidget.prototype.drawLine = function(ctx, x1, y1, x2, y2, color) {
   ctx.lineTo(x2, y2);
   ctx.lineWidth = '4';
   if (document.documentElement.dataset.theme) // Fluent theme, see generic/fluent_theme.js
-    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fluent-text');
+    ctx.strokeStyle = window.fluentThemeColor('--fluent-text');
   else
     ctx.strokeStyle = 'black';
   ctx.stroke();

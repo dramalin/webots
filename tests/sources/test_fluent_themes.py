@@ -39,6 +39,9 @@ FLUENT_OBJECT_NAMES = [
     'QToolButton#fluentCaptionButton',
     'QToolButton#fluentCloseButton',
 ]
+# Selectors that only one theme needs. Fluent Light: the empty custom-colour swatches of QColorDialog get a darker stroke
+# to be visible on the light background; Fluent Dark keeps their default stroke.
+LIGHT_ONLY_SELECTORS = {'QColorDialog QWidget:pressed', 'QColorDialog QPushButton:pressed'}
 COLOR_PROPERTIES = [
     # WbTextBuffer
     'apiColor', 'commentColor', 'keywordColor', 'numberColor', 'preprocessorColor', 'quotationColor',
@@ -80,6 +83,15 @@ class TestFluentThemes(unittest.TestCase):
         for name, text in self.themes.items():
             missing = night_selectors - selectors(text)
             self.assertFalse(missing, msg='Fluent %s misses Night selectors: %s' % (name, sorted(missing)))
+
+    def test_themes_have_same_selectors(self):
+        """Fluent Dark and Fluent Light style the same selectors: a rule added to one theme is added to the other."""
+        dark_selectors = selectors(self.themes['dark'])
+        light_selectors = selectors(self.themes['light']) - LIGHT_ONLY_SELECTORS
+        self.assertFalse(dark_selectors - light_selectors,
+                         msg='Only Fluent Dark styles: %s' % sorted(dark_selectors - light_selectors))
+        self.assertFalse(light_selectors - dark_selectors,
+                         msg='Only Fluent Light styles: %s' % sorted(light_selectors - dark_selectors))
 
     def test_theme_headers_and_properties(self):
         """The theme name, the layout style and the icon folders are set."""

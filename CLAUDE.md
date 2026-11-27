@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Webots is an open-source robot simulator (C/C++/Qt simulator, ODE physics, WREN renderer) plus controller libraries for C, C++, Python, Java and MATLAB. Setup of the development environment is documented in the GitHub wiki (https://github.com/cyberbotics/webots/wiki); coding style: https://github.com/cyberbotics/webots/wiki/Coding-Style. PRs target `master`.
+Webots is an open-source robot simulator (C/C++/Qt simulator, ODE physics, WREN renderer) plus controller libraries for C, C++, Python, Java and MATLAB. Setup of the development environment is documented in the GitHub wiki (https://github.com/cyberbotics/webots/wiki); coding style: https://github.com/cyberbotics/webots/wiki/Coding-Style. Upstream PRs target `master`. In this fork, work lands on `main-dev`, and `master` tracks upstream.
 
 ## Build
 
@@ -17,6 +17,35 @@ make clean | make cleanse  # cleanse also removes downloaded dependencies
 ```
 
 Subtrees have their own Makefiles (e.g. `make -C src/webots`, `make -C src/controller`, `make -C projects`); a controller in a project is built with `make` in its folder, using `resources/Makefile.include`.
+
+### Per-platform builds
+
+Each platform builds only on itself. There is no supported cross-compile: the Windows Makefiles hardcode MSYS2 `/ucrt64` paths and detect the OS from `uname`.
+
+- **Linux** (this WSL, Ubuntu 26.04):
+  - Install the dependencies with `sudo ./scripts/install/linux_compilation_dependencies.sh`. `dependencies/Makefile.linux` downloads Qt and the other prebuilt libraries during `make`.
+  - `make distrib` builds a `.tar.bz2` and a snap. It builds a `.deb` only on Ubuntu 22.04.
+  - Under WSLg, OpenGL goes through Mesa to D3D12, so rendering timings there are not representative.
+- **Windows**:
+  - Use the MSYS2 **UCRT64** shell. Install the dependencies with `./scripts/install/msys64_installer.sh --all`.
+  - `make distrib` also needs Inno Setup 6 (`./scripts/install/inno_setup_installer.sh`, then `INNO_SETUP_HOME`). It produces `distribution/webots-<version>_setup.exe`.
+- **macOS**:
+  - Needs the Xcode command-line tools and Homebrew `swig`. `dependencies/Makefile.mac` downloads Qt.
+  - `make distrib` also needs `npm i -g appdmg`. It produces an ad-hoc signed `.dmg` that is not notarized.
+
+### Windows builds in CI (fork `dramalin/webots`)
+
+Development happens on `main-dev`, which is the fork's default branch. `.github/workflows/windows_dev_build.yml` is a manual-only workflow. It never creates a release.
+
+```sh
+gh workflow run windows_dev_build.yml -R dramalin/webots --ref main-dev   # -f target=webots_target: compile check only, no artifact
+gh run watch -R dramalin/webots
+gh run download -R dramalin/webots -n webots-windows-setup                # the installer .exe (kept 7 days)
+```
+
+Upstream's `test_suite_windows.yml` builds and attaches an installer only on PRs labelled `test distribution` or `test suite`. Pushing `R20*`/`nightly_*` tags makes it create a GitHub release, so do not push such tags to the fork.
+
+A full Windows `distrib` takes about 25 minutes on a standard runner. That is free because the fork is public.
 
 ## Tests
 

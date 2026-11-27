@@ -848,6 +848,14 @@ To fix the problem, you should:
         <source>Failure exporting resource, too many resources share the same name: %1.</source>
         <translation>匯出資源失敗，太多資源使用相同名稱：%1。</translation>
     </message>
+    <message>
+        <source>The Fluent Dark theme follows the Windows 11 Fluent design: rounded cards, a calm dark palette and a light blue accent color.</source>
+        <translation>Fluent 深色主題採用 Windows 11 的 Fluent 設計：圓角卡片、沉穩的深色配色與淺藍色強調色。</translation>
+    </message>
+    <message>
+        <source>The Fluent Light theme is the light variant of the Fluent design, with a bright palette and a blue accent color.</source>
+        <translation>Fluent 淺色主題是 Fluent 設計的淺色版本，配色明亮並搭配藍色強調色。</translation>
+    </message>
 </context>
 <context>
     <name>T</name>
@@ -2927,6 +2935,13 @@ and show the new robot window)</source>
     </message>
 </context>
 <context>
+    <name>WbFieldEditor</name>
+    <message>
+        <source>Selection: </source>
+        <translation>選取：</translation>
+    </message>
+</context>
+<context>
     <name>WbFindReplaceDialog</name>
     <message>
         <source>&amp;Search for:</source>
@@ -2991,6 +3006,25 @@ and show the new robot window)</source>
     <message>
         <source>Find &amp;Next</source>
         <translation>尋找下一個(&amp;N)</translation>
+    </message>
+</context>
+<context>
+    <name>WbFluentTitleBar</name>
+    <message>
+        <source>Minimize</source>
+        <translation>最小化</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>關閉</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>還原</translation>
+    </message>
+    <message>
+        <source>Maximize</source>
+        <translation>最大化</translation>
     </message>
 </context>
 <context>
@@ -4797,6 +4831,10 @@ a larger node.</source>
         <source>The following directory and files will be generated.</source>
         <translation>將產生下列目錄與檔案。</translation>
     </message>
+    <message>
+        <source>No fields.</source>
+        <translation>沒有欄位。</translation>
+    </message>
 </context>
 <context>
     <name>WbNewVersionDialog</name>
@@ -5165,6 +5203,18 @@ Do you want to continue?</source>
     <message>
         <source>Display averaged mass properties of the selected solid augmented by its descendants</source>
         <translation>顯示所選實體連同其子孫節點的平均質量屬性</translation>
+    </message>
+    <message>
+        <source>CoM:</source>
+        <translation>質心：</translation>
+    </message>
+    <message>
+        <source>Solid&apos;s center of mass</source>
+        <translation>實體的質心</translation>
+    </message>
+    <message>
+        <source>Inertia matrix expressed within the solid frame centered at CoM</source>
+        <translation>以質心為原點、在實體座標系中表示的慣性矩陣</translation>
     </message>
 </context>
 <context>
@@ -6382,6 +6432,38 @@ Do you want to open it now?</source>
     <message>
         <source>Impossible to record a movie while rendering is turned off.</source>
         <translation>繪製已關閉時無法錄製影片。</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>開啟</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>儲存</translation>
+    </message>
+    <message>
+        <source>Reload</source>
+        <translation>重新載入</translation>
+    </message>
+    <message>
+        <source>Add node</source>
+        <translation>新增節點</translation>
+    </message>
+    <message>
+        <source>Run</source>
+        <translation>執行</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>暫停</translation>
+    </message>
+    <message>
+        <source>Restore the simulation view.</source>
+        <translation>還原模擬視圖。</translation>
+    </message>
+    <message>
+        <source>Maximize the simulation view.</source>
+        <translation>最大化模擬視圖。</translation>
     </message>
 </context>
 <context>

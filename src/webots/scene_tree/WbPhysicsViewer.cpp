@@ -59,8 +59,8 @@ WbPhysicsViewer::WbPhysicsViewer(QWidget *parent) :
   gridLayout->addWidget(mDensityLabel, 2, 2, 1, 3, Qt::AlignVCenter);
 
   // Center of mass
-  label = new QLabel("CoM:", this);
-  label->setToolTip("Solid's center of mass");
+  label = new QLabel(tr("CoM:"), this);
+  label->setToolTip(tr("Solid's center of mass"));
   QLabel *valueLabel = NULL;
   for (int i = 0; i < 3; ++i) {
     valueLabel = new QLabel(this);
@@ -80,7 +80,7 @@ WbPhysicsViewer::WbPhysicsViewer(QWidget *parent) :
   gridLayout->addWidget(mCenterOfMassLabel[2], 3, 4, Qt::AlignVCenter);
 
   // Inertia matrix
-  mInertiaMatrixMainLabel->setToolTip("Inertia matrix expressed within the solid frame centered at CoM");
+  mInertiaMatrixMainLabel->setToolTip(tr("Inertia matrix expressed within the solid frame centered at CoM"));
   for (int i = 0; i < 9; ++i) {
     valueLabel = new QLabel(this);
     valueLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);

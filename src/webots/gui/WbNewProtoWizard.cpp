@@ -536,7 +536,7 @@ void WbNewProtoWizard::updateBaseNode() {
       layout->addWidget(mExposedFieldCheckBoxes.back());
     }
   } else
-    layout->addWidget(new QLabel("No fields."));
+    layout->addWidget(new QLabel(tr("No fields.")));
 
   scrollArea->setWidget(mainWidget);
   fieldsLayout->addWidget(scrollArea);

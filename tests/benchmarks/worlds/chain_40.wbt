@@ -1,0 +1,492 @@
+#VRML_SIM R2025a utf8
+
+WorldInfo { basicTimeStep 8 }
+Viewpoint { position 0 0 12 }
+Robot {
+  supervisor TRUE
+  controller "benchmark_quit"
+  controllerArgs [""]
+  children [
+    HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_0" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_1" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_2" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_3" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_4" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_5" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_6" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_7" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_8" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_9" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_10" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_11" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_12" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_13" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_14" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_15" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_16" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_17" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_18" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_19" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_20" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_21" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_22" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_23" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_24" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_25" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_26" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_27" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_28" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_29" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_30" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_31" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_32" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_33" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_34" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_35" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_36" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_37" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_38" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      HingeJoint {
+  jointParameters HingeJointParameters { axis 0 0 1 anchor 0.2 0 0 }
+  device [ RotationalMotor { name "motor_39" maxTorque 100 } ]
+  endPoint Solid {
+    translation 0.2 0 0
+    children [
+      Pose { translation 0.1 0 0 children [ Shape { appearance PBRAppearance { baseColor 0.8 0.4 0.1 roughness 1 metalness 0 } geometry Box { size 0.2 0.1 0.1 } } ] }
+      
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+    ]
+    boundingObject Pose { translation 0.1 0 0 children [ Box { size 0.2 0.1 0.1 } ] }
+    physics Physics { density 2000 }
+  }
+}
+  ]
+}

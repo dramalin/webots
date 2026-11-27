@@ -173,8 +173,9 @@ void WbWorldInfo::postFinalize() {
   for (int i = 0; i < size; ++i) {
     WbContactProperties *const cp = static_cast<WbContactProperties *>(mContactProperties->item(i));
     cp->postFinalize();
-    connect(cp, &WbContactProperties::valuesChanged, this, &WbWorldInfo::updateContactProperties);
+    connect(cp, &WbContactProperties::valuesChanged, this, &WbWorldInfo::updateContactProperties, Qt::UniqueConnection);
   }
+  rebuildContactPropertiesLookup();
 
   connect(mContactProperties, &WbMFNode::changed, this, &WbWorldInfo::updateContactProperties);
 
@@ -363,7 +364,32 @@ void WbWorldInfo::updateGpsCoordinateSystem() {
   emit gpsCoordinateSystemChanged();
 }
 
+const WbContactProperties *WbWorldInfo::findContactProperties(const QString &material1, const QString &material2) const {
+  return mContactPropertiesByMaterials.value(qMakePair(material1, material2), NULL);
+}
+
+void WbWorldInfo::rebuildContactPropertiesLookup() {
+  mContactPropertiesByMaterials.clear();
+  const int size = mContactProperties->size();
+  for (int i = 0; i < size; ++i) {
+    const WbContactProperties *const cp = contactProperties(i);
+    // the first match wins, for both orderings of the pair
+    const QPair<QString, QString> key(cp->material1(), cp->material2());
+    const QPair<QString, QString> reversedKey(cp->material2(), cp->material1());
+    if (!mContactPropertiesByMaterials.contains(key))
+      mContactPropertiesByMaterials.insert(key, cp);
+    if (!mContactPropertiesByMaterials.contains(reversedKey))
+      mContactPropertiesByMaterials.insert(reversedKey, cp);
+  }
+}
+
 void WbWorldInfo::updateContactProperties() {
+  // contact properties added later are not connected yet, connecting twice is avoided by UniqueConnection
+  const int size = mContactProperties->size();
+  for (int i = 0; i < size; ++i)
+    connect(contactProperties(i), &WbContactProperties::valuesChanged, this, &WbWorldInfo::updateContactProperties,
+            Qt::UniqueConnection);
+  rebuildContactPropertiesLookup();
   if (areOdeObjectsCreated())
     emit globalPhysicsPropertiesChanged();
 }

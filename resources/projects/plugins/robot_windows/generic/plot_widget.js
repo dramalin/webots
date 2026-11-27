@@ -59,6 +59,8 @@ PlotWidget.prototype.initialize = function() {
   this.canvas.height = this.canvas.offsetHeight - 2;
 
   this.canvasContext = this.canvas.getContext('2d');
+  if (document.documentElement.dataset.theme) // Fluent theme, see fluent_theme.js
+    this.canvasContext.fillStyle = getComputedStyle(this.canvas).getPropertyValue('--fluent-accent');
   console.assert(this.canvasWidth === this.canvas.width);
   console.assert(this.canvasHeight === this.canvas.height);
 

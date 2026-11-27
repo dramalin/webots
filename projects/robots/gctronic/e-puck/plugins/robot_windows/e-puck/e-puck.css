@@ -159,3 +159,54 @@ img {
 .uploadProgressBarCompleted[value]::progress-value::before {
   content: 'Upload completed.';
 }
+/* Fluent theme (see resources/projects/plugins/robot_windows/generic/fluent.css). */
+html[data-theme^="fluent"] .dropdown-button,
+html[data-theme^="fluent"] .dropdown-button:hover {
+  border: 1px solid var(--fluent-stroke-strong);
+  border-radius: 4px;
+  background: var(--fluent-control);
+  box-shadow: none;
+  color: var(--fluent-text);
+}
+html[data-theme^="fluent"] .dropdown-button:hover {
+  background: var(--fluent-control-hover);
+}
+html[data-theme^="fluent"] .dropdown-content {
+  border: 1px solid var(--fluent-stroke);
+  border-radius: 8px;
+  background-color: var(--fluent-card);
+  box-shadow: var(--fluent-shadow);
+}
+html[data-theme^="fluent"] .dropdown-content a {
+  color: var(--fluent-text);
+}
+html[data-theme^="fluent"] .dropdown a:hover {
+  background-color: var(--fluent-hover);
+}
+html[data-theme^="fluent"] div.light {
+  color: var(--fluent-accent);
+}
+html[data-theme^="fluent"] #uploadProgressBar {
+  background-color: var(--fluent-layer);
+  accent-color: var(--fluent-accent);
+}
+/* In Fluent Dark, the dark colours set in e-puck.html and the faint robot drawing need lighter values. */
+html[data-theme^="fluent"][data-theme="fluent_dark"] #robot\ image {
+  opacity: 0.6 !important;
+}
+html[data-theme^="fluent"][data-theme="fluent_dark"] #left\ speed,
+html[data-theme^="fluent"][data-theme="fluent_dark"] #right\ speed,
+html[data-theme^="fluent"][data-theme="fluent_dark"] #accelerometer\ x,
+html[data-theme^="fluent"][data-theme="fluent_dark"] #gyro\ x {
+  color: var(--fluent-plot-x) !important;
+}
+html[data-theme^="fluent"][data-theme="fluent_dark"] #left\ wheel\ position,
+html[data-theme^="fluent"][data-theme="fluent_dark"] #right\ wheel\ position,
+html[data-theme^="fluent"][data-theme="fluent_dark"] #accelerometer\ y,
+html[data-theme^="fluent"][data-theme="fluent_dark"] #gyro\ y {
+  color: var(--fluent-plot-y) !important;
+}
+html[data-theme^="fluent"][data-theme="fluent_dark"] #accelerometer\ z,
+html[data-theme^="fluent"][data-theme="fluent_dark"] #gyro\ z {
+  color: var(--fluent-plot-z) !important;
+}

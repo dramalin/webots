@@ -223,7 +223,10 @@ OverviewWidget.prototype.drawRotatedRectangle = function(ctx, x, y, width, heigh
   ctx.rotate(angle); // rad
   ctx.rect(-width / 2, -height / 2, width, height);
   ctx.lineWidth = '2';
-  ctx.strokeStyle = 'blue';
+  if (document.documentElement.dataset.theme) // Fluent theme, see generic/fluent_theme.js
+    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fluent-accent');
+  else
+    ctx.strokeStyle = 'blue';
   ctx.stroke();
 
   // Restore the context to its untranslated/unrotated state
@@ -238,7 +241,10 @@ OverviewWidget.prototype.drawLine = function(ctx, x1, y1, x2, y2, color) {
   ctx.moveTo(x1, y1);
   ctx.lineTo(x2, y2);
   ctx.lineWidth = '4';
-  ctx.strokeStyle = 'black';
+  if (document.documentElement.dataset.theme) // Fluent theme, see generic/fluent_theme.js
+    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fluent-text');
+  else
+    ctx.strokeStyle = 'black';
   ctx.stroke();
 
   // Restore the context to its untranslated/unrotated state

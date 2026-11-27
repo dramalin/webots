@@ -20,6 +20,7 @@
 #include "WbStandardPaths.hpp"
 #include "WbVersion.hpp"
 
+#include <QtCore/QCoreApplication>
 #include <QtCore/QDir>
 
 #include <QtWidgets/QApplication>
@@ -33,22 +34,29 @@
 #include <QtWidgets/QStyle>
 #include <QtWidgets/QVBoxLayout>
 
-// label (with its mnemonic), object name (gives the theme file "webots_<name>.qss" and its preview) and description
-static const QString gThemeNamesAndDescription[NUMBER_OF_THEMES][3] = {
+// label (with its mnemonic), object name (gives the theme file "webots_<name>.qss" and its preview) and description.
+// The descriptions are only marked here: translating them in this static initializer would run before the translators
+// are installed, so they are translated where the dialog builds its labels.
+static const char *const gThemeNamesAndDescription[NUMBER_OF_THEMES][3] = {
   {"&Fluent Dark", "fluent_dark",
-   QObject::tr("The Fluent Dark theme follows the Windows 11 Fluent design: rounded cards, a calm dark palette and a light "
-               "blue accent color.")},
+   QT_TRANSLATE_NOOP(
+     "QObject", "The Fluent Dark theme follows the Windows 11 Fluent design: rounded cards, a calm dark palette and a light "
+                "blue accent color.")},
   {"Fluent &Light", "fluent_light",
-   QObject::tr("The Fluent Light theme is the light variant of the Fluent design, with a bright palette and a blue accent "
-               "color.")},
+   QT_TRANSLATE_NOOP(
+     "QObject", "The Fluent Light theme is the light variant of the Fluent design, with a bright palette and a blue accent "
+                "color.")},
   {"&Classic", "classic",
-   QObject::tr("The Classic theme is the theme you are already familiar with, Webots' look for the last few years.")},
+   QT_TRANSLATE_NOOP("QObject",
+                     "The Classic theme is the theme you are already familiar with, Webots' look for the last few years.")},
   {"&Night", "night",
-   QObject::tr("The Night theme features clean lines, flat design, and a subdued color palette with highlights in "
-               "just the right places to make interacting with Webots even more intuitive.")},
+   QT_TRANSLATE_NOOP("QObject",
+                     "The Night theme features clean lines, flat design, and a subdued color palette with highlights in "
+                     "just the right places to make interacting with Webots even more intuitive.")},
   {"&Dusk", "dusk",
-   QObject::tr("The Dusk theme is a second modern dark theme, also featuring the same clean flat design, with a light "
-               "green accent color. It's the developers' favorite!")}};
+   QT_TRANSLATE_NOOP("QObject",
+                     "The Dusk theme is a second modern dark theme, also featuring the same clean flat design, with a light "
+                     "green accent color. It's the developers' favorite!")}};
 
 bool WbNewVersionDialog::run() {
   WbNewVersionDialog dialog;
@@ -87,10 +95,10 @@ WbNewVersionDialog::WbNewVersionDialog() {
     mRadioButtons[i]->setMinimumWidth(80);
     mRadioButtons[i]->setObjectName(gThemeNamesAndDescription[i][1]);
     // the first theme is checked unless the current theme is another one
-    if (i == 0 || currentTheme == "webots_" + gThemeNamesAndDescription[i][1] + ".qss")
+    if (i == 0 || currentTheme == QString("webots_%1.qss").arg(gThemeNamesAndDescription[i][1]))
       mRadioButtons[i]->setChecked(true);
     themeLayout->addWidget(mRadioButtons[i]);
-    QLabel *themeDescription = new QLabel(gThemeNamesAndDescription[i][2]);
+    QLabel *themeDescription = new QLabel(QCoreApplication::translate("QObject", gThemeNamesAndDescription[i][2]));
     themeDescription->setWordWrap(true);
     themeLayout->addWidget(themeDescription, 1);
     groupBoxLayout->addLayout(themeLayout);

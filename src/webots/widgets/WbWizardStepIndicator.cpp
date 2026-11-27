@@ -86,7 +86,11 @@ void WbWizardStepIndicator::paintEvent(QPaintEvent *event) {
 
   QFont circleFont = font();
   circleFont.setBold(true);
-  circleFont.setPointSizeF(font().pointSizeF() * 0.9);
+  // the Fluent stylesheet sets the font in pixels, which leaves the point size undefined
+  if (font().pixelSize() > 0)
+    circleFont.setPixelSize(qMax(1, qRound(font().pixelSize() * 0.9)));
+  else
+    circleFont.setPointSizeF(font().pointSizeF() * 0.9);
 
   const QColor textColor = palette().color(QPalette::WindowText);
   QColor mutedColor = textColor;

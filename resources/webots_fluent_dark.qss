@@ -955,11 +955,13 @@ QComboBox QAbstractItemView {
 }
 
 QComboBox::down-arrow {
-  background-image: url(enabledIcons:menu-drop-down.png);
+  image: url(enabledIcons:menu-drop-down.png);
+  width: 12px;
+  height: 12px;
 }
 
 QComboBox::down-arrow:disabled {
-  background-image: url(disabledIcons:menu-drop-down.png);
+  image: url(disabledIcons:menu-drop-down.png);
 }
 
 QAbstractSpinBox:up-button, QAbstractSpinBox::down-button {

@@ -22,6 +22,8 @@
 #include "WbActionManager.hpp"
 
 #include <QtCore/QModelIndex>
+#include <QtCore/QPointer>
+#include <QtCore/QTimer>
 #include <QtWidgets/QWidget>
 
 class WbAbstractPose;
@@ -30,15 +32,19 @@ class WbClipboard;
 class WbField;
 class WbFieldEditor;
 class WbNode;
+class WbNodeInspector;
 class WbSceneTreeModel;
 class WbSourceFileEditor;
 class WbTreeItem;
 class WbTreeView;
 class WbWorld;
 
+class QAction;
+class QLineEdit;
 class QModelIndex;
-class QSplitter;
 class QPushButton;
+class QScrollArea;
+class QSplitter;
 
 struct TreeItemState;
 
@@ -52,6 +58,7 @@ public:
   virtual ~WbSceneTree();
 
   void setWorld(WbWorld *world);
+  void setInspector(WbNodeInspector *inspector);
   WbSourceFileEditor *sourceFileEditor() const;
 
   void cleanup();
@@ -108,6 +115,10 @@ private slots:
 
   void del(WbNode *nodeToDel = NULL);
 
+  void selectFieldInTree(WbField *field);
+  void applyFilter();
+  void setAllFieldsShown(bool shown);
+
 private:
   QSplitter *mSplitter;
   QString mWorldFileName;
@@ -116,8 +127,16 @@ private:
   QPushButton *mExternProtoButton;
   WbTreeView *mTreeView;
   WbFieldEditor *mFieldEditor;
+  QScrollArea *mFieldEditorPane;
+  QPointer<WbNodeInspector> mInspector;
   bool mRowsAreAboutToBeRemoved;
-  QWidget *mFocusWidgetBeforeNodeRegeneration;
+  bool mIsNodeRegenerationPending;
+  QPointer<QWidget> mFocusWidgetBeforeNodeRegeneration;
+
+  // Fluent layout: the inspector replaces the field editor pane, which is only shown for the importable EXTERNPROTO list
+  QLineEdit *mFilterEdit;
+  QTimer mFilterTimer;
+  QAction *mShowAllFieldsAction;
 
   WbActionManager *mActionManager;
   WbClipboard *mClipboard;
@@ -133,6 +152,9 @@ private:
   // void printTreeItemState(TreeItemState *item, int indentation = 0); // Debug function to print the stored tree state.
 
   void showExternProtoPanel();
+  void showSelectionInInspector();
+  void focusSelectedFieldInInspector();
+  void setFieldEditorPaneShown(bool shown);
 
   void restoreState(WbTreeView *t1, WbTreeView *t2, const QModelIndex &i1, const QModelIndex &i2);
   void updateToolbar();

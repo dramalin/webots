@@ -107,6 +107,9 @@ protected:
   WbSFDouble *mRotationStep;
 
   void setMatrixNeedUpdateFlag() const;
+  // when both flags are set, the matrix of every descendant pose is already flagged too, because a matrix is only
+  // recomputed after the matrices of all its upper poses, so invalidating the subtree again can be skipped
+  bool isMatrixDirty() const { return mMatrixNeedUpdate && mVrmlMatrixNeedUpdate; }
   void updateRotation();
   void updateTranslation();
   void updateTranslationAndRotation();

@@ -162,6 +162,9 @@ void WbPose::createWrenObjects() {
 }
 
 void WbPose::setMatrixNeedUpdate() {
+  if (isMatrixDirty())
+    return;
+
   WbAbstractPose::setMatrixNeedUpdateFlag();
   WbGroup::setMatrixNeedUpdate();
 }

@@ -1050,6 +1050,13 @@ QLineEdit, QComboBox, QAbstractSpinBox, QTabBar, QTreeView, QListView, QHeaderVi
   font-family: "Segoe UI Variable Text", "Segoe UI", "Noto Sans", "Noto Sans CJK TC DemiLight", "Microsoft JhengHei UI", "PingFang TC";
 }
 
+/* Semibold text: the DemiLight CJK family above has no bold style, so name a family with a Medium and a Bold style. */
+QLabel#dockWidgetTitleText, QToolButton#fluentAccentButton, QWidget#fluentSegment QToolButton#fluentAccentButton,
+QLabel#fluentDialogTitle, QLabel#fluentMessageTitle, QLabel#fluentClockTime, QLabel#inspectorTitle,
+QToolButton#inspectorSectionHeader {
+  font-family: "Segoe UI Variable Text", "Segoe UI", "Noto Sans", "Noto Sans CJK TC", "Microsoft JhengHei UI", "PingFang TC";
+}
+
 /* window-level toolbar strip */
 QWidget#fluentToolBarArea {
   background: #F3F3F3;

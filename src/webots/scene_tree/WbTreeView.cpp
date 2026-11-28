@@ -181,11 +181,71 @@ void WbTreeView::rowsInserted(const QModelIndex &parent, int start, int end) {
   QTreeView::rowsInserted(parent, start, end);
   if (mAreSingleValueFieldsShown && mFilterText.isEmpty())
     return;
-  // an inserted node is kept only if it matches the filter, as after a new filtering
-  if (!mFilterText.isEmpty())
-    applyFilter();
-  else
-    updateChildRowsVisibility(parent, false);
+
+  // inserted nodes are kept only if they match the filter, as after a new filtering, but only they are matched: the other
+  // branches keep their expansion; the inserted items of an MF* field only follow their field
+  const WbSceneTreeModel *const treeModel = static_cast<WbSceneTreeModel *>(model());
+  const WbTreeItem *const parentItem = treeModel->indexToItem(parent);
+  const bool isItemList =
+    parentItem->isField() && parentItem->field()->isMultiple() && parentItem->field()->type() != WB_MF_NODE;
+  if (!mFilterText.isEmpty() && !isItemList) {
+    QList<QModelIndex> ancestors;
+    bool hasMatch = false;
+    QModelIndex unmatchedAncestor = parent;
+    if (parentItem->isSFNode()) {
+      // a node was set in an SFNode field: its rows are the fields of that node
+      hasMatch = collectFilterMatches(parent, ancestors);
+      unmatchedAncestor = parent.parent();
+    } else {
+      for (int row = start; row <= end; ++row) {
+        if (collectFilterMatches(treeModel->index(row, 0, parent), ancestors))
+          hasMatch = true;
+      }
+    }
+    if (hasMatch) {
+      for (QModelIndex ancestor = unmatchedAncestor; ancestor.isValid(); ancestor = ancestor.parent()) {
+        mFilterAncestors.insert(treeModel->indexToItem(ancestor));
+        ancestors.append(ancestor);
+      }
+      mIsUpdatingFilter = true;
+      for (const QModelIndex &index : ancestors)
+        expand(index);
+      mIsUpdatingFilter = false;
+      // the parent and its ancestors may have been hidden before they held a match
+      for (QModelIndex ancestor = parent; ancestor.isValid(); ancestor = ancestor.parent())
+        updateChildRowsVisibility(ancestor.parent(), false);
+      for (int row = start; row <= end; ++row)
+        updateChildRowsVisibility(treeModel->index(row, 0, parent), true);
+    }
+  }
+  updateChildRowsVisibility(parent, false);
+
+  // a node inserted from the GUI is selected: it must not be hidden by the filter
+  const QModelIndex current = currentIndex();
+  if (mFilterText.isEmpty() || !current.isValid() ||
+      (current != parent && (current.parent() != parent || current.row() < start || current.row() > end)))
+    return;
+  const WbTreeItem *const currentItem = treeModel->indexToItem(current);
+  if ((currentItem->isNode() || currentItem->isSFNode()) && isItemHidden(currentItem))
+    emit currentIndexFilteredOut();
+}
+
+void WbTreeView::rowsAboutToBeRemoved(const QModelIndex &parent, int start, int end) {
+  // the removed items can't stay in the filter: a new item allocated at the same address would match
+  if (!mFilterText.isEmpty()) {
+    for (int row = start; row <= end; ++row)
+      forgetFilterItems(model()->index(row, 0, parent));
+  }
+  QTreeView::rowsAboutToBeRemoved(parent, start, end);
+}
+
+void WbTreeView::forgetFilterItems(const QModelIndex &index) {
+  const WbTreeItem *const item = static_cast<WbTreeItem *>(index.internalPointer());
+  mFilterMatches.remove(item);
+  mFilterAncestors.remove(item);
+  const int rowCount = model()->rowCount(index);
+  for (int row = 0; row < rowCount; ++row)
+    forgetFilterItems(model()->index(row, 0, index));
 }
 
 void WbTreeView::setSingleValueFieldsShown(bool shown) {

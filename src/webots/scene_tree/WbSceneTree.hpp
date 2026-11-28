@@ -117,6 +117,7 @@ private slots:
 
   void selectFieldInTree(WbField *field);
   void applyFilter();
+  void revealCurrentIndex();
   void setAllFieldsShown(bool shown);
 
 private:
@@ -153,6 +154,7 @@ private:
   void showSelectionInInspector();
   void focusSelectedFieldInInspector();
   void raiseInspector();
+  void clearFilterHiding(const QModelIndex &index);
 
   void restoreState(WbTreeView *t1, WbTreeView *t2, const QModelIndex &i1, const QModelIndex &i2);
   void updateToolbar();

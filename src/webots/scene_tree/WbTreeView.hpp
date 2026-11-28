@@ -72,6 +72,8 @@ signals:
   void focusIn();
   void refreshRequested();
   void beforeContextMenuShowed();
+  // an inserted row became the current index but the filter hides it
+  void currentIndexFilteredOut();
 
 protected:
   void currentChanged(const QModelIndex &current, const QModelIndex &previous) override;
@@ -79,6 +81,7 @@ protected:
   void focusOutEvent(QFocusEvent *event) override;
   void keyPressEvent(QKeyEvent *event) override;
   void rowsInserted(const QModelIndex &parent, int start, int end) override;
+  void rowsAboutToBeRemoved(const QModelIndex &parent, int start, int end) override;
 
 private:
   QColor mDefaultColor, mModifiedColor;
@@ -95,6 +98,7 @@ private:
 
   void applyFilter();
   bool collectFilterMatches(const QModelIndex &index, QList<QModelIndex> &ancestors);
+  void forgetFilterItems(const QModelIndex &index);
   void updateChildRowsVisibility(const QModelIndex &parent, bool isRecursive);
   QList<QPersistentModelIndex> expandedIndexes() const;
   void collectExpandedIndexes(const QModelIndex &parent, QList<QPersistentModelIndex> &indexes) const;

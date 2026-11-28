@@ -188,6 +188,26 @@ void WbSceneTree::applyFilter() {
     mTreeView->setFilterText(mFilterEdit->text());
 }
 
+// the filter must not hide the selection: clear it if it hides this index
+void WbSceneTree::clearFilterHiding(const QModelIndex &index) {
+  if (!mFilterEdit || mTreeView->filterText().isEmpty() || !mTreeView->isItemHidden(mModel->indexToItem(index)))
+    return;
+  mFilterEdit->clear();
+  applyFilter();
+}
+
+// a node inserted from the GUI got selected but doesn't match the filter: show it
+void WbSceneTree::revealCurrentIndex() {
+  const QModelIndex index = mTreeView->currentIndex();
+  if (!index.isValid())
+    return;
+  clearFilterHiding(index);
+  // clearing the filter restored the expansion from before filtering
+  for (QModelIndex ancestor = index.parent(); ancestor.isValid(); ancestor = ancestor.parent())
+    mTreeView->expand(ancestor);
+  mTreeView->scrollToModelIndex(index);
+}
+
 void WbSceneTree::setAllFieldsShown(bool shown) {
   WbPreferences::instance()->setValue("SceneTree/showAllFields", shown);
   if (!mTreeView)
@@ -308,11 +328,7 @@ void WbSceneTree::selectFieldInTree(WbField *field) {
   if (!index.isValid())
     return;
 
-  // the filter must not hide the selection
-  if (mTreeView->isItemHidden(mModel->indexToItem(index)) && !mTreeView->filterText().isEmpty()) {
-    mFilterEdit->clear();
-    applyFilter();
-  }
+  clearFilterHiding(index);
   // a hidden single-value field: select its node instead
   if (mTreeView->isItemHidden(mModel->indexToItem(index)))
     index = index.parent();
@@ -394,6 +410,7 @@ void WbSceneTree::setWorld(WbWorld *world) {
   connect(mTreeView, &WbTreeView::beforeContextMenuShowed, this, &WbSceneTree::updateSelection);
 
   connect(mTreeView, &WbTreeView::selectionHasChanged, this, &WbSceneTree::updateSelection);
+  connect(mTreeView, &WbTreeView::currentIndexFilteredOut, this, &WbSceneTree::revealCurrentIndex);
   connect(WbSelection::instance(), &WbSelection::selectionChangedFromSceneTree, this, &WbSceneTree::updateSelection);
 
   // attempt to restore expanded state (only if reloading)
@@ -1420,6 +1437,7 @@ void WbSceneTree::selectPose(WbAbstractPose *p) {
 
   QModelIndex newIndex = mModel->findModelIndexFromNode(p->baseNode());
   if (newIndex.isValid()) {
+    clearFilterHiding(newIndex);
     mTreeView->clearSelection();
     mTreeView->setCurrentIndex(newIndex);
     mTreeView->scrollToModelIndex(newIndex);

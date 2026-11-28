@@ -22,7 +22,8 @@
 // edit(node, field, -1), so applying a value goes through WbValueEditor::apply() and the undo stack. The items of the MF*
 // fields but MFNode are listed under their row, one editor per item bound with edit(node, field, item), with buttons
 // asking the scene tree to insert and remove items through its undo commands.
-// SFNode and MFNode fields show a summary and a button that asks the scene tree to select them.
+// SFNode and MFNode fields show a summary and a button that asks the scene tree to select them. The context menu of the
+// other rows resets their field.
 //
 
 #include <QtCore/QHash>
@@ -86,6 +87,8 @@ signals:
   // insert a default item at this index of an MF* field, or remove this item, with the undo commands of the scene tree
   void itemInsertionRequested(WbField *field, int index);
   void itemRemovalRequested(WbField *field, int index);
+  // reset this field but SFNode and MFNode to its default value, as the scene tree does
+  void fieldResetRequested(WbField *field);
 
 protected:
   bool event(QEvent *event) override;

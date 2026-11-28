@@ -99,6 +99,7 @@ private slots:
   void editFileFromInspector(const QString &fileName);
   void insertItem(WbField *field, int index);
   void removeItem(WbField *field, int index);
+  void resetField(WbField *field);
   void updateResetAction();
 
   void prepareNodeRegeneration(WbNode *node, bool nested);

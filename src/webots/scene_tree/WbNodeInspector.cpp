@@ -56,6 +56,7 @@
 #include <QtWidgets/QHBoxLayout>
 #include <QtWidgets/QLabel>
 #include <QtWidgets/QLayout>
+#include <QtWidgets/QMenu>
 #include <QtWidgets/QPushButton>
 #include <QtWidgets/QScrollArea>
 #include <QtWidgets/QScrollBar>
@@ -488,6 +489,24 @@ void WbNodeInspector::createRow(WbField *field, Section &section) {
         emit selectFieldInTreeRequested(mRows[index].field);
     });
     layout->addWidget(selectButton, 0, Qt::AlignTop);
+  }
+
+  if (!row.summary) {
+    // right-clicking the name or around the editor offers to reset the field, whose row is hidden in the scene tree
+    row.widget->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(row.widget, &QWidget::customContextMenuRequested, this, [this, index, generation](const QPoint &position) {
+      if (generation != mRowsGeneration || index >= static_cast<int>(mRows.size()) || !mRows[index].field)
+        return;
+      WbField *const field = mRows[index].field;
+      const QAction *const resetValueAction = WbActionManager::instance()->action(WbAction::RESET_VALUE);
+      QMenu menu(this);
+      QAction *const resetAction = menu.addAction(resetValueAction->icon(), resetValueAction->text());
+      resetAction->setEnabled(!field->isDefault());
+      // the menu runs an event loop in which the rows can be rebuilt
+      if (menu.exec(mRows[index].widget->mapToGlobal(position)) == resetAction && generation == mRowsGeneration &&
+          mRows[index].field == field)
+        emit fieldResetRequested(field);
+    });
   }
 
   section.bodyLayout->addWidget(row.widget);

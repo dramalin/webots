@@ -178,6 +178,7 @@ void WbSceneTree::setInspector(WbNodeInspector *inspector) {
   connect(mInspector, &WbNodeInspector::selectFieldInTreeRequested, this, &WbSceneTree::selectFieldInTree);
   connect(mInspector, &WbNodeInspector::itemInsertionRequested, this, &WbSceneTree::insertItem);
   connect(mInspector, &WbNodeInspector::itemRemovalRequested, this, &WbSceneTree::removeItem);
+  connect(mInspector, &WbNodeInspector::fieldResetRequested, this, &WbSceneTree::resetField);
   showSelectionInInspector();
 }
 
@@ -783,8 +784,27 @@ void WbSceneTree::reset() {
     updateSelection();
 
   } else {
-    WbUndoStack::instance()->push(new WbResetCommand(mSelectedItem->field()));
-    mModel->updateItem(mSelectedItem);
+    resetField(field);
+    return;
+  }
+
+  WbWorld::instance()->setModifiedFromSceneTree();
+  WbNodeOperations::instance()->purgeUnusedExternProtoDeclarations();
+
+  updateValue();
+  updateToolbar();
+}
+
+// resets a field but SFNode and MFNode, from the tree or from the inspector
+void WbSceneTree::resetField(WbField *field) {
+  assert(field && field->singleType() != WB_SF_NODE);
+  // resetting a PROTO parameter can regenerate the node and delete its field
+  const QPointer<WbField> remainingField(field);
+  WbUndoStack::instance()->push(new WbResetCommand(field));
+  if (remainingField) {
+    const QModelIndex index = mModel->findModelIndexFromField(field);
+    if (index.isValid())
+      mModel->updateItem(mModel->indexToItem(index));
   }
 
   WbWorld::instance()->setModifiedFromSceneTree();

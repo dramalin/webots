@@ -41,6 +41,7 @@
 #include "WbStandardPaths.hpp"
 #include "WbTemplateManager.hpp"
 #include "WbTreeItem.hpp"
+#include "WbUndoStack.hpp"
 #include "WbValue.hpp"
 #include "WbVector2Editor.hpp"
 #include "WbVector3Editor.hpp"
@@ -48,7 +49,9 @@
 
 #include <QtCore/QEvent>
 #include <QtGui/QAction>
+#include <QtGui/QKeyEvent>
 #include <QtWidgets/QAbstractSpinBox>
+#include <QtWidgets/QApplication>
 #include <QtWidgets/QComboBox>
 #include <QtWidgets/QHBoxLayout>
 #include <QtWidgets/QLabel>
@@ -595,6 +598,13 @@ void WbNodeInspector::setItemsExpanded(int index, bool expanded) {
 // the items are bound by index: their editors are rebuilt each time the size of the field changes
 void WbNodeInspector::rebuildItems(int index) {
   Row &row = mRows[index];
+  // the item being edited keeps the keyboard focus through the rebuild, so that Ctrl+Z keeps working after a removal
+  int focusedItem = -1;
+  const QWidget *const focusWidget = QApplication::focusWidget();
+  for (int item = 0; focusWidget && focusedItem < 0 && item < row.itemWidgets.size(); ++item) {
+    if (row.itemWidgets[item]->isAncestorOf(focusWidget))
+      focusedItem = item;
+  }
   stopEditingItems(row);
   for (QWidget *widget : row.itemWidgets) {
     // an editor can be in the middle of its apply(), or the button of the item emitting its signal: delete it later
@@ -616,6 +626,13 @@ void WbNodeInspector::rebuildItems(int index) {
   if (hiddenItemCount > 0)
     row.moreItemsButton->setText(tr("Show %n more item(s)", "", qMin(hiddenItemCount, cItemPageSize)));
   row.moreItemsButton->setVisible(hiddenItemCount > 0);
+
+  if (focusedItem >= 0) {
+    if (row.itemEditors.isEmpty())
+      row.itemsToggle->setFocus();
+    else
+      row.itemEditors[qMin(focusedItem, row.itemEditors.size() - 1)]->takeKeyboardFocus();
+  }
 }
 
 void WbNodeInspector::createItem(int index, int item) {
@@ -1048,6 +1065,28 @@ bool WbNodeInspector::eventFilter(QObject *watched, QEvent *event) {
     }
   }
   return QWidget::eventFilter(watched, event);
+}
+
+// the value editors undo and redo the world edits themselves; Ctrl+Z and Ctrl+Shift+Z pressed on the other widgets of the
+// inspector, such as the item buttons, propagate up to here and do the same
+bool WbNodeInspector::event(QEvent *event) {
+  if (event->type() == QEvent::ShortcutOverride) {
+    const QKeyEvent *const keyEvent = static_cast<QKeyEvent *>(event);
+    if (keyEvent->matches(QKeySequence::Undo) || keyEvent->matches(QKeySequence::Redo)) {
+      event->accept();
+      return true;
+    }
+  }
+  return QWidget::event(event);
+}
+
+void WbNodeInspector::keyPressEvent(QKeyEvent *event) {
+  if (event->matches(QKeySequence::Undo))
+    WbUndoStack::instance()->undo();
+  else if (event->matches(QKeySequence::Redo))
+    WbUndoStack::instance()->redo();
+  else
+    QWidget::keyPressEvent(event);
 }
 
 void WbNodeInspector::showEvent(QShowEvent *event) {

@@ -705,7 +705,8 @@ void WbNodeInspector::showNode(WbNode *node) {
   if (node == mNode) {
     if (mNode)
       updateValues();
-    else
+    else if (mPages->currentIndex() != EXTERN_PROTO_PAGE)
+      // the IMPORTABLE EXTERNPROTO list is shown while nothing is selected: keep it
       mPages->setCurrentIndex(EMPTY_PAGE);
     return;
   }

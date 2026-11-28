@@ -75,6 +75,9 @@ public:
   // apply the pending edits of every row, e.g. before saving the world
   void applyChanges();
 
+  // copy the value of this field, if it is shown, into its editors, dropping the changes they have not applied yet
+  void discardPendingEdits(const WbField *field);
+
 signals:
   // a field value was changed from the inspector
   void valueChanged();
@@ -168,10 +171,10 @@ private:
   QPushButton *mControllerButton;
 
   Section createSection(const QString &title, const QString &preferenceKey);
-  void setSectionExpanded(Section &section, bool expanded);
+  void setSectionExpanded(Section &section, bool isExpanded);
   void createRow(WbField *field, Section &section);
   void createItemList(Row &row, int index, QHBoxLayout *layout);
-  void setItemsExpanded(int index, bool expanded);
+  void setItemsExpanded(int index, bool isExpanded);
   void rebuildItems(int index);
   void createItem(int index, int item);
   void stopEditingItems(Row &row);

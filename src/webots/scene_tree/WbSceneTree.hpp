@@ -118,7 +118,7 @@ private slots:
   void selectFieldInTree(WbField *field);
   void applyFilter();
   void revealCurrentIndex();
-  void setAllFieldsShown(bool shown);
+  void setAllFieldsShown(bool isShown);
 
 private:
   QSplitter *mSplitter;

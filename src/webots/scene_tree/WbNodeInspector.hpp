@@ -28,6 +28,7 @@
 #include <QtCore/QHash>
 #include <QtCore/QList>
 #include <QtCore/QPointer>
+#include <QtCore/QString>
 #include <QtCore/QTimer>
 #include <QtWidgets/QWidget>
 
@@ -133,8 +134,13 @@ private:
   int mLabelWidth;
   // incremented each time the rows are cleared, so that loops calling into editors stop if the rows were rebuilt meanwhile
   int mRowsGeneration;
+  // the state of the inspector before the shown PROTO instance is regenerated, restored on the regenerated one: rows are
+  // identified by field name, the expanded item lists map to the number of items they show
   bool mIsAwaitingRegeneration;
   int mScrollValueBeforeRegeneration;
+  QHash<QString, int> mExpandedItemListsBeforeRegeneration;
+  QString mFocusedFieldBeforeRegeneration;
+  int mFocusedItemBeforeRegeneration;
   QTimer mRefreshTimer;
 
   QStackedWidget *mPages;
@@ -179,6 +185,7 @@ private:
   void clearLiveValues();
   void setHighlightedRow(int index, int item);
   void updateLabelWidth();
+  void restoreStateAfterRegeneration();
 
 private slots:
   void flushDirtyRows();

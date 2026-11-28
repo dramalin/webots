@@ -185,6 +185,7 @@ WbNodeInspector::WbNodeInspector(QWidget *parent) :
   mRowsGeneration(0),
   mIsAwaitingRegeneration(false),
   mScrollValueBeforeRegeneration(0),
+  mFocusedItemBeforeRegeneration(-1),
   mExternProtoEditor(NULL) {
   setObjectName("nodeInspector");
 
@@ -1121,9 +1122,26 @@ void WbNodeInspector::handlePreNodeRegeneration(WbNode *node, bool nested) {
   if (nested || !mNode || node != mNode)
     return;
 
-  // the shown PROTO instance is about to be replaced by a regenerated one: show the new one at the same place
+  // the shown PROTO instance is about to be replaced by a regenerated one: show the new one in the same state
   mIsAwaitingRegeneration = true;
   mScrollValueBeforeRegeneration = mScrollArea->verticalScrollBar()->value();
+  mExpandedItemListsBeforeRegeneration.clear();
+  mFocusedFieldBeforeRegeneration.clear();
+  mFocusedItemBeforeRegeneration = -1;
+  const QWidget *const focusWidget = QApplication::focusWidget();
+  for (const Row &row : mRows) {
+    if (!row.field)
+      continue;
+    if (row.itemsWidget && row.itemsWidget->isVisibleTo(row.widget))
+      mExpandedItemListsBeforeRegeneration.insert(row.field->name(), row.shownItemCount);
+    if (focusWidget && row.widget->isAncestorOf(focusWidget)) {
+      mFocusedFieldBeforeRegeneration = row.field->name();
+      for (int item = 0; item < row.itemWidgets.size(); ++item) {
+        if (row.itemWidgets[item]->isAncestorOf(focusWidget))
+          mFocusedItemBeforeRegeneration = item;
+      }
+    }
+  }
 }
 
 void WbNodeInspector::handlePostNodeRegeneration(WbNode *node) {
@@ -1131,23 +1149,53 @@ void WbNodeInspector::handlePostNodeRegeneration(WbNode *node) {
     return;
 
   mIsAwaitingRegeneration = false;
-  if (mNode)
-    return;
+  // the scene tree shows the regenerated node when it restores its selection, unless it skipped the update
+  if (!mNode)
+    showNode(node);
+  if (mNode == node)
+    restoreStateAfterRegeneration();
+}
 
-  showNode(node);
+void WbNodeInspector::restoreStateAfterRegeneration() {
+  // the regenerated node may have been shown while it was inserted, before it was finalized
+  showLiveValues();
+
+  for (int i = 0; i < static_cast<int>(mRows.size()); ++i) {
+    Row &row = mRows[i];
+    if (!row.itemsToggle || !row.field)
+      continue;
+    const auto expandedList = mExpandedItemListsBeforeRegeneration.constFind(row.field->name());
+    if (expandedList != mExpandedItemListsBeforeRegeneration.constEnd()) {
+      row.shownItemCount = expandedList.value();
+      setItemsExpanded(i, true);
+    }
+  }
+
+  // once the rows are laid out and after the scene tree gave the focus back to the editor it had, which is now deleted:
+  // focus the editor of the same field, then scroll as before, as focusing can scroll
+  const QString focusedField = mFocusedFieldBeforeRegeneration;
+  const int focusedItem = mFocusedItemBeforeRegeneration;
   const int scrollValue = mScrollValueBeforeRegeneration;
   const int generation = mRowsGeneration;
-  QTimer::singleShot(0, this, [this, scrollValue, generation]() {
-    if (generation == mRowsGeneration)
-      mScrollArea->verticalScrollBar()->setValue(scrollValue);
+  QTimer::singleShot(0, this, [this, focusedField, focusedItem, scrollValue, generation]() {
+    if (generation != mRowsGeneration)
+      return;
+    for (const Row &row : mRows) {
+      if (focusedField.isEmpty() || !row.field || row.field->name() != focusedField)
+        continue;
+      if (row.editor)
+        row.editor->takeKeyboardFocus();
+      else if (focusedItem >= 0 && !row.itemEditors.isEmpty())
+        row.itemEditors[qMin(focusedItem, row.itemEditors.size() - 1)]->takeKeyboardFocus();
+      else if (row.itemsToggle)
+        row.itemsToggle->setFocus();
+      break;
+    }
+    mScrollArea->verticalScrollBar()->setValue(scrollValue);
   });
 }
 
 void WbNodeInspector::handleAbortNodeRegeneration() {
-  if (!mIsAwaitingRegeneration)
-    return;
-
+  // the node stays as it is
   mIsAwaitingRegeneration = false;
-  if (!mNode)
-    mPages->setCurrentIndex(EMPTY_PAGE);
 }

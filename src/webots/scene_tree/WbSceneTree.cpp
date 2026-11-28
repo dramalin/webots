@@ -1291,7 +1291,8 @@ void WbSceneTree::updateSelection() {
   QModelIndex currentIndex = mTreeView->currentIndex();
   if (!currentIndex.isValid()) {
     mSelectedItem = NULL;
-    if (mInspector)
+    // during a regeneration the inspector keeps the node, to show the regenerated one in the same state
+    if (mInspector && !mIsNodeRegenerationPending)
       mInspector->showNode(NULL);
     enableObjectViewActions(false);
     mActionManager->action(WbAction::OPEN_HELP)->setEnabled(false);

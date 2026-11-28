@@ -160,10 +160,18 @@ resources/icons/core/
 resources/icons/core/*.png
 resources/icons/core/license.txt
 resources/icons/core/webots_doc.ico [windows]
-resources/icons/dark/
-resources/icons/dark/*.png
-resources/icons/light/
-resources/icons/light/*.png
+resources/icons/fluent_on_dark/
+resources/icons/fluent_on_dark/*.png
+resources/icons/fluent_on_dark/LICENSE
+resources/icons/fluent_on_dark_disabled/
+resources/icons/fluent_on_dark_disabled/*.png
+resources/icons/fluent_on_dark_disabled/LICENSE
+resources/icons/fluent_on_light/
+resources/icons/fluent_on_light/*.png
+resources/icons/fluent_on_light/LICENSE
+resources/icons/fluent_on_light_disabled/
+resources/icons/fluent_on_light_disabled/*.png
+resources/icons/fluent_on_light_disabled/LICENSE
 resources/images/
 resources/images/*.png
 resources/images/splash_images/
@@ -285,9 +293,8 @@ resources/stylesheet.linux.qss [linux]
 resources/stylesheet.macos.qss [mac]
 resources/stylesheet.windows.qss [windows]
 resources/version.txt
-resources/webots_classic.qss
-resources/webots_dusk.qss
-resources/webots_night.qss
+resources/webots_fluent_dark.qss
+resources/webots_fluent_light.qss
 
 scripts/
 scripts/preferences_cleaner [recurse]

@@ -42,11 +42,9 @@ QCheckBox#telemetryCheckBox:indicator:checked {
 }
 
 WbMainWindow {
-  qproperty-layoutStyle: "fluent";
   qproperty-enabledIconPath: "icons/fluent_on_dark";
   qproperty-disabledIconPath: "icons/fluent_on_dark_disabled";
   qproperty-coreIconPath: "icons/core";
-  qproperty-toolBarAlign: "left";
 }
 
 QMainWindow::separator {
@@ -266,34 +264,8 @@ QScrollArea#timeLabelContainer {
   background-color: transparent;
 }
 
-QLabel#timeLabel {
-  font-family: "Cascadia Code", "Consolas";
-  font-size: 12px;
-  min-width: 78px;
-  background: transparent;
-  color: rgba(255, 255, 255, 72%);
-  qproperty-alignment: 'AlignLeft | AlignVCenter';
-}
-
-QLabel#separator {
-  margin-left: 2px;
-  font-size: 12px;
-  background: transparent;
-  color: rgba(255, 255, 255, 50%);
-  qproperty-alignment: 'AlignHCenter | AlignVCenter';
-}
-
 QScrollArea#speedLabelContainer {
   background-color: transparent;
-}
-
-QLabel#speedLabel {
-  font-family: "Cascadia Code", "Consolas";
-  min-width: 36px;
-  font-size: 12px;
-  background: transparent;
-  color: rgba(255, 255, 255, 72%);
-  qproperty-alignment: 'AlignRight | AlignVCenter';
 }
 
 QLabel#dockWidgetTitleText {
@@ -462,11 +434,6 @@ QLabel#nodePixmapLabel {
 }
 
 /* field editor */
-
-/* under Fluent the wrapper is a card (#fluentCard), the Night selector stays for the selector-coverage check */
-QWidget#wrapper {
-  border: none;
-}
 
 QLabel#titleLabel {
   border: none;

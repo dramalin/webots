@@ -28,7 +28,7 @@ MainApplication::MainApplication() {
 
   // set icon paths
   QDir::addSearchPath("icons", StandardPaths::getCurrentLibraryPath() + "icons");
-  QDir::addSearchPath("icons", StandardPaths::getWebotsHomePath() + "resources/icons/dark");
+  QDir::addSearchPath("icons", StandardPaths::getWebotsHomePath() + "resources/icons/fluent_on_light");
 
   // init application
   mMainApplicationPrivate = new MainApplicationPrivate(c, const_cast<char **>(v));

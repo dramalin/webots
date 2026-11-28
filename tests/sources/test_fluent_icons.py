@@ -43,8 +43,8 @@ class TestFluentIcons(unittest.TestCase):
     def setUp(self):
         """Gather the icon names loaded through the enabledIcons: and disabledIcons: search paths."""
         sources = glob.glob(os.path.join(WEBOTS_HOME, 'src', 'webots', '**', '*.cpp'), recursive=True)
-        # webots_night.qss is the base of the Fluent themes, stylesheet.*.qss apply to every theme
-        style_sheets = [os.path.join(WEBOTS_HOME, 'resources', 'webots_night.qss')] + \
+        # Fluent Dark is the base of the Fluent themes, stylesheet.*.qss apply to every theme
+        style_sheets = [os.path.join(WEBOTS_HOME, 'resources', 'webots_fluent_dark.qss')] + \
             glob.glob(os.path.join(WEBOTS_HOME, 'resources', 'stylesheet.*.qss'))
         self.enabledNames = set(NODE_CATEGORY_ICONS + ON_ACCENT_ICONS)
         self.disabledNames = set()

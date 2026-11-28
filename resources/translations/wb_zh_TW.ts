@@ -601,18 +601,6 @@ Invalid USE nodes that refer to DEF nodes defined outside the %2 node are turned
         <translation>將網格三角化時偵測到重複的頂點。請嘗試以 3D 建模軟體開啟您的模型並移除重複的頂點，再重新匯入。</translation>
     </message>
     <message>
-        <source>The Classic theme is the theme you are already familiar with, Webots&apos; look for the last few years.</source>
-        <translation>經典主題是您已熟悉的主題，也是 Webots 過去幾年的外觀。</translation>
-    </message>
-    <message>
-        <source>The Night theme features clean lines, flat design, and a subdued color palette with highlights in just the right places to make interacting with Webots even more intuitive.</source>
-        <translation>夜間主題採用簡潔的線條、扁平化設計與柔和的配色，並在恰當之處加上強調色，讓操作 Webots 更加直覺。</translation>
-    </message>
-    <message>
-        <source>The Dusk theme is a second modern dark theme, also featuring the same clean flat design, with a light green accent color. It&apos;s the developers&apos; favorite!</source>
-        <translation>黃昏主題是第二款現代深色主題，同樣採用簡潔的扁平化設計，並搭配淺綠色強調色。這是開發人員的最愛！</translation>
-    </message>
-    <message>
         <source>Deleted invalid USE %1 node: %3</source>
         <translation>已刪除無效的 USE %1 節點：%3</translation>
     </message>
@@ -677,10 +665,6 @@ This can be caused by duplicate vertices in your mesh. Try to open your model in
     <message>
         <source>Can&apos;t insert a &apos;%1&apos; node in the &apos;geometry&apos; field of &apos;Shape&apos; node if the &apos;appearance&apos; field contains a &apos;PBRAppearance&apos; node, please use an &apos;Appearance&apos; node instead.</source>
         <translation>若「appearance」欄位包含「PBRAppearance」節點，則無法將「%1」節點插入「Shape」節點的「geometry」欄位，請改用「Appearance」節點。</translation>
-    </message>
-    <message>
-        <source>angle:</source>
-        <translation>角度：</translation>
     </message>
     <message>
         <source>Found deprecated gravity vector (%1 %2 %3) in WorldInfo, using gravity vector length: %4</source>
@@ -2394,6 +2378,10 @@ Color %1: %2 %3 %4</source>
         <source>New name:</source>
         <translation>新名稱：</translation>
     </message>
+    <message>
+        <source>Console %1</source>
+        <translation>主控台 %1</translation>
+    </message>
 </context>
 <context>
     <name>WbContactProperties</name>
@@ -2932,13 +2920,6 @@ and show the new robot window)</source>
     <message>
         <source>Invalid &apos;%1&apos; changed to %2. The value should be either %3 or positive.</source>
         <translation>無效的「%1」已改為 %2。值應為 %3 或正數。</translation>
-    </message>
-</context>
-<context>
-    <name>WbFieldEditor</name>
-    <message>
-        <source>Selection: </source>
-        <translation>選取：</translation>
     </message>
 </context>
 <context>
@@ -4299,6 +4280,10 @@ As a consequence, some project-related functionalities may not work.</source>
         <source>Could not open file for editing: &apos;%1&apos;.</source>
         <translation>無法開啟要編輯的檔案：「%1」。</translation>
     </message>
+    <message>
+        <source>Inspector</source>
+        <translation>屬性面板</translation>
+    </message>
 </context>
 <context>
     <name>WbMatter</name>
@@ -5053,6 +5038,71 @@ Do you want to continue?</source>
         <source>Print EXTERNPROTO</source>
         <translation>列印 EXTERNPROTO</translation>
     </message>
+    <message>
+        <source>DEF:</source>
+        <translation>DEF 名稱：</translation>
+    </message>
+</context>
+<context>
+    <name>WbNodeInspector</name>
+    <message>
+        <source>Select a node in the scene tree or the 3D view to see its fields.</source>
+        <translation>在場景樹或 3D 檢視中選取節點，即可查看其欄位。</translation>
+    </message>
+    <message>
+        <source>This is a USE node: select its DEF node to edit its fields.</source>
+        <translation>這是 USE 節點：請選取其 DEF 節點以編輯欄位。</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation>位置</translation>
+    </message>
+    <message>
+        <source>Fields</source>
+        <translation>欄位</translation>
+    </message>
+    <message>
+        <source>Live values</source>
+        <translation>即時數值</translation>
+    </message>
+    <message>
+        <source>Velocity</source>
+        <translation>速度</translation>
+    </message>
+    <message>
+        <source>Mass</source>
+        <translation>質量</translation>
+    </message>
+    <message>
+        <source>Robot window</source>
+        <translation>機器人視窗</translation>
+    </message>
+    <message>
+        <source>Open controller</source>
+        <translation>開啟控制器</translation>
+    </message>
+    <message>
+        <source>Show in tree</source>
+        <translation>在場景樹中顯示</translation>
+    </message>
+    <message>
+        <source>Select this field in the scene tree to edit it.</source>
+        <translation>在場景樹中選取此欄位以進行編輯。</translation>
+    </message>
+    <message>
+        <source>empty</source>
+        <translation>空</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n item(s)</source>
+        <translation>
+            <numerusform>%n 項</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 · PROTO from %2</source>
+        <translation>%1 · 來自 %2 的 PROTO</translation>
+    </message>
 </context>
 <context>
     <name>WbNodeOperations</name>
@@ -5067,6 +5117,25 @@ Do you want to continue?</source>
     <message>
         <source>Conflicting declarations for &apos;%1&apos; are provided: &quot;%2&quot; and &quot;%3&quot;, the first one will be used after saving and reverting the world. To use the other instead you will need to change it manually in the world file.</source>
         <translation>「%1」提供了互相衝突的宣告：「%2」與「%3」，儲存並還原世界後將使用第一個。若要改用另一個，需要手動修改世界檔案。</translation>
+    </message>
+</context>
+<context>
+    <name>WbNodePane</name>
+    <message>
+        <source>Node</source>
+        <translation>節點</translation>
+    </message>
+    <message>
+        <source>Mass</source>
+        <translation>質量</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation>位置</translation>
+    </message>
+    <message>
+        <source>Velocity</source>
+        <translation>速度</translation>
     </message>
 </context>
 <context>
@@ -6139,6 +6208,14 @@ Webots 會擷取並儲存一張 768px × 432px（16:9）的 .jpg 格式世界螢
         <source>Quaternions</source>
         <translation>四元數</translation>
     </message>
+    <message>
+        <source>Rotation type and normalization</source>
+        <translation>旋轉類型與正規化</translation>
+    </message>
+    <message>
+        <source>angle:</source>
+        <translation>角度：</translation>
+    </message>
 </context>
 <context>
     <name>WbRotationalMotor</name>
@@ -6320,6 +6397,18 @@ Do you want to continue?</source>
         <source>Could not create temporary file: &apos;%1&apos;.</source>
         <translation>無法建立暫存檔案：「%1」。</translation>
     </message>
+    <message>
+        <source>Filter nodes</source>
+        <translation>篩選節點</translation>
+    </message>
+    <message>
+        <source>Show all fields</source>
+        <translation>顯示所有欄位</translation>
+    </message>
+    <message>
+        <source>Show the fields edited in the inspector in the scene tree too.</source>
+        <translation>同時在場景樹中顯示在屬性面板中編輯的欄位。</translation>
+    </message>
 </context>
 <context>
     <name>WbShape</name>
@@ -6374,10 +6463,6 @@ export animation</source>
     <message>
         <source>Start video recording of the current simulation.</source>
         <translation>開始錄製目前模擬的影片。</translation>
-    </message>
-    <message>
-        <source>Simulation View</source>
-        <translation>模擬檢視</translation>
     </message>
     <message>
         <source>Images (*.png *.jpg *.jpeg)</source>
@@ -6464,6 +6549,22 @@ Do you want to open it now?</source>
     <message>
         <source>Maximize the simulation view.</source>
         <translation>最大化模擬視圖。</translation>
+    </message>
+    <message>
+        <source>&amp;Optional Rendering</source>
+        <translation>選用繪製(&amp;O)</translation>
+    </message>
+    <message>
+        <source>Recording a movie</source>
+        <translation>正在錄製影片</translation>
+    </message>
+    <message>
+        <source>Capture</source>
+        <translation>擷取</translation>
+    </message>
+    <message>
+        <source>View</source>
+        <translation>檢視</translation>
     </message>
 </context>
 <context>
@@ -7199,6 +7300,10 @@ Do you want to save it before closing?</source>
     <message>
         <source>Toggle the view of the text editor.</source>
         <translation>切換文字編輯器的顯示。</translation>
+    </message>
+    <message>
+        <source>&amp;Text Editor</source>
+        <translation>文字編輯器(&amp;E)</translation>
     </message>
 </context>
 <context>

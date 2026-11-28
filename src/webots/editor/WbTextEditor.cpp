@@ -53,7 +53,7 @@ WbTextEditor::WbTextEditor(QWidget *parent) : WbDockWidget(parent) {
 
   // setup for main window
   QAction *action = toggleViewAction();
-  action->setText("&Text Editor");
+  action->setText(tr("&Text Editor"));
   action->setStatusTip(tr("Toggle the view of the text editor."));
   action->setShortcut(Qt::CTRL | Qt::Key_E);
 

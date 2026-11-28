@@ -30,13 +30,9 @@
 #include <QtWidgets/QPushButton>
 #include <QtWidgets/QToolButton>
 
-static const QVector<QStringList> LABELS(QVector<QStringList>() << (QStringList() << "x:"
-                                                                                  << "y:"
-                                                                                  << "z:" << QObject::tr("angle:"))
-                                                                << (QStringList() << "w:"
-                                                                                  << "x:"
-                                                                                  << "y:"
-                                                                                  << "z:"));
+// translated at use time with tr(): calling tr() while this static table is initialized would skip the translator
+static const char *const LABELS[2][4] = {{"x:", "y:", "z:", QT_TRANSLATE_NOOP("WbRotationEditor", "angle:")},
+                                         {"w:", "x:", "y:", "z:"}};
 static const QVector<QStringList> UNITS(QVector<QStringList>() << (QStringList() << "m"
                                                                                  << "m"
                                                                                  << "m"
@@ -60,7 +56,7 @@ WbRotationEditor::WbRotationEditor(QWidget *parent) :
   mLayout->addWidget(mRotationTypeComboBox, 1, 1);
   mCurrentRotationType = 0;
   for (int i = 0; i < 4; ++i) {
-    mLabel[i] = new QLabel(LABELS[AXIS_ANGLE][i], this);
+    mLabel[i] = new QLabel(tr(LABELS[AXIS_ANGLE][i]), this);
     mLayout->addWidget(mLabel[i], i + 2, 0, Qt::AlignRight);
     mSpinBoxes[i] = new WbFieldDoubleSpinBox(this, i == 3 ? WbFieldDoubleSpinBox::RADIANS : WbFieldDoubleSpinBox::AXIS);
     connect(mSpinBoxes[i], &WbFieldDoubleSpinBox::valueApplied, this, &WbRotationEditor::apply);
@@ -235,7 +231,7 @@ void WbRotationEditor::normalize() {
 void WbRotationEditor::updateRotationType(int index) {
   applyIfNeeded();
   for (int i = 0; i < 4; ++i) {
-    mLabel[i]->setText(LABELS[mRotationTypeComboBox->currentIndex()][i]);
+    mLabel[i]->setText(tr(LABELS[mRotationTypeComboBox->currentIndex()][i]));
     mUnitLabel[i]->setText(UNITS[mRotationTypeComboBox->currentIndex()][i]);
     if (mIsCompact)
       mLabel[i]->setText(compactAxisLabel(mLabel[i]->text()));

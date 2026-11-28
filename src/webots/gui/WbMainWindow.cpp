@@ -1590,12 +1590,14 @@ void WbMainWindow::updateBeforeWorldLoading(bool reloading) {
   mSimulationView->prepareWorldLoading();
   WbVisualBoundingSphere::deleteInstance();
 
-  foreach (WbConsole *console, mConsoles) {
+  // empty mConsoles first: deleting a console emits visibilityChanged, whose slot walks mConsoles
+  const QList<WbConsole *> consoles = mConsoles;
+  mConsoles.clear();
+  foreach (WbConsole *console, consoles) {
     mDockWidgets.removeAll(console);
     delete console;
-    updateBottomPanelTitleBars();
   }
-  mConsoles.clear();
+  updateBottomPanelTitleBars();
 }
 
 void WbMainWindow::updateAfterWorldLoading(bool reloading, bool firstLoad) {

@@ -131,6 +131,22 @@ namespace {
     return location;
   }
 
+  // "camera_fieldOfView" -> "camera_|field|Of|View" with zero-width spaces: a long field name wraps onto the next line at
+  // its word boundaries instead of being elided
+  QString breakableFieldName(const QString &name) {
+    static const QChar zeroWidthSpace(0x200B);
+    QString text;
+    for (int i = 0; i < name.size(); ++i) {
+      const QChar character = name.at(i);
+      if (i > 0 && ((character.isUpper() && name.at(i - 1).isLower()) || (character.isDigit() && name.at(i - 1).isLetter())))
+        text += zeroWidthSpace;
+      text += character;
+      if (character == '_' && i + 1 < name.size())
+        text += zeroWidthSpace;
+    }
+    return text;
+  }
+
   bool isPositionField(const WbField *field) {
     const QString &name = field->name();
     const WbFieldType type = field->type();
@@ -242,6 +258,8 @@ WbNodeInspector::WbNodeInspector(QWidget *parent) :
     // flat inside the inspector card rather than a card in a card, which also saves their margins in a narrow dock
     viewers[i]->setObjectName("inspectorViewer");
     viewers[i]->layout()->setContentsMargins(0, 0, 0, 0);
+    // the values change while the simulation runs: long ones are clipped rather than widening the inspector
+    viewers[i]->setSizePolicy(QSizePolicy::Ignored, viewers[i]->sizePolicy().verticalPolicy());
     mLiveValuesSection.bodyLayout->addWidget(viewerLabels[i]);
     mLiveValuesSection.bodyLayout->addWidget(viewers[i]);
   }
@@ -378,11 +396,13 @@ void WbNodeInspector::createRow(WbField *field, Section &section) {
   layout->setContentsMargins(4, 2, 4, 2);
   layout->setSpacing(8);
 
-  WbInspectorElidedLabel *const nameLabel = createElidedLabel("inspectorFieldLabel", Qt::ElideRight, row.widget);
+  // a long name wraps onto a second line rather than being elided
+  QLabel *const nameLabel = new QLabel(breakableFieldName(field->name()), row.widget);
+  nameLabel->setObjectName("inspectorFieldLabel");
+  nameLabel->setTextFormat(Qt::PlainText);
+  nameLabel->setWordWrap(true);
   nameLabel->setFixedWidth(mLabelWidth);
-  nameLabel->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Preferred);  // layouts give no width to Ignored widgets
   nameLabel->setMinimumHeight(24);
-  nameLabel->setFullText(field->name());
   nameLabel->setToolTip(QString("%1 (%2)").arg(field->name(), field->value()->shortTypeName()));
   layout->addWidget(nameLabel, 0, Qt::AlignTop);
   row.nameLabel = nameLabel;

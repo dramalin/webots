@@ -199,7 +199,8 @@ void WbSceneTree::clearFilterHiding(const QModelIndex &index) {
 // a node inserted from the GUI got selected but doesn't match the filter: show it
 void WbSceneTree::revealCurrentIndex() {
   const QModelIndex index = mTreeView->currentIndex();
-  if (!index.isValid())
+  // a regenerated node replaces a node that the filter may already hide
+  if (!index.isValid() || mIsNodeRegenerationPending)
     return;
   clearFilterHiding(index);
   // clearing the filter restored the expansion from before filtering

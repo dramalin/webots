@@ -283,7 +283,6 @@ QT_SOURCES = WbAboutBox.cpp \
   WbField.cpp \
   WbFieldChecker.cpp \
   WbFieldDoubleSpinBox.cpp \
-  WbFieldEditor.cpp \
   WbFieldIntSpinBox.cpp \
   WbFieldLineEdit.cpp \
   WbFindReplaceDialog.cpp \
@@ -352,7 +351,6 @@ QT_SOURCES = WbAboutBox.cpp \
   WbNodeEditor.cpp \
   WbNodeInspector.cpp \
   WbNodeOperations.cpp \
-  WbNodePane.cpp \
   WbNodeReader.cpp \
   WbNormal.cpp \
   WbOdeContext.cpp \

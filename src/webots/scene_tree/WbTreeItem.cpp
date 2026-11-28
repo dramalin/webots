@@ -284,6 +284,14 @@ int WbTreeItem::row() const {
   return mParent->mChildren.indexOf(const_cast<WbTreeItem *>(this));
 }
 
+bool WbTreeItem::isFixedRowsField(const WbField *field) {
+  if (FIXED_ROWS_MFFIELD.contains(field->name()))
+    return true;
+
+  const QList<WbField *> &internalFields = field->internalFields();
+  return !internalFields.isEmpty() && internalFields.at(0) && FIXED_ROWS_MFFIELD.contains(internalFields.at(0)->name());
+}
+
 bool WbTreeItem::isFixedRowsMFitem() const {
   assert(isItem());
 
@@ -292,51 +300,14 @@ bool WbTreeItem::isFixedRowsMFitem() const {
     return false;
 
   const WbField *f = p->field();
-  if (f == NULL)
-    return false;
-
-  foreach (const QString &name, FIXED_ROWS_MFFIELD) {
-    if (f->name() == name)
-      return true;
-  }
-
-  if (f->internalFields().size() > 0) {
-    f = f->internalFields().at(0);
-    if (f == NULL)
-      return false;
-    foreach (const QString &name, FIXED_ROWS_MFFIELD) {
-      if (f->name() == name)
-        return true;
-    }
-  }
-
-  return false;
+  return f && isFixedRowsField(f);
 }
 
 bool WbTreeItem::isNonEmptyFixedRowsMFfield() const {
   assert(isField());
 
   const WbField *f = field();
-  if (f == NULL || !f->isMultiple())
-    return false;
-
-  foreach (const QString &name, FIXED_ROWS_MFFIELD) {
-    if (f->name() == name)
-      return !dynamic_cast<WbMultipleValue *>(f->value())->isEmpty();
-  }
-
-  if (f->internalFields().size() > 0) {
-    f = f->internalFields().at(0);
-    if (f == NULL)
-      return false;
-
-    foreach (const QString &name, FIXED_ROWS_MFFIELD) {
-      if (f->name() == name)
-        return !dynamic_cast<WbMultipleValue *>(f->value())->isEmpty();
-    }
-  }
-
-  return false;
+  return f && f->isMultiple() && isFixedRowsField(f) && !dynamic_cast<WbMultipleValue *>(f->value())->isEmpty();
 }
 
 bool WbTreeItem::canInsert() const {

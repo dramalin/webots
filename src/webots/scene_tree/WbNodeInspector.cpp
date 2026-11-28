@@ -16,11 +16,13 @@
 
 #include "WbAction.hpp"
 #include "WbActionManager.hpp"
+#include "WbApplication.hpp"
 #include "WbBaseNode.hpp"
 #include "WbBoolEditor.hpp"
 #include "WbColorEditor.hpp"
 #include "WbDoubleEditor.hpp"
 #include "WbExtendedStringEditor.hpp"
+#include "WbExternProtoEditor.hpp"
 #include "WbField.hpp"
 #include "WbGuiRefreshOracle.hpp"
 #include "WbIntEditor.hpp"
@@ -38,6 +40,7 @@
 #include "WbSolid.hpp"
 #include "WbStandardPaths.hpp"
 #include "WbTemplateManager.hpp"
+#include "WbTreeItem.hpp"
 #include "WbValue.hpp"
 #include "WbVector2Editor.hpp"
 #include "WbVector3Editor.hpp"
@@ -61,11 +64,14 @@
 #include <cassert>
 
 namespace {
-  enum Page { EMPTY_PAGE = 0, NODE_PAGE };
+  enum Page { EMPTY_PAGE = 0, NODE_PAGE, EXTERN_PROTO_PAGE };
 
   // width of the field name column: as in the mockup, narrower in a narrow inspector
   const int cMaximumLabelWidth = 96;
   const int cMinimumLabelWidth = 56;
+
+  // items of an MF* field given an editor at once: large fields such as coordIndex show more on request
+  const int cItemPageSize = 50;
 
   // label that elides its text to its width instead of widening its parent: long PROTO paths and field names must not
   // widen the inspector dock
@@ -147,6 +153,19 @@ namespace {
     return text;
   }
 
+  // the MF* fields whose items are values, edited in the inspector; the items of the MFNode fields stay in the scene tree
+  bool isItemList(const WbField *field) {
+    return field->isMultiple() && field->type() != WB_MF_NODE;
+  }
+
+  // free text, vectors and rotations fill the value column and shrink with it, the other controls keep their size on its
+  // left, like a property grid
+  bool isFillingEditor(const WbField *field) {
+    const WbFieldType type = field->singleType();
+    return !field->hasRestrictedValues() &&
+           (type == WB_SF_STRING || type == WB_SF_VEC2F || type == WB_SF_VEC3F || type == WB_SF_ROTATION);
+  }
+
   bool isPositionField(const WbField *field) {
     const QString &name = field->name();
     const WbFieldType type = field->type();
@@ -162,7 +181,8 @@ WbNodeInspector::WbNodeInspector(QWidget *parent) :
   mLabelWidth(cMaximumLabelWidth),
   mRowsGeneration(0),
   mIsAwaitingRegeneration(false),
-  mScrollValueBeforeRegeneration(0) {
+  mScrollValueBeforeRegeneration(0),
+  mExternProtoEditor(NULL) {
   setObjectName("nodeInspector");
 
   mRefreshTimer.setSingleShot(true);
@@ -226,7 +246,7 @@ WbNodeInspector::WbNodeInspector(QWidget *parent) :
   bodyLayout->setContentsMargins(8, 0, 8, 8);
   bodyLayout->setSpacing(0);
 
-  // DEF name, USE count, Print EXTERNPROTO, triangle count and resize handles, as in the "Node" tab of WbNodePane
+  // DEF name, USE count, Print EXTERNPROTO, triangle count and resize handles
   mNodeEditor = new WbNodeEditor(body);
   mNodeEditor->layout()->setContentsMargins(0, 0, 0, 0);
   mNodeEditor->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum);
@@ -244,7 +264,7 @@ WbNodeInspector::WbNodeInspector(QWidget *parent) :
   mFieldsSection = createSection(tr("Fields"), "Inspector/fieldsCollapsed");
   mLiveValuesSection = createSection(tr("Live values"), "Inspector/liveValuesCollapsed");
 
-  // live values: the viewers of the WbNodePane tabs
+  // live values: position, velocity and mass viewers
   mPositionViewerLabel = new QLabel(tr("Position"), mLiveValuesSection.body);
   mPositionViewer = new WbPositionViewer(mLiveValuesSection.body);
   mVelocityViewerLabel = new QLabel(tr("Velocity"), mLiveValuesSection.body);
@@ -299,6 +319,31 @@ WbNodeInspector::WbNodeInspector(QWidget *parent) :
   footerLayout->addStretch(1);
   nodeLayout->addWidget(mFooter);
 
+  // IMPORTABLE EXTERNPROTO page
+  QWidget *const externProtoPage = new QWidget(mPages);
+  QVBoxLayout *const externProtoLayout = new QVBoxLayout(externProtoPage);
+  externProtoLayout->setContentsMargins(0, 0, 0, 0);
+  externProtoLayout->setSpacing(0);
+  QLabel *const externProtoTitle = new QLabel("IMPORTABLE EXTERNPROTO", externProtoPage);
+  externProtoTitle->setObjectName("inspectorTitle");
+  externProtoTitle->setContentsMargins(12, 10, 12, 8);
+  externProtoLayout->addWidget(externProtoTitle);
+  QScrollArea *const externProtoScrollArea = new QScrollArea(externProtoPage);
+  externProtoScrollArea->setObjectName("inspectorScrollArea");
+  externProtoScrollArea->setWidgetResizable(true);
+  externProtoScrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+  externProtoScrollArea->setFrameShape(QFrame::NoFrame);
+  mExternProtoEditor = new WbExternProtoEditor();
+  mExternProtoEditor->setObjectName("inspectorBody");
+  mExternProtoEditor->layout()->setContentsMargins(12, 0, 12, 8);
+  externProtoScrollArea->setWidget(mExternProtoEditor);
+  externProtoLayout->addWidget(externProtoScrollArea, 1);
+  mPages->insertWidget(EXTERN_PROTO_PAGE, externProtoPage);
+  connect(WbApplication::instance(), &WbApplication::worldLoadCompleted, this, [this]() {
+    if (mPages->currentIndex() == EXTERN_PROTO_PAGE)
+      mExternProtoEditor->updateContents();
+  });
+
   mPages->setCurrentIndex(EMPTY_PAGE);
 }
 
@@ -343,8 +388,8 @@ void WbNodeInspector::setSectionExpanded(Section &section, bool expanded) {
 }
 
 WbValueEditor *WbNodeInspector::createEditor(const WbField *field, QWidget *parent) {
-  // the same editor classes as WbFieldEditor
-  switch (field->type()) {
+  // one per single type, also for the items of the MF* fields
+  switch (field->singleType()) {
     case WB_SF_BOOL:
       return new WbBoolEditor(parent);
     case WB_SF_STRING: {
@@ -389,6 +434,13 @@ void WbNodeInspector::createRow(WbField *field, Section &section) {
   row.editor = NULL;
   row.summary = NULL;
   row.isDirty = false;
+  row.itemsToggle = NULL;
+  row.addItemButton = NULL;
+  row.itemsWidget = NULL;
+  row.moreItemsButton = NULL;
+  row.itemCount = 0;
+  row.shownItemCount = cItemPageSize;
+  row.isFixedRowCount = WbTreeItem::isFixedRowsField(field);
   row.widget = new QWidget(section.body);
   row.widget->setObjectName("inspectorRow");
   row.widget->setAttribute(Qt::WA_StyledBackground);
@@ -408,36 +460,20 @@ void WbNodeInspector::createRow(WbField *field, Section &section) {
   row.nameLabel = nameLabel;
 
   if (field->isSingle() && field->type() != WB_SF_NODE) {
-    // edited in place, bound and applied as in WbFieldEditor::editField()
+    // edited in place
     row.editor = createEditor(field, row.widget);
-    row.editor->layout()->setContentsMargins(0, 0, 0, 0);
-    // free text, vectors and rotations fill the value column and shrink with it, the other controls keep their size on
-    // its left, like a property grid
-    const WbFieldType type = field->type();
-    const bool isFillingRow = !field->hasRestrictedValues() &&
-                              (type == WB_SF_STRING || type == WB_SF_VEC2F || type == WB_SF_VEC3F || type == WB_SF_ROTATION);
-    if (isFillingRow)
+    if (isFillingEditor(field))
       layout->addWidget(row.editor, 1);
     else {
       layout->addWidget(row.editor);
       layout->addStretch(1);
     }
     row.editor->edit(mNode, field, -1);
-    connect(row.editor, &WbValueEditor::valueChanged, this, &WbNodeInspector::valueChanged);
-    connect(row.editor, &WbValueEditor::valueInvalidated, this, [this, index, generation]() {
-      // the value was deleted: the row can no longer be refreshed
-      if (generation == mRowsGeneration && index < static_cast<int>(mRows.size()))
-        mRows[index].field = NULL;
-    });
-    // the wheel scrolls the inspector unless the spin box or combo box has the focus
-    for (QWidget *widget : row.editor->findChildren<QWidget *>()) {
-      if (qobject_cast<QAbstractSpinBox *>(widget) || qobject_cast<QComboBox *>(widget)) {
-        widget->setFocusPolicy(Qt::StrongFocus);
-        widget->installEventFilter(this);
-      }
-    }
-  } else {
-    // SFNode and MF* fields keep being edited in the scene tree
+    prepareEditor(row.editor, index, generation);
+  } else if (isItemList(field))
+    createItemList(row, index, layout);
+  else {
+    // SFNode and MFNode fields keep being edited in the scene tree
     row.summary = createElidedLabel("inspectorSummary", Qt::ElideRight, row.widget);
     layout->addWidget(row.summary, 1);
     QPushButton *const selectButton = new QPushButton(tr("Show in tree"), row.widget);
@@ -454,7 +490,7 @@ void WbNodeInspector::createRow(WbField *field, Section &section) {
   row.widget->show();  // now rather than on the next event loop pass, so that the first layout includes it
   mRows.push_back(row);
   mRowIndices.insert(field, index);
-  if (row.summary)
+  if (!row.editor)
     refreshRow(index);
 
   // refresh the row when the value changes from the simulation, a supervisor, undo or another editor
@@ -464,14 +500,194 @@ void WbNodeInspector::createRow(WbField *field, Section &section) {
   mConnections << connect(field, &WbField::valueChangedByWebots, this, markDirty);
 }
 
+void WbNodeInspector::prepareEditor(WbValueEditor *editor, int index, int generation) {
+  editor->layout()->setContentsMargins(0, 0, 0, 0);
+  connect(editor, &WbValueEditor::valueChanged, this, &WbNodeInspector::valueChanged);
+  connect(editor, &WbValueEditor::valueInvalidated, this, [this, index, generation]() {
+    // the value was deleted: the row can no longer be refreshed
+    if (generation == mRowsGeneration && index < static_cast<int>(mRows.size()))
+      mRows[index].field = NULL;
+  });
+  // the wheel scrolls the inspector unless the spin box or combo box has the focus
+  for (QWidget *widget : editor->findChildren<QWidget *>()) {
+    if (qobject_cast<QAbstractSpinBox *>(widget) || qobject_cast<QComboBox *>(widget)) {
+      widget->setFocusPolicy(Qt::StrongFocus);
+      widget->installEventFilter(this);
+    }
+  }
+}
+
+// value column of an MF* field: "3 items" toggling the list of its items, and a button adding an item at the end
+void WbNodeInspector::createItemList(Row &row, int index, QHBoxLayout *layout) {
+  const int generation = mRowsGeneration;
+  QWidget *const column = new QWidget(row.widget);
+  QVBoxLayout *const columnLayout = new QVBoxLayout(column);
+  columnLayout->setContentsMargins(0, 0, 0, 0);
+  columnLayout->setSpacing(2);
+
+  QHBoxLayout *const headerLayout = new QHBoxLayout();
+  headerLayout->setContentsMargins(0, 0, 0, 0);
+  headerLayout->setSpacing(4);
+  row.itemsToggle = new QToolButton(column);
+  row.itemsToggle->setObjectName("inspectorItemsToggle");
+  row.itemsToggle->setCheckable(true);
+  row.itemsToggle->setAutoRaise(true);
+  row.itemsToggle->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+  row.itemsToggle->setArrowType(Qt::RightArrow);
+  row.itemsToggle->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+  row.itemsToggle->setToolTip(tr("Show or hide the items of this field."));
+  connect(row.itemsToggle, &QToolButton::toggled, this, [this, index, generation](bool checked) {
+    if (generation == mRowsGeneration && index < static_cast<int>(mRows.size()))
+      setItemsExpanded(index, checked);
+  });
+  headerLayout->addWidget(row.itemsToggle, 1);
+  row.addItemButton = new QToolButton(column);
+  row.addItemButton->setObjectName("inspectorItemButton");
+  row.addItemButton->setText("+");
+  row.addItemButton->setToolTip(tr("Add an item at the end of this field."));
+  connect(row.addItemButton, &QToolButton::clicked, this, [this, index, generation]() {
+    if (generation != mRowsGeneration || index >= static_cast<int>(mRows.size()) || !mRows[index].field)
+      return;
+    WbField *const field = mRows[index].field;
+    setItemsExpanded(index, true);
+    // the new item gets an editor: show the page holding it
+    const int size = static_cast<WbMultipleValue *>(field->value())->size();
+    mRows[index].shownItemCount = qMax(mRows[index].shownItemCount, size + 1);
+    emit itemInsertionRequested(field, size);
+  });
+  headerLayout->addWidget(row.addItemButton);
+  columnLayout->addLayout(headerLayout);
+
+  row.itemsWidget = new QWidget(column);
+  QVBoxLayout *const itemsLayout = new QVBoxLayout(row.itemsWidget);
+  itemsLayout->setContentsMargins(0, 0, 0, 0);
+  itemsLayout->setSpacing(2);
+  row.itemsWidget->hide();
+  columnLayout->addWidget(row.itemsWidget);
+
+  row.moreItemsButton = new QPushButton(column);
+  row.moreItemsButton->setObjectName("inspectorSelectButton");
+  row.moreItemsButton->hide();
+  connect(row.moreItemsButton, &QPushButton::clicked, this, [this, index, generation]() {
+    if (generation != mRowsGeneration || index >= static_cast<int>(mRows.size()))
+      return;
+    mRows[index].shownItemCount += cItemPageSize;
+    rebuildItems(index);
+  });
+  columnLayout->addWidget(row.moreItemsButton, 0, Qt::AlignLeft);
+
+  layout->addWidget(column, 1);
+}
+
+void WbNodeInspector::setItemsExpanded(int index, bool expanded) {
+  Row &row = mRows[index];
+  row.itemsToggle->blockSignals(true);
+  row.itemsToggle->setChecked(expanded);
+  row.itemsToggle->blockSignals(false);
+  row.itemsToggle->setArrowType(expanded ? Qt::DownArrow : Qt::RightArrow);
+  if (expanded == row.itemsWidget->isVisibleTo(row.widget))
+    return;
+
+  row.itemsWidget->setVisible(expanded);
+  rebuildItems(index);
+}
+
+// the items are bound by index: their editors are rebuilt each time the size of the field changes
+void WbNodeInspector::rebuildItems(int index) {
+  Row &row = mRows[index];
+  stopEditingItems(row);
+  for (QWidget *widget : row.itemWidgets) {
+    // an editor can be in the middle of its apply(), or the button of the item emitting its signal: delete it later
+    widget->hide();
+    widget->deleteLater();
+  }
+  row.itemWidgets.clear();
+  row.itemEditors.clear();
+  if (mHighlightedItem && mHighlightedItem->isHidden())
+    mHighlightedItem = NULL;
+
+  const bool isExpanded = row.itemsWidget->isVisibleTo(row.widget);
+  row.itemCount = row.field ? static_cast<WbMultipleValue *>(row.field->value())->size() : 0;
+  const int shownItemCount = isExpanded ? qMin(row.itemCount, row.shownItemCount) : 0;
+  for (int item = 0; item < shownItemCount; ++item)
+    createItem(index, item);
+
+  const int hiddenItemCount = isExpanded ? row.itemCount - shownItemCount : 0;
+  if (hiddenItemCount > 0)
+    row.moreItemsButton->setText(tr("Show %n more item(s)", "", qMin(hiddenItemCount, cItemPageSize)));
+  row.moreItemsButton->setVisible(hiddenItemCount > 0);
+}
+
+void WbNodeInspector::createItem(int index, int item) {
+  Row &row = mRows[index];
+  WbField *const field = row.field;
+  QWidget *const itemWidget = new QWidget(row.itemsWidget);
+  itemWidget->setObjectName("inspectorItem");
+  itemWidget->setAttribute(Qt::WA_StyledBackground);
+  QHBoxLayout *const layout = new QHBoxLayout(itemWidget);
+  layout->setContentsMargins(2, 1, 0, 1);
+  layout->setSpacing(4);
+
+  // the item number, as the field editor numbered them, in a column wide enough for the largest one
+  QLabel *const numberLabel = new QLabel(QString::number(item + 1), itemWidget);
+  numberLabel->setObjectName("inspectorItemNumber");
+  numberLabel->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+  numberLabel->setFixedWidth(numberLabel->fontMetrics().horizontalAdvance(QString::number(row.itemCount)) + 2);
+  layout->addWidget(numberLabel);
+
+  WbValueEditor *const editor = createEditor(field, itemWidget);
+  if (isFillingEditor(field))
+    layout->addWidget(editor, 1);
+  else {
+    layout->addWidget(editor);
+    layout->addStretch(1);
+  }
+  editor->edit(mNode, field, item);
+  prepareEditor(editor, index, mRowsGeneration);
+
+  if (!row.isFixedRowCount) {
+    QToolButton *const removeButton = new QToolButton(itemWidget);
+    removeButton->setObjectName("inspectorItemButton");
+    removeButton->setText(QString(QChar(0x2212)));  // minus sign
+    removeButton->setToolTip(tr("Remove this item."));
+    const int generation = mRowsGeneration;
+    connect(removeButton, &QToolButton::clicked, this, [this, index, item, generation]() {
+      if (generation != mRowsGeneration || index >= static_cast<int>(mRows.size()) || !mRows[index].field)
+        return;
+      // the editors of the following items would read past the end of the field before being rebuilt
+      stopEditingItems(mRows[index]);
+      emit itemRemovalRequested(mRows[index].field, item);
+    });
+    layout->addWidget(removeButton, 0, Qt::AlignTop);
+  }
+
+  row.itemsWidget->layout()->addWidget(itemWidget);
+  itemWidget->show();
+  row.itemWidgets.append(itemWidget);
+  row.itemEditors.append(editor);
+}
+
+void WbNodeInspector::stopEditingItems(Row &row) {
+  for (WbValueEditor *editor : row.itemEditors)
+    editor->stopEditing();
+}
+
+void WbNodeInspector::showExternProto() {
+  showNode(NULL);
+  mExternProtoEditor->updateContents();
+  mPages->setCurrentIndex(EXTERN_PROTO_PAGE);
+}
+
 void WbNodeInspector::showNode(WbNode *node) {
   if (node == mNode) {
     if (mNode)
       updateValues();
+    else
+      mPages->setCurrentIndex(EMPTY_PAGE);
     return;
   }
 
-  // as WbFieldEditor::editField(): apply the pending edit before switching, which can regenerate or delete nodes
+  // apply the pending edit before switching, which can regenerate or delete nodes
   const QPointer<WbNode> nextNode(node);
   applyChanges();
   node = nextNode.data();
@@ -528,17 +744,26 @@ void WbNodeInspector::showNode(WbNode *node) {
   setUpdatesEnabled(true);
 }
 
-void WbNodeInspector::focusField(WbField *field) {
+void WbNodeInspector::focusField(WbField *field, int item) {
   const auto it = mRowIndices.constFind(field);
   if (it == mRowIndices.constEnd())
     return;
 
   const int index = it.value();
-  QWidget *const rowWidget = mRows[index].widget;
-  Section &section = rowWidget->parentWidget() == mPositionSection.body ? mPositionSection : mFieldsSection;
+  Row &row = mRows[index];
+  Section &section = row.widget->parentWidget() == mPositionSection.body ? mPositionSection : mFieldsSection;
   if (section.body->isHidden())
     section.header->setChecked(true);  // expands and remembers it
-  setHighlightedRow(index);
+  if (row.itemsToggle) {
+    // the field or one of its items is selected to be edited: list its items, up to that one
+    if (item >= row.shownItemCount) {
+      row.shownItemCount = (item / cItemPageSize + 1) * cItemPageSize;
+      if (row.itemsWidget->isVisibleTo(row.widget))
+        rebuildItems(index);
+    }
+    setItemsExpanded(index, true);
+  }
+  setHighlightedRow(index, item);
 
   // the rows may have just been created: scroll once their geometry is known
   const int generation = mRowsGeneration;
@@ -546,9 +771,9 @@ void WbNodeInspector::focusField(WbField *field) {
     if (generation != mRowsGeneration || index >= static_cast<int>(mRows.size()))
       return;
     // vertically only: rows can be wider than a narrow inspector, keep the field names in view
-    const QWidget *const rowWidget = mRows[index].widget;
-    const int rowCenter = rowWidget->mapTo(mScrollArea->widget(), QPoint(0, rowWidget->height() / 2)).y();
-    mScrollArea->ensureVisible(0, rowCenter, 0, rowWidget->height() / 2 + 24);
+    const QWidget *const target = mHighlightedItem ? mHighlightedItem.data() : mRows[index].widget;
+    const int center = target->mapTo(mScrollArea->widget(), QPoint(0, target->height() / 2)).y();
+    mScrollArea->ensureVisible(0, center, 0, target->height() / 2 + 24);
   });
 }
 
@@ -580,6 +805,11 @@ void WbNodeInspector::applyChanges() {
   for (int i = 0; i < static_cast<int>(mRows.size()) && generation == mRowsGeneration; ++i) {
     if (mRows[i].editor && mRows[i].field)
       mRows[i].editor->applyIfNeeded();
+    // applying an item can rebuild the item editors: those it replaces are stopped and apply nothing
+    const QList<WbValueEditor *> itemEditors = mRows[i].itemEditors;
+    // cppcheck-suppress knownConditionTrueFalse
+    for (int j = 0; j < itemEditors.size() && generation == mRowsGeneration && mRows[i].field; ++j)
+      itemEditors[j]->applyIfNeeded();
   }
   // cppcheck-suppress knownConditionTrueFalse
   if (generation == mRowsGeneration && mNodeEditorValue)
@@ -600,6 +830,7 @@ void WbNodeInspector::clearRows(bool isNodeAlive) {
   for (Row &row : mRows) {
     if (row.editor)
       row.editor->stopEditing();
+    stopEditingItems(row);
     // an editor can be in the middle of its apply() when the node is regenerated: delete it later
     row.widget->hide();
     row.widget->deleteLater();
@@ -608,6 +839,7 @@ void WbNodeInspector::clearRows(bool isNodeAlive) {
   mRowIndices.clear();
   mDirtyRows.clear();
   mHighlightedRow = -1;
+  mHighlightedItem = NULL;
 }
 
 void WbNodeInspector::refreshRow(int index) {
@@ -621,20 +853,41 @@ void WbNodeInspector::refreshRow(int index) {
     return;
   }
 
-  QString summary;
   const WbValue *const value = row.field->value();
   if (row.field->type() == WB_SF_NODE) {
     const WbNode *const node = static_cast<const WbSFNode *>(value)->value();
-    summary = node ? node->fullName() : tr("empty");
-  } else {
-    const int size = static_cast<const WbMultipleValue *>(value)->size();
-    summary = size == 0 ? tr("empty") : tr("%n item(s)", "", size);
+    setElidedText(row.summary, node ? node->fullName() : tr("empty"));
+    return;
   }
-  setElidedText(row.summary, summary);
+
+  const int size = static_cast<const WbMultipleValue *>(value)->size();
+  const QString summary = size == 0 ? tr("empty") : tr("%n item(s)", "", size);
+  if (row.summary) {
+    setElidedText(row.summary, summary);
+    return;
+  }
+
+  row.itemsToggle->setText(summary);
+  // fixed rows: an inertiaMatrix or centerOfMass can only be inserted when it is empty, as in the scene tree
+  row.addItemButton->setVisible(!row.isFixedRowCount || size == 0);
+  if (size != row.itemCount)
+    rebuildItems(index);
+  else {
+    for (WbValueEditor *editor : row.itemEditors)
+      editor->edit(true);
+  }
 }
 
 void WbNodeInspector::markRowDirty(int index) {
-  if (index >= static_cast<int>(mRows.size()) || !mRows[index].field || mRows[index].isDirty)
+  if (index >= static_cast<int>(mRows.size()) || !mRows[index].field)
+    return;
+
+  // an item was inserted or removed: the item editors are bound by index, stop them before they read a wrong item, the
+  // row rebuilds them on its refresh
+  Row &row = mRows[index];
+  if (!row.itemEditors.isEmpty() && static_cast<WbMultipleValue *>(row.field->value())->size() != row.itemCount)
+    stopEditingItems(row);
+  if (row.isDirty)
     return;
 
   mRows[index].isDirty = true;
@@ -695,7 +948,6 @@ void WbNodeInspector::unbindNodeEditor() {
   if (!mNodeEditorValue)
     return;
 
-  // as WbNodePane::stopEditing()
   disconnect(mNodeEditorValue, &WbValue::destroyed, mNodeEditor, &WbValueEditor::cleanValue);
   mNodeEditorValue = NULL;
   mNodeEditor->stopEditing();
@@ -703,7 +955,7 @@ void WbNodeInspector::unbindNodeEditor() {
 }
 
 void WbNodeInspector::showLiveValues() {
-  // the same nodes as the WbNodePane tabs
+  // a pose shows its position, a solid its velocity and mass
   const WbBaseNode *const baseNode = dynamic_cast<WbBaseNode *>(mNode);
   WbBaseNode *const node = baseNode ? baseNode->getFirstFinalizedProtoInstance() : NULL;
   WbPose *const pose = dynamic_cast<WbPose *>(node);
@@ -733,7 +985,6 @@ void WbNodeInspector::updateLiveValuesSelection(bool isShown) {
 }
 
 void WbNodeInspector::clearLiveValues() {
-  // as WbNodePane::stopEditing()
   mPositionViewer->setSelected(false);
   mVelocityViewer->setSelected(false);
   mPhysicsViewer->setSelected(false);
@@ -745,15 +996,24 @@ void WbNodeInspector::clearLiveValues() {
   mPhysicsViewer->clean();
 }
 
-void WbNodeInspector::setHighlightedRow(int index) {
-  QWidget *widgets[2] = {NULL, NULL};
+void WbNodeInspector::setHighlightedRow(int index, int item) {
+  QWidget *widgets[4] = {NULL, NULL, NULL, NULL};
   if (mHighlightedRow >= 0 && mHighlightedRow < static_cast<int>(mRows.size())) {
     widgets[0] = mRows[mHighlightedRow].widget;
     widgets[0]->setProperty("highlighted", false);
   }
+  if (mHighlightedItem) {
+    widgets[1] = mHighlightedItem;
+    widgets[1]->setProperty("highlighted", false);
+  }
   mHighlightedRow = index;
-  widgets[1] = mRows[index].widget;
-  widgets[1]->setProperty("highlighted", true);
+  widgets[2] = mRows[index].widget;
+  widgets[2]->setProperty("highlighted", true);
+  mHighlightedItem = item >= 0 && item < mRows[index].itemWidgets.size() ? mRows[index].itemWidgets[item] : NULL;
+  if (mHighlightedItem) {
+    widgets[3] = mHighlightedItem;
+    widgets[3]->setProperty("highlighted", true);
+  }
   for (QWidget *widget : widgets) {
     if (widget) {
       widget->style()->unpolish(widget);

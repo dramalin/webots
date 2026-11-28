@@ -440,56 +440,34 @@ QLabel#titleLabel {
   background: transparent;
 }
 
-QGroupBox#fieldEditorGroupBox {
-  margin-top: 2.5ex;
-  margin-left: 0;
-}
-
-QGroupBox#fieldEditorGroupBox::title {
-  subcontrol-origin: margin;
-  padding: 0 3px;
-  subcontrol-position: top left;
-}
-
-QScrollArea#editorPane {
-  min-height: 250px;
-}
-
-#NodePane,
 #LoginTabs {
   background: #F9F9F9;
 }
 
-#NodePane QWidget,
 #LoginTabs QWidget {
   background: #F9F9F9;
 }
 
-#NodePane QPushButton,
 #LoginTabs QPushButton {
   background: #FFFFFF;
   border: 1px solid rgba(0, 0, 0, 10%);
   border-radius: 4px;
 }
 
-#NodePane QPushButton:hover,
 #LoginTabs QPushButton:hover {
   background-color: #F6F6F6;
 }
 
-#NodePane QPushButton:focus,
 #LoginTabs QPushButton:focus {
   border: 1px solid #005FB8;
   outline: none;
 }
 
-#NodePane QPushButton:pressed,
 #LoginTabs QPushButton:pressed {
   background-color: #F9F9F9;
   border: 1px solid rgba(0, 0, 0, 6%);
 }
 
-#NodePane QLineEdit,
 #LoginTabs QLineEdit {
   background-color: #FFFFFF;
   color: #1B1B1B;
@@ -499,13 +477,11 @@ QScrollArea#editorPane {
   padding: 3px 6px;
 }
 
-#NodePane QLineEdit:focus,
 #LoginTabs QLineEdit:focus {
   border-bottom: 2px solid #005FB8;
   background-color: #FFFFFF;
 }
 
-#NodePane QAbstractSpinBox,
 #LoginTabs QAbstractSpinBox {
   background-color: #FFFFFF;
   color: #1B1B1B;
@@ -515,13 +491,11 @@ QScrollArea#editorPane {
   padding: 3px 6px;
 }
 
-#NodePane QAbstractSpinBox:focus,
 #LoginTabs QAbstractSpinBox:focus {
   border-bottom: 2px solid #005FB8;
   background-color: #FFFFFF;
 }
 
-#NodePane QComboBox,
 #LoginTabs QComboBox {
   background-color: #FFFFFF;
   border-style: solid;
@@ -531,17 +505,14 @@ QScrollArea#editorPane {
   min-width: 75px;
 }
 
-#NodePane QComboBox:focus,
 #LoginTabs QComboBox:focus {
   border-bottom: 2px solid #005FB8;
 }
 
-#NodePane QComboBox::disabled,
 #LoginTabs QComboBox::disabled {
   color: rgba(0, 0, 0, 36%);
 }
 
-#NodePane QComboBox::drop-down,
 #LoginTabs QComboBox::drop-down {
   border-style: solid;
 }
@@ -1373,5 +1344,44 @@ QToolButton#compactMoreButton::menu-indicator {
 QWidget#inspectorViewer {
   background: transparent;
   border: none;
+}
+/* items of the MF* fields */
+QToolButton#inspectorItemsToggle {
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  padding: 2px 4px;
+  text-align: left;
+  color: rgba(0, 0, 0, 62%);
+}
+
+QToolButton#inspectorItemsToggle:hover, QToolButton#inspectorItemButton:hover {
+  background: rgba(0, 0, 0, 4%);
+}
+
+QToolButton#inspectorItemButton {
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  min-width: 20px;
+  min-height: 20px;
+  padding: 0px;
+}
+
+QWidget#inspectorItem {
+  background: transparent;
+  border-left: 3px solid transparent;
+  border-radius: 4px;
+}
+
+QWidget#inspectorItem[highlighted="true"] {
+  background: rgba(0, 95, 184, 16%);
+  border-left: 3px solid #005FB8;
+}
+
+QLabel#inspectorItemNumber {
+  background: transparent;
+  color: rgba(0, 0, 0, 45%);
+  font-size: 11px;
 }
 /* ===== end ux-layout task 1 ===== */

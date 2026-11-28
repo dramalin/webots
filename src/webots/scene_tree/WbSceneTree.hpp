@@ -30,7 +30,6 @@ class WbAbstractPose;
 class WbBaseNode;
 class WbClipboard;
 class WbField;
-class WbFieldEditor;
 class WbNode;
 class WbNodeInspector;
 class WbSceneTreeModel;
@@ -43,7 +42,6 @@ class QAction;
 class QLineEdit;
 class QModelIndex;
 class QPushButton;
-class QScrollArea;
 class QSplitter;
 
 struct TreeItemState;
@@ -98,7 +96,10 @@ private slots:
   void handleRowRemoval(const QModelIndex &parentIndex, int start, int end);
   void refreshItems();
   void handleDoubleClickOrEnterPress();
-  void editFileFromFieldEditor(const QString &fileName);
+  void editFileFromInspector(const QString &fileName);
+  void insertItem(WbField *field, int index);
+  void removeItem(WbField *field, int index);
+  void updateResetAction();
 
   void prepareNodeRegeneration(WbNode *node, bool nested);
   void abortNodeRegeneration();
@@ -124,8 +125,6 @@ private:
   WbTreeItem *mSelectedItem;
   QPushButton *mExternProtoButton;
   WbTreeView *mTreeView;
-  WbFieldEditor *mFieldEditor;
-  QScrollArea *mFieldEditorPane;
   QPointer<WbNodeInspector> mInspector;
   bool mRowsAreAboutToBeRemoved;
   bool mIsNodeRegenerationPending;
@@ -152,7 +151,7 @@ private:
   void showExternProtoPanel();
   void showSelectionInInspector();
   void focusSelectedFieldInInspector();
-  void setFieldEditorPaneShown(bool shown);
+  void raiseInspector();
 
   void restoreState(WbTreeView *t1, WbTreeView *t2, const QModelIndex &i1, const QModelIndex &i2);
   void updateToolbar();

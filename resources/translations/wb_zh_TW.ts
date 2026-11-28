@@ -5103,6 +5103,24 @@ Do you want to continue?</source>
         <source>%1 · PROTO from %2</source>
         <translation>%1 · 來自 %2 的 PROTO</translation>
     </message>
+    <message>
+        <source>Show or hide the items of this field.</source>
+        <translation>顯示或隱藏此欄位的項目。</translation>
+    </message>
+    <message>
+        <source>Add an item at the end of this field.</source>
+        <translation>在此欄位的結尾新增一個項目。</translation>
+    </message>
+    <message numerus="yes">
+        <source>Show %n more item(s)</source>
+        <translation>
+            <numerusform>再顯示 %n 項</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Remove this item.</source>
+        <translation>移除此項目。</translation>
+    </message>
 </context>
 <context>
     <name>WbNodeOperations</name>
@@ -5117,25 +5135,6 @@ Do you want to continue?</source>
     <message>
         <source>Conflicting declarations for &apos;%1&apos; are provided: &quot;%2&quot; and &quot;%3&quot;, the first one will be used after saving and reverting the world. To use the other instead you will need to change it manually in the world file.</source>
         <translation>「%1」提供了互相衝突的宣告：「%2」與「%3」，儲存並還原世界後將使用第一個。若要改用另一個，需要手動修改世界檔案。</translation>
-    </message>
-</context>
-<context>
-    <name>WbNodePane</name>
-    <message>
-        <source>Node</source>
-        <translation>節點</translation>
-    </message>
-    <message>
-        <source>Mass</source>
-        <translation>質量</translation>
-    </message>
-    <message>
-        <source>Position</source>
-        <translation>位置</translation>
-    </message>
-    <message>
-        <source>Velocity</source>
-        <translation>速度</translation>
     </message>
 </context>
 <context>

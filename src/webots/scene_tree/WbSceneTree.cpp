@@ -271,9 +271,10 @@ void WbSceneTree::insertItem(WbField *field, int index) {
     return;
   WbMultipleValue *const value = static_cast<WbMultipleValue *>(field->value());
 
-  // as addNew(): an inertiaMatrix gets its two rows from a dialog
-  if (!insertInertiaMatrix(field))
-    WbUndoStack::instance()->push(new WbAddItemCommand(field, value, index));
+  // as addNew(): an inertiaMatrix gets its two rows from a dialog, which marks the world modified unless it is cancelled
+  if (insertInertiaMatrix(field))
+    return;
+  WbUndoStack::instance()->push(new WbAddItemCommand(field, value, index));
   WbWorld::instance()->setModifiedFromSceneTree();
   updateToolbar();
 }

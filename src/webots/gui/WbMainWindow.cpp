@@ -27,7 +27,6 @@
 #include "WbDesktopServices.hpp"
 #include "WbDockWidget.hpp"
 #include "WbFileUtil.hpp"
-#include "WbFluentStyle.hpp"
 #include "WbGuiApplication.hpp"
 #include "WbGuidedTour.hpp"
 #include "WbJoystickInterface.hpp"
@@ -155,7 +154,6 @@ WbMainWindow::WbMainWindow(bool minimizedOnStart, WbTcpServer *tcpServer, QWidge
   mWorldLoadingProgressDialog(NULL),
   mIsFullScreenLocked(false),
   mMaximizedWidget(NULL),
-  mLayoutStyle("classic"),
   mTcpServer(tcpServer)
 #ifdef _WIN32
   ,
@@ -177,8 +175,6 @@ WbMainWindow::WbMainWindow(bool minimizedOnStart, WbTcpServer *tcpServer, QWidge
   QDir::addSearchPath("disabledIcons", WbStandardPaths::resourcesPath() + disabledIconPath());
   QDir::addSearchPath("coreIcons", WbStandardPaths::resourcesPath() + coreIconPath());
   style()->polish(this);
-  // the theme file name and the layout style its QSS sets must agree
-  assert(WbFluentStyle::isEnabled() == (layoutStyle() == "fluent"));
 
   QApplication::setWindowIcon(QIcon("coreIcons:webots.png"));
 
@@ -228,11 +224,9 @@ WbMainWindow::WbMainWindow(bool minimizedOnStart, WbTcpServer *tcpServer, QWidge
 
   restorePreferredGeometry(minimizedOnStart);
 
-  if (WbFluentStyle::isEnabled()) {
-    resizeDocks({mInspectorDock}, {cFluentInspectorWidth}, Qt::Horizontal);
-    resizeDocks({mTextEditor}, {cFluentBottomPanelHeight}, Qt::Vertical);
-  }
-  mFactoryLayout = new QByteArray(saveState(layoutStateVersion()));
+  resizeDocks({mInspectorDock}, {cFluentInspectorWidth}, Qt::Horizontal);
+  resizeDocks({mTextEditor}, {cFluentBottomPanelHeight}, Qt::Vertical);
+  mFactoryLayout = new QByteArray(saveState(cFluentLayoutVersion));
 
   updateWindowTitle();
 
@@ -341,7 +335,7 @@ bool WbMainWindow::setFullScreen(bool isEnabled, bool isRecording, bool showDial
   if (isEnabled) {
     // store actual window geometry and perspective
     writePreferences();
-    currentPerspective = saveState(layoutStateVersion());
+    currentPerspective = saveState(cFluentLayoutVersion);
 
     if (showDialog) {
       QString message = msgEnterFullScreenMode;
@@ -384,8 +378,7 @@ bool WbMainWindow::setFullScreen(bool isEnabled, bool isRecording, bool showDial
     // hide menu bar (with the window-level toolbar in the Fluent layout) and status bar
     menuWidget()->hide();
     statusBar()->hide();
-    if (WbFluentStyle::isEnabled())
-      setContentsMargins(0, 0, 0, 0);
+    setContentsMargins(0, 0, 0, 0);
 
     // remove tool bar in WbSimulationView
     mSimulationView->show();
@@ -412,24 +405,19 @@ bool WbMainWindow::setFullScreen(bool isEnabled, bool isRecording, bool showDial
     // show menu bar (with the window-level toolbar in the Fluent layout) and status bar
     menuWidget()->show();
     statusBar()->show();
-    if (WbFluentStyle::isEnabled())
-      setContentsMargins(gFluentWindowMargins);
+    setContentsMargins(gFluentWindowMargins);
 
     // show tool bar in WbSimulationView
     mSimulationView->setDecorationVisible(true);
 
     restorePreferredGeometry();
-    restoreState(currentPerspective, layoutStateVersion());
+    restoreState(currentPerspective, cFluentLayoutVersion);
 
     // disconnect exit shortcut
     disconnect(mExitFullScreenAction, &QAction::triggered, this, &WbMainWindow::exitFullScreen);
   }
 
   return true;
-}
-
-int WbMainWindow::layoutStateVersion() const {
-  return WbFluentStyle::isEnabled() ? cFluentLayoutVersion : 0;
 }
 
 void WbMainWindow::addDock(QWidget *dock) {
@@ -455,7 +443,7 @@ void WbMainWindow::createInspectorDock() {
 // floating keeps its title bar, so it can still be floated, maximized and closed
 // and the consoles are numbered so that the tabs read "Console", "Console 2"...
 void WbMainWindow::updateBottomPanelTitleBars() {
-  if (!WbFluentStyle::isEnabled() || !mTextEditor)
+  if (!mTextEditor)
     return;
   int rank = 0;
   foreach (WbConsole *console, mConsoles) {
@@ -485,16 +473,14 @@ void WbMainWindow::createMainTools() {
   setCorner(Qt::TopRightCorner, Qt::RightDockWidgetArea);
   setCorner(Qt::TopLeftCorner, Qt::LeftDockWidgetArea);
   setCorner(Qt::BottomRightCorner, Qt::BottomDockWidgetArea);
-  if (WbFluentStyle::isEnabled()) {
-    // the inspector takes the full height of the right side
-    setCorner(Qt::TopRightCorner, Qt::RightDockWidgetArea);
-    setCorner(Qt::BottomRightCorner, Qt::RightDockWidgetArea);
-    // the tabs of the bottom panel sit on top, like in the mockup
-    setTabPosition(Qt::BottomDockWidgetArea, QTabWidget::North);
-    setTabPosition(Qt::RightDockWidgetArea, QTabWidget::North);
-  }
+  // the inspector takes the full height of the right side
+  setCorner(Qt::TopRightCorner, Qt::RightDockWidgetArea);
+  setCorner(Qt::BottomRightCorner, Qt::RightDockWidgetArea);
+  // the tabs of the bottom panel sit on top, like in the mockup
+  setTabPosition(Qt::BottomDockWidgetArea, QTabWidget::North);
+  setTabPosition(Qt::RightDockWidgetArea, QTabWidget::North);
 
-  mSimulationView = new WbSimulationView(this, toolBarAlign());
+  mSimulationView = new WbSimulationView(this);
   setCentralWidget(mSimulationView);
   addDock(mSimulationView);
   connect(mSimulationView, &WbSimulationView::requestOpenUrl, this, &WbMainWindow::openUrl);
@@ -508,20 +494,16 @@ void WbMainWindow::createMainTools() {
     }
   }
 
-  mTextEditor = new WbBuildEditor(this, toolBarAlign());
+  mTextEditor = new WbBuildEditor(this);
   mTextEditor->updateGui();
-  if (WbFluentStyle::isEnabled())
-    wrapDockContentInCard(mTextEditor);
-  // the Fluent layout shows the text editor in the bottom panel, tabified with the consoles
-  addDockWidget(WbFluentStyle::isEnabled() ? Qt::BottomDockWidgetArea : Qt::RightDockWidgetArea, mTextEditor, Qt::Vertical);
+  wrapDockContentInCard(mTextEditor);
+  // the text editor sits in the bottom panel, tabified with the consoles
+  addDockWidget(Qt::BottomDockWidgetArea, mTextEditor, Qt::Vertical);
   addDock(mTextEditor);
-  if (WbFluentStyle::isEnabled()) {
-    connect(mTextEditor, &QDockWidget::visibilityChanged, this, &WbMainWindow::updateBottomPanelTitleBars);
-    connect(mTextEditor, &QDockWidget::dockLocationChanged, this, &WbMainWindow::updateBottomPanelTitleBars);
-    createInspectorDock();
-    connect(WbActionManager::instance()->action(WbAction::OPEN_FILE), &QAction::triggered, this,
-            &WbMainWindow::raiseTextEditor);
-  }
+  connect(mTextEditor, &QDockWidget::visibilityChanged, this, &WbMainWindow::updateBottomPanelTitleBars);
+  connect(mTextEditor, &QDockWidget::dockLocationChanged, this, &WbMainWindow::updateBottomPanelTitleBars);
+  createInspectorDock();
+  connect(WbActionManager::instance()->action(WbAction::OPEN_FILE), &QAction::triggered, this, &WbMainWindow::raiseTextEditor);
   connect(mTextEditor, &WbBuildEditor::reloadRequested, this, &WbMainWindow::reloadWorld, Qt::QueuedConnection);
   connect(mTextEditor, &WbBuildEditor::resetRequested, this, &WbMainWindow::resetWorldFromGui, Qt::QueuedConnection);
 
@@ -792,9 +774,8 @@ QMenu *WbMainWindow::createViewMenu() {
   subMenu->addAction(actionManager->action(WbAction::CENTER_OF_BUOYANCY));
   subMenu->addAction(actionManager->action(WbAction::SUPPORT_POLYGON));
 
-  // the Fluent layout has no Overlays menu on the menu bar
-  if (WbFluentStyle::isEnabled())
-    menu->addMenu(createOverlayMenu());
+  // there is no Overlays menu on the menu bar
+  menu->addMenu(createOverlayMenu());
 
   menu->addSeparator();
   subMenu = menu->addMenu(tr("&Scene Interactions"));
@@ -868,7 +849,7 @@ void WbMainWindow::setWidgetMaximized(QWidget *widget, bool maximized) {
 
 // maximize the sender widget
 void WbMainWindow::maximizeDock() {
-  mMinimizedDockState = saveState(layoutStateVersion());
+  mMinimizedDockState = saveState(cFluentLayoutVersion);
   mMaximizedWidget = static_cast<QWidget *>(sender());
 
   // close every other dock widget
@@ -886,7 +867,7 @@ void WbMainWindow::minimizeDock() {
   setWidgetMaximized(mMaximizedWidget, false);
   mMaximizedWidget = NULL;
   mSimulationView->show();
-  restoreState(mMinimizedDockState, layoutStateVersion());
+  restoreState(mMinimizedDockState, cFluentLayoutVersion);
   enableToolsWidgetItems(true);
 }
 
@@ -894,10 +875,8 @@ QMenu *WbMainWindow::createToolsMenu() {
   QMenu *menu = new QMenu(this);
   menu->setTitle(tr("&Tools"));
 
-  if (WbFluentStyle::isEnabled()) {
-    menu->addMenu(createBuildMenu());
-    menu->addSeparator();
-  }
+  menu->addMenu(createBuildMenu());
+  menu->addSeparator();
   menu->addAction(mSimulationView->toggleView3DAction());
   menu->addAction(mSimulationView->toggleSceneTreeAction());
   if (mTextEditor)
@@ -1086,24 +1065,13 @@ void WbMainWindow::createMenus() {
   mSimulationMenu = createSimulationMenu();
   mMenuBar->addAction(mSimulationMenu->menuAction());
 
-  if (!WbFluentStyle::isEnabled()) {
-    menu = createBuildMenu();
-    mMenuBar->addAction(menu->menuAction());
-
-    menu = createOverlayMenu();
-    mMenuBar->addAction(menu->menuAction());
-  }
-
   menu = createToolsMenu();
   mMenuBar->addAction(menu->menuAction());
 
   menu = createHelpMenu();
   mMenuBar->addAction(menu->menuAction());
 
-  if (WbFluentStyle::isEnabled())
-    setMenuWidget(createFluentTopArea());
-  else
-    setMenuBar(mMenuBar);
+  setMenuWidget(createFluentTopArea());
 }
 
 // Fluent layout: the menu widget holds the menu bar and, under it, the simulation toolbar,
@@ -1350,15 +1318,12 @@ void WbMainWindow::closeEvent(QCloseEvent *event) {
 
 // applies the factory dock layout and gathers the consoles in the bottom panel
 void WbMainWindow::restoreFactoryDocks() {
-  restoreState(*mFactoryLayout, layoutStateVersion());
-  if (WbFluentStyle::isEnabled() && !mConsoles.isEmpty()) {
+  restoreState(*mFactoryLayout, cFluentLayoutVersion);
+  if (!mConsoles.isEmpty()) {
     for (int i = 0; i < mConsoles.size(); ++i)
       tabifyDockWidget(mTextEditor, mConsoles.at(i));
     mConsoles.at(0)->raise();
     updateBottomPanelTitleBars();
-  } else {
-    for (int i = 1; i < mConsoles.size(); ++i)
-      tabifyDockWidget(mConsoles.at(0), mConsoles.at(i));
   }
 }
 
@@ -1410,7 +1375,7 @@ void WbMainWindow::savePerspective(bool reloading, bool saveToFile, bool isSaveE
     perspective->clearRenderingDevicesPerspectiveList();
   }
 
-  perspective->setMainWindowState(saveState(layoutStateVersion()));
+  perspective->setMainWindowState(saveState(cFluentLayoutVersion));
   perspective->setSimulationViewState(mSimulationView->saveState());
   perspective->setMinimizedState(mMinimizedDockState);
 
@@ -1500,8 +1465,8 @@ void WbMainWindow::restorePerspective(bool reloading, bool firstLoad, bool loadi
       }
     }
     // a state saved by another layout version is rejected: the factory layout stays in place
-    const bool isStateRestored = restoreState(perspective->mainWindowState(), layoutStateVersion());
-    if (!isStateRestored && WbFluentStyle::isEnabled())
+    const bool isStateRestored = restoreState(perspective->mainWindowState(), cFluentLayoutVersion);
+    if (!isStateRestored)
       restoreFactoryDocks();
     mMinimizedDockState = isStateRestored ? perspective->minimizedState() : *mFactoryLayout;
     const int id = isStateRestored ? perspective->maximizedDockId() : -1;
@@ -2182,24 +2147,19 @@ void WbMainWindow::showOpenGlInfo() {
 
 void WbMainWindow::openNewConsole(const QString &name) {
   WbConsole *console = new WbConsole(this, name);
-  if (WbFluentStyle::isEnabled())
-    wrapDockContentInCard(console);
+  wrapDockContentInCard(console);
   connect(console, &WbConsole::closed, this, &WbMainWindow::handleConsoleClosure);
   addDockWidget(Qt::BottomDockWidgetArea, console);
-  if (!mConsoles.isEmpty() || WbFluentStyle::isEnabled()) {
-    tabifyDockWidget(mConsoles.isEmpty() ? static_cast<QDockWidget *>(mTextEditor) : mConsoles.at(0), console);
-    console->show();
-    console->raise();
-  }
+  tabifyDockWidget(mConsoles.isEmpty() ? static_cast<QDockWidget *>(mTextEditor) : mConsoles.at(0), console);
+  console->show();
+  console->raise();
   addDock(console);
   console->setStyleSheet(styleSheet());
   console->setVisible(true);
   mConsoles.append(console);
-  if (WbFluentStyle::isEnabled()) {
-    connect(console, &QDockWidget::visibilityChanged, this, &WbMainWindow::updateBottomPanelTitleBars);
-    connect(console, &QDockWidget::dockLocationChanged, this, &WbMainWindow::updateBottomPanelTitleBars);
-    updateBottomPanelTitleBars();
-  }
+  connect(console, &QDockWidget::visibilityChanged, this, &WbMainWindow::updateBottomPanelTitleBars);
+  connect(console, &QDockWidget::dockLocationChanged, this, &WbMainWindow::updateBottomPanelTitleBars);
+  updateBottomPanelTitleBars();
 }
 
 void WbMainWindow::handleConsoleClosure() {

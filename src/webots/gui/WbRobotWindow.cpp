@@ -44,8 +44,7 @@ void WbRobotWindow::setupPage(int port) {
     windowFileName = windowFileName.mid(windowFileName.indexOf("/robot_windows"));
 
   QString url = "http://localhost:" + QString::number(port) + windowFileName + "?name=" + mRobot->name();
-  if (WbFluentStyle::isEnabled())
-    url += "&theme=" + QString(WbFluentStyle::isDark() ? "fluent_dark" : "fluent_light");
+  url += "&theme=" + QString(WbFluentStyle::isDark() ? "fluent_dark" : "fluent_light");
   openOnWebBrowser(url, WbPreferences::instance()->value("RobotWindow/browser").toString(),
                    WbPreferences::instance()->value("RobotWindow/newBrowserWindow").toBool());
 }

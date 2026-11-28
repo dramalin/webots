@@ -16,7 +16,6 @@
 
 #include "WbBackground.hpp"
 #include "WbField.hpp"
-#include "WbFluentStyle.hpp"
 #include "WbGroup.hpp"
 #include "WbMFNode.hpp"
 #include "WbMultipleValue.hpp"
@@ -225,58 +224,28 @@ static const QString &fluentCategoryIconName(const QString &modelName) {
 }
 
 const QPixmap &WbTreeItem::pixmap() const {
-  if (WbFluentStyle::isEnabled()) {
-    static QHash<QString, QPixmap> fluentPixmaps;
-    static const QPixmap emptyPixmap;
-    QString name;
-    switch (mType) {
-      case NODE:
-        name = fluentCategoryIconName(mNode->nodeModelName());
-        break;
-      case FIELD:
-        if (!isSFNode())
-          name = "field";
-        else
-          name = node() ? fluentCategoryIconName(node()->nodeModelName()) : "node";
-        break;
-      default:
-        return emptyPixmap;
-    }
-    // the highest device pixel ratio of the screens changes when a higher-DPI screen is connected
-    const qreal ratio = qApp->devicePixelRatio();
-    const QString key = QString("%1@%2").arg(name).arg(ratio);
-    if (!fluentPixmaps.contains(key))
-      fluentPixmaps.insert(key, fluentPixmap(name, ratio));
-    return fluentPixmaps[key];
-  }
-
-  static const QPixmap nodePixmap("enabledIcons:node.png");
-  static const QPixmap fieldPixmap("enabledIcons:field.png");
-  static const QPixmap protoPixmap("enabledIcons:proto.png");
-  static const QPixmap nullPixmap;
-
+  static QHash<QString, QPixmap> fluentPixmaps;
+  static const QPixmap emptyPixmap;
+  QString name;
   switch (mType) {
-    case NODE: {
-      if (mNode->isProtoInstance())
-        return protoPixmap;
-      else
-        return nodePixmap;
-    }
+    case NODE:
+      name = fluentCategoryIconName(mNode->nodeModelName());
+      break;
     case FIELD:
-      if (isSFNode()) {
-        if (node() && node()->isProtoInstance())
-          return protoPixmap;
-        else
-          return nodePixmap;
-      } else
-        return fieldPixmap;
-    case ITEM:
-    case INVALID:
-      return nullPixmap;
+      if (!isSFNode())
+        name = "field";
+      else
+        name = node() ? fluentCategoryIconName(node()->nodeModelName()) : "node";
+      break;
     default:
-      assert(false);
-      return nullPixmap;
+      return emptyPixmap;
   }
+  // the highest device pixel ratio of the screens changes when a higher-DPI screen is connected
+  const qreal ratio = qApp->devicePixelRatio();
+  const QString key = QString("%1@%2").arg(name).arg(ratio);
+  if (!fluentPixmaps.contains(key))
+    fluentPixmaps.insert(key, fluentPixmap(name, ratio));
+  return fluentPixmaps[key];
 }
 
 const QString &WbTreeItem::info() const {

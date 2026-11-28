@@ -120,22 +120,18 @@ WbFieldEditor::WbFieldEditor(QWidget *parent) :
 
   mTitleLabel = new QLabel(this);
   mTitleLabel->setObjectName("titleLabel");
-  mTitleLabel->setAlignment(WbFluentStyle::isEnabled() ? (Qt::AlignLeft | Qt::AlignVCenter) : Qt::AlignCenter);
+  mTitleLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
   QVBoxLayout *mainLayout = new QVBoxLayout(this);
   QWidget *wrapper = new QWidget();
   mainLayout->addWidget(wrapper);
-  wrapper->setObjectName("wrapper");
   QVBoxLayout *intermediary = new QVBoxLayout();
   wrapper->setLayout(intermediary);
   intermediary->addWidget(mTitleLabel);
   intermediary->addLayout(mStackedLayout);
   mainLayout->setContentsMargins(0, 0, 0, 0);
-  intermediary->setContentsMargins(0, 0, 0, 0);
-  if (WbFluentStyle::isEnabled()) {
-    wrapper->setObjectName("fluentCard");
-    wrapper->setAttribute(Qt::WA_StyledBackground);
-    intermediary->setContentsMargins(12, 12, 12, 12);
-  }
+  wrapper->setObjectName("fluentCard");
+  wrapper->setAttribute(Qt::WA_StyledBackground);
+  intermediary->setContentsMargins(12, 12, 12, 12);
   gMinimumSizeOffset = sizeHint() - mStackedLayout->sizeHint();
 
   setCurrentWidget(0);
@@ -157,10 +153,8 @@ void WbFieldEditor::refreshExternProtoEditor() {
 void WbFieldEditor::setTitle(const QString &title) {
   if (title.isEmpty())
     mTitleLabel->setText("");
-  else if (WbFluentStyle::isEnabled())
-    mTitleLabel->setText(title);
   else
-    mTitleLabel->setText(tr("Selection: ") + title);
+    mTitleLabel->setText(title);
 }
 
 QWidget *WbFieldEditor::lastEditorWidget() {
@@ -202,19 +196,12 @@ void WbFieldEditor::updateTitle() {
         if (size != 1)
           type += "s";
 
-        if (WbFluentStyle::isEnabled())
-          title = fluentFieldTitle(mField->name(), QString("%1 %2").arg(size).arg(type));
-        else
-          title = QString("%1 (%2 %3)").arg(mField->name()).arg(size).arg(type);
-      } else if (WbFluentStyle::isEnabled())
+        title = fluentFieldTitle(mField->name(), QString("%1 %2").arg(size).arg(type));
+      } else
         title =
           fluentFieldTitle(mField->name(), QString("%1 #%2").arg(WbValue::typeToShortName(value->singleType())).arg(mItem + 1));
-      else
-        title = QString("%1 (%3 #%2)").arg(mField->name()).arg(mItem + 1).arg(WbValue::typeToShortName(value->singleType()));
-    } else if (WbFluentStyle::isEnabled())
+    } else
       title = fluentFieldTitle(mField->name(), value->shortTypeName());
-    else
-      title = QString("%1 (%2)").arg(mField->name(), value->shortTypeName());
   }
 
   setTitle(title);

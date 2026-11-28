@@ -39,7 +39,7 @@
 
 #include <cassert>
 
-WbTextEditor::WbTextEditor(QWidget *parent, const QString &toolBarAlign) : WbDockWidget(parent) {
+WbTextEditor::WbTextEditor(QWidget *parent) : WbDockWidget(parent) {
   setObjectName("TextEditor");
   setTabbedTitle(tr("Text Editor"));
 
@@ -70,12 +70,7 @@ WbTextEditor::WbTextEditor(QWidget *parent, const QString &toolBarAlign) : WbDoc
   layout->setSpacing(0);
   layout->setContentsMargins(0, 0, 0, 0);
   mToolBar->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
-  if (toolBarAlign == "center") {
-    QHBoxLayout *hlayout = new QHBoxLayout();
-    hlayout->addWidget(mToolBar);
-    layout->addLayout(hlayout, 0);
-  } else  // assuming left alignment
-    layout->addWidget(mToolBar);
+  layout->addWidget(mToolBar);
   layout->addWidget(mTabWidget);
 
   QWidget *widget = new QWidget(this);

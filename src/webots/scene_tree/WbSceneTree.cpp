@@ -25,7 +25,6 @@
 #include "WbEditCommand.hpp"
 #include "WbField.hpp"
 #include "WbFieldEditor.hpp"
-#include "WbFluentStyle.hpp"
 #include "WbGroup.hpp"
 #include "WbGuiRefreshOracle.hpp"
 #include "WbLog.hpp"
@@ -74,8 +73,6 @@
 #include <QtWidgets/QToolButton>
 #include <QtWidgets/QVBoxLayout>
 
-static int gFactoryFieldEditorHeightHint = 0;
-
 struct TreeItemState {
   bool expanded;
   bool selected;
@@ -116,7 +113,6 @@ WbSceneTree::WbSceneTree(QWidget *parent) :
   mFieldEditorPane->setWidgetResizable(true);
   mFieldEditorPane->setFocusPolicy(Qt::ClickFocus);
   mFieldEditorPane->setWidget(mFieldEditor);
-  gFactoryFieldEditorHeightHint = mFieldEditorPane->sizeHint().height();
 
   mSplitter->addWidget(mFieldEditorPane);
   mSplitter->setObjectName("verticalSplitter");
@@ -125,27 +121,25 @@ WbSceneTree::WbSceneTree(QWidget *parent) :
   mainLayout->setSpacing(0);
   mainLayout->setContentsMargins(0, 0, 0, 0);
 
-  if (WbFluentStyle::isEnabled()) {
-    // the inspector edits the fields: the tree gets the full height
-    mFieldEditorPane->hide();
+  // the inspector edits the fields: the tree gets the full height
+  mFieldEditorPane->hide();
 
-    mFilterEdit = new QLineEdit(this);
-    mFilterEdit->setObjectName("sceneTreeFilter");
-    mFilterEdit->setPlaceholderText(tr("Filter nodes"));
-    mFilterEdit->setClearButtonEnabled(true);
-    mainLayout->addWidget(mFilterEdit, 0);
-    // filtering walks the whole tree: wait for a pause in the typing
-    mFilterTimer.setSingleShot(true);
-    mFilterTimer.setInterval(150);
-    connect(&mFilterTimer, &QTimer::timeout, this, &WbSceneTree::applyFilter);
-    connect(mFilterEdit, &QLineEdit::textChanged, &mFilterTimer, qOverload<>(&QTimer::start));
+  mFilterEdit = new QLineEdit(this);
+  mFilterEdit->setObjectName("sceneTreeFilter");
+  mFilterEdit->setPlaceholderText(tr("Filter nodes"));
+  mFilterEdit->setClearButtonEnabled(true);
+  mainLayout->addWidget(mFilterEdit, 0);
+  // filtering walks the whole tree: wait for a pause in the typing
+  mFilterTimer.setSingleShot(true);
+  mFilterTimer.setInterval(150);
+  connect(&mFilterTimer, &QTimer::timeout, this, &WbSceneTree::applyFilter);
+  connect(mFilterEdit, &QLineEdit::textChanged, &mFilterTimer, qOverload<>(&QTimer::start));
 
-    mShowAllFieldsAction = new QAction(tr("Show all fields"), this);
-    mShowAllFieldsAction->setCheckable(true);
-    mShowAllFieldsAction->setChecked(WbPreferences::instance()->value("SceneTree/showAllFields", false).toBool());
-    mShowAllFieldsAction->setStatusTip(tr("Show the fields edited in the inspector in the scene tree too."));
-    connect(mShowAllFieldsAction, &QAction::toggled, this, &WbSceneTree::setAllFieldsShown);
-  }
+  mShowAllFieldsAction = new QAction(tr("Show all fields"), this);
+  mShowAllFieldsAction->setCheckable(true);
+  mShowAllFieldsAction->setChecked(WbPreferences::instance()->value("SceneTree/showAllFields", false).toBool());
+  mShowAllFieldsAction->setStatusTip(tr("Show the fields edited in the inspector in the scene tree too."));
+  connect(mShowAllFieldsAction, &QAction::toggled, this, &WbSceneTree::setAllFieldsShown);
   mainLayout->addWidget(mSplitter, 1);
 
   connect(mActionManager, &WbActionManager::userWorldEditCommandReceived, this, &WbSceneTree::handleUserCommand);
@@ -154,7 +148,7 @@ WbSceneTree::WbSceneTree(QWidget *parent) :
   connect(mActionManager->action(WbAction::MOVE_VIEWPOINT_TO_OBJECT), &QAction::triggered, this,
           &WbSceneTree::moveViewpointToObject);
   connect(mActionManager->action(WbAction::RESET_VALUE), &QAction::triggered, this, &WbSceneTree::reset);
-  connect(mActionManager->action(WbAction::EDIT_FIELD), &QAction::triggered, this, &WbSceneTree::showFieldEditor);
+  connect(mActionManager->action(WbAction::EDIT_FIELD), &QAction::triggered, this, &WbSceneTree::focusSelectedFieldInInspector);
   connect(mActionManager->action(WbAction::CONVERT_TO_BASE_NODES), &QAction::triggered, this, &WbSceneTree::convertToBaseNode);
   connect(mActionManager->action(WbAction::CONVERT_ROOT_TO_BASE_NODES), &QAction::triggered, this,
           &WbSceneTree::convertRootToBaseNode);
@@ -226,7 +220,7 @@ void WbSceneTree::setAllFieldsShown(bool shown) {
 }
 
 void WbSceneTree::setFieldEditorPaneShown(bool shown) {
-  if (!WbFluentStyle::isEnabled() || mFieldEditorPane->isVisible() == shown)
+  if (mFieldEditorPane->isVisible() == shown)
     return;
 
   mFieldEditorPane->setVisible(shown);
@@ -369,11 +363,9 @@ void WbSceneTree::setWorld(WbWorld *world) {
 
   // connect widget to model
   mTreeView->setModel(mModel);
-  if (WbFluentStyle::isEnabled()) {
-    // before restoreState(): the rows are hidden when their parent is expanded
-    mTreeView->setSingleValueFieldsShown(mShowAllFieldsAction->isChecked());
-    mTreeView->setExtraContextMenuActions(QList<QAction *>() << mShowAllFieldsAction);
-  }
+  // before restoreState(): the rows are hidden when their parent is expanded
+  mTreeView->setSingleValueFieldsShown(mShowAllFieldsAction->isChecked());
+  mTreeView->setExtraContextMenuActions(QList<QAction *>() << mShowAllFieldsAction);
   mModel->startWatching(mTreeView->rootIndex());
 
   // enable updates of scene tree items
@@ -439,8 +431,6 @@ void WbSceneTree::setWorld(WbWorld *world) {
 void WbSceneTree::showExternProtoPanel() {
   clearSelection();
   setFieldEditorPaneShown(true);
-  // uncollapse the field editor
-  showFieldEditor(true);
   emit nodeSelected(NULL);
   mFieldEditor->editExternProto();
 }
@@ -1320,12 +1310,11 @@ void WbSceneTree::updateSelection() {
 
   bool isNonNullNode = false;
 
-  // Fluent layout: the inspector edits the single-value fields, the field editor pane only stays for the items of the MF*
+  // the inspector edits the single-value fields, the field editor pane only stays for the items of the MF*
   // fields but MFNode, which the inspector leaves to the tree, and for the importable EXTERNPROTO list
-  const bool isFluent = WbFluentStyle::isEnabled();
   WbField *const field = mSelectedItem->field();
-  const bool isFieldEditorUsed = !isFluent || (field && field->isMultiple() && field->type() != WB_MF_NODE);
-  setFieldEditorPaneShown(isFluent && isFieldEditorUsed);
+  const bool isFieldEditorUsed = field && field->isMultiple() && field->type() != WB_MF_NODE;
+  setFieldEditorPaneShown(isFieldEditorUsed);
   if (mSelectedItem->isField()) {
     const WbSFNode *const sfnode = dynamic_cast<WbSFNode *>(field->value());
     isNonNullNode = sfnode && sfnode->value();
@@ -1343,14 +1332,11 @@ void WbSceneTree::updateSelection() {
       mFieldEditor->editField(node, mSelectedItem->parent()->field(), mSelectedItem->row());
   }
 
-  if (isFluent) {
-    showSelectionInInspector();
-    WbNode *inspectedNode;
-    WbField *inspectedField;
-    inspectorTarget(mSelectedItem, inspectedNode, inspectedField);
-    mActionManager->action(WbAction::EDIT_FIELD)->setEnabled(inspectedField != NULL);
-  } else
-    mActionManager->action(WbAction::EDIT_FIELD)->setEnabled(mSplitter->sizes()[2] == 0);
+  showSelectionInInspector();
+  WbNode *inspectedNode;
+  WbField *inspectedField;
+  inspectorTarget(mSelectedItem, inspectedNode, inspectedField);
+  mActionManager->action(WbAction::EDIT_FIELD)->setEnabled(inspectedField != NULL);
   WbContextMenuGenerator::enableNodeActions(mSelectedItem->isNode());
   WbContextMenuGenerator::enableRobotActions(mSelectedItem->node() &&
                                              WbNodeUtilities::isRobotTypeName(mSelectedItem->node()->nodeModelName()));
@@ -1388,10 +1374,6 @@ void WbSceneTree::updateSelection() {
     mActionManager->action(WbAction::OPEN_HELP)->setEnabled(baseNode);
     emit nodeSelected(baseNode);
   }
-
-  // uncollapse the field editor
-  if (!isFluent)
-    showFieldEditor();
 }
 
 void WbSceneTree::startWatching(const QModelIndex &index) {
@@ -1443,7 +1425,7 @@ void WbSceneTree::updateValue() {
 
   if (mInspector)
     mInspector->updateValues();
-  if ((!WbFluentStyle::isEnabled() || mFieldEditorPane->isVisible()) && mSelectedItem && mSelectedItem->isField()) {
+  if (mFieldEditorPane->isVisible() && mSelectedItem && mSelectedItem->isField()) {
     WbField *const field = mSelectedItem->field();
     QString fieldName = field->name();
     if (fieldName == "scale" || mSelectedItem->isSFNode()) {
@@ -1476,21 +1458,7 @@ QByteArray WbSceneTree::saveState() const {
 void WbSceneTree::restoreState(QByteArray state) {
   mSplitter->restoreState(state);
   mSplitter->setHandleWidth(mHandleWidth);
-  if (WbFluentStyle::isEnabled())
-    mFieldEditorPane->hide();
-}
-
-void WbSceneTree::restoreFactoryLayout() {
-  const int halfSplitterHeight = mSplitter->height() * 0.5;
-  int preferredFieldEditorHeight = gFactoryFieldEditorHeightHint;
-  if (preferredFieldEditorHeight > halfSplitterHeight)
-    // default field editor height should never be bigger than scene tree height
-    preferredFieldEditorHeight = halfSplitterHeight;
-
-  QList<int> sizes;
-  sizes << (mSplitter->height() - preferredFieldEditorHeight) << preferredFieldEditorHeight;
-  mSplitter->setSizes(sizes);
-  mSplitter->setHandleWidth(mHandleWidth);
+  mFieldEditorPane->hide();
 }
 
 void WbSceneTree::prepareNodeRegeneration(WbNode *node, bool nested) {
@@ -1702,7 +1670,7 @@ void WbSceneTree::handleDoubleClickOrEnterPress() {
   // set focus on first edit box of the current value editor for immediate keyboard editing
   else if ((mSelectedItem->isItem() && !mSelectedItem->isNode() && mSelectedItem->field()->isMultiple()) ||
            (mSelectedItem->isField() && !mSelectedItem->isSFNode() && !mSelectedItem->field()->isMultiple())) {
-    if (WbFluentStyle::isEnabled() && !mFieldEditorPane->isVisible()) {
+    if (!mFieldEditorPane->isVisible()) {
       focusSelectedFieldInInspector();
       return;
     }
@@ -1715,9 +1683,6 @@ void WbSceneTree::handleDoubleClickOrEnterPress() {
     mTreeView->collapse(mTreeView->currentIndex());
     return;  // do not show field editor when collasping tree item
   }
-
-  if (!WbFluentStyle::isEnabled())
-    showFieldEditor(true);
 }
 
 void WbSceneTree::refreshTreeView() {
@@ -1808,27 +1773,4 @@ void WbSceneTree::openTemplateInstanceInTextEditor() {
   file.close();
   if (!file.fileName().isEmpty())
     emit editRequested(file.fileName());
-}
-
-void WbSceneTree::showFieldEditor(bool force) {
-  if (WbFluentStyle::isEnabled()) {
-    // EDIT_FIELD: the inspector edits the fields
-    focusSelectedFieldInInspector();
-    return;
-  }
-  if (dynamic_cast<QAction *>(sender()) != NULL)
-    force = true;
-  static bool hiddenByUser = false;
-  const QList<int> currentSize = mSplitter->sizes();
-  if (currentSize[2] != 0) {
-    hiddenByUser = true;
-    return;
-  }
-  if (!force && hiddenByUser)
-    return;
-  QList<int> sizes;
-  sizes << currentSize[0] << (mSplitter->height() - 1) << 1;
-  mSplitter->setSizes(sizes);
-  mSplitter->setHandleWidth(mHandleWidth);
-  return;
 }

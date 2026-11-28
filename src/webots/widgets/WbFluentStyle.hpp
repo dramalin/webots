@@ -16,28 +16,23 @@
 #define WB_FLUENT_STYLE_HPP
 
 //
-// Description: state of the Fluent themes, detected once at startup from the loaded theme,
-//              and helpers for the Fluent-only layout
+// Description: state of the Fluent themes (dark or light) and helpers for the Fluent layout
 //
 
 class QDialog;
 
 class WbFluentStyle {
 public:
-  static bool isEnabled();
-  static void setEnabled(bool enabled);
-
   // true for Fluent Dark, false for Fluent Light
   static bool isDark();
   static void setDark(bool dark);
 
-  // applies the Fluent dialog layout; does nothing when a Fluent theme is not loaded
+  // applies the Fluent dialog layout
   static void decorateDialog(QDialog *dialog);
 
 private:
   WbFluentStyle() {}
 
-  static bool cIsEnabled;
   static bool cIsDark;
 };
 

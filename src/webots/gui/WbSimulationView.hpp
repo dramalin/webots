@@ -21,7 +21,6 @@
 
 #include <QtWidgets/QWidget>
 
-class WbDockTitleBar;
 class WbRobot;
 class WbSceneTree;
 class WbSelection;
@@ -44,7 +43,7 @@ class WbSimulationView : public QWidget {
   Q_PROPERTY(int handleWidth MEMBER mHandleWidth READ handleWidth WRITE setHandleWidth)
 
 public:
-  WbSimulationView(QWidget *parent, const QString &toolBarAlign);
+  explicit WbSimulationView(QWidget *parent);
   virtual ~WbSimulationView();
 
   void prepareWorldLoading();
@@ -132,7 +131,6 @@ private slots:
   void updateVisibility();
   void writeScreenshot();
   void writeScreenshotForThumbnail();
-  void updateTitleBarTitle();
   void updatePlayButtons();
   void updateRendering();
   void updateSoundButtons();
@@ -147,12 +145,12 @@ private:
   bool mWasMinimized;
   bool mIsScreenshotRequestedFromGui;
   bool mIsDecorationVisible;
-  QAction *mPlayAnchor, *mSoundAnchor;
+  bool mIsMaximized;
+  QAction *mSoundAnchor;
   QMenu *mToolBarExtensionMenu;
 
   WbSelection *mSelection;
 
-  WbDockTitleBar *mTitleBar;
   QSplitter *mSplitter;
   WbSceneTree *mSceneTree;
   WbView3D *mView3D;
@@ -195,13 +193,11 @@ private:
   QString mThumbnailFileName;
 
   void createActions();
-  QToolBar *createToolBar();
   QToolBar *createFluentToolBar();
   QToolButton *addFluentMenuButton(QAction *action, QMenu *menu);
   QMenu *createFluentViewMenu();
   void updateCaptureAction(bool isRecording);
   QToolButton *addToolBarButton(QAction *action, const QString &label = QString());
-  void updateFluentPlayButtons();
   void updateView3DMask();
   void updateFluentToolBarLabels();
   void setFluentToolBarCompact(bool compact);

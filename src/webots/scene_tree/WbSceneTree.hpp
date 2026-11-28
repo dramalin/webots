@@ -69,7 +69,6 @@ public:
   // save/restore splitter perspective
   QByteArray saveState() const;
   void restoreState(QByteArray state);
-  void restoreFactoryLayout();
 
   int &handleWidth() { return mHandleWidth; }
   void setHandleWidth(const int &handleWidth) { mHandleWidth = handleWidth; }
@@ -111,7 +110,6 @@ private slots:
   void openProtoInTextEditor();
   void editProtoInTextEditor();
   void openTemplateInstanceInTextEditor();
-  void showFieldEditor(bool force = false);
 
   void del(WbNode *nodeToDel = NULL);
 

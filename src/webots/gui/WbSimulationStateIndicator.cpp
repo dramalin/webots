@@ -15,7 +15,6 @@
 #include "WbSimulationStateIndicator.hpp"
 
 #include "WbApplication.hpp"
-#include "WbFluentStyle.hpp"
 #include "WbGuiRefreshOracle.hpp"
 #include "WbSimulationState.hpp"
 
@@ -31,19 +30,10 @@ WbSimulationStateIndicator::WbSimulationStateIndicator(QWidget *parent) : QFrame
 
   mTimeLabel = new QLabel(this);
   mSpeedLabel = new QLabel(this);
-  QLabel *separator = new QLabel("-", this);
 
-  mIsFluent = WbFluentStyle::isEnabled();
-  if (mIsFluent) {
-    // the Fluent layout shows the time and the speed as two independent labels, without a dash between them
-    mTimeLabel->setObjectName("fluentClockTime");
-    mSpeedLabel->setObjectName("fluentClockSpeed");
-    separator->hide();
-  } else {
-    mTimeLabel->setObjectName("timeLabel");
-    separator->setObjectName("separator");
-    mSpeedLabel->setObjectName("speedLabel");
-  }
+  // the time and the speed are two independent labels, without a dash between them
+  mTimeLabel->setObjectName("fluentClockTime");
+  mSpeedLabel->setObjectName("fluentClockSpeed");
 
   // Intuitively, `mTimeLabel` and `mSpeedLabel` could be inserted directly into the `QHBoxLayout`.
   // Doing so, the extension menu of the parent tool bar blinks each time `QLabel::setText()` is called on these objects.
@@ -65,8 +55,6 @@ WbSimulationStateIndicator::WbSimulationStateIndicator(QWidget *parent) : QFrame
 
   QHBoxLayout *layout = new QHBoxLayout(this);
   layout->addWidget(timeContainer);
-  layout->addStretch();
-  layout->addWidget(separator);
   layout->addStretch();
   layout->addWidget(speedContainer);
   layout->setContentsMargins(0, 0, 0, 0);
@@ -143,13 +131,9 @@ void WbSimulationStateIndicator::reset() {
 }
 
 QString WbSimulationStateIndicator::timeText(int hours, int minutes, int seconds, int milliseconds) const {
-  if (mIsFluent)
-    return QString::asprintf("%02d:%02d:%02d.%03d", hours, minutes, seconds, milliseconds);
-  return QString::asprintf("%d:%02d:%02d:%03d", hours, minutes, seconds, milliseconds);
+  return QString::asprintf("%02d:%02d:%02d.%03d", hours, minutes, seconds, milliseconds);
 }
 
 QString WbSimulationStateIndicator::speedText(double speed, int accuracy) const {
-  if (mIsFluent)
-    return QChar(0x00d7) + QString::asprintf("%.*f", accuracy, speed);
-  return QString::asprintf("%.*fx", accuracy, speed);
+  return QChar(0x00d7) + QString::asprintf("%.*f", accuracy, speed);
 }

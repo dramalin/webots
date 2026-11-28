@@ -19,7 +19,6 @@
 #include "WbClipboard.hpp"
 #include "WbDockTitleBar.hpp"
 #include "WbFindReplaceDialog.hpp"
-#include "WbFluentStyle.hpp"
 #include "WbLog.hpp"
 #include "WbMessageBox.hpp"
 #include "WbPreferences.hpp"
@@ -818,16 +817,9 @@ void WbConsole::updateTitle() {
   if (!mEnabledLevels.contains(WbLog::filterName(WbLog::ALL)))
     title += QString(" - ") + mEnabledLevels.join(" | ");
   setWindowTitle(title);
-  if (WbFluentStyle::isEnabled()) {
-    // the tab shows a translated display name, the filters go to the tooltip; the internal name is unchanged
-    setTabbedTitle(tabDisplayName());
-    setToolTip(title);
-    return;
-  }
-  if (mEnabledFilters.size() == 1 && mConsoleName == "Console")
-    setTabbedTitle(mEnabledFilters.at(0));
-  else
-    setTabbedTitle(mConsoleName);
+  // the tab shows a translated display name, the filters go to the tooltip; the internal name is unchanged
+  setTabbedTitle(tabDisplayName());
+  setToolTip(title);
 }
 
 void WbConsole::closeEvent(QCloseEvent *event) {

@@ -40,9 +40,7 @@ WbBuildEditor *WbBuildEditor::instance() {
   return gInstance;
 }
 
-WbBuildEditor::WbBuildEditor(QWidget *parent, const QString &toolBarAlign) :
-  WbTextEditor(parent, toolBarAlign),
-  mIsCleaning(false) {
+WbBuildEditor::WbBuildEditor(QWidget *parent) : WbTextEditor(parent), mIsCleaning(false) {
   gInstance = this;
   mProcess = NULL;
   createActions();

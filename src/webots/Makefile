@@ -661,7 +661,7 @@ endif
 
 $(OBJDIR)/%.d: %.cpp
 	@echo "# updating" $@
-	@$(CXX) $(CFLAGS) $(CXXFLAGS) $(INCLUDE) -MM -w $< >> $@
+	@$(CXX) $(CFLAGS) $(CXXFLAGS) $(INCLUDE) -MM -MP -w $< >> $@
 
 $(OBJDIR)/%.moc.cpp: %.hpp
 	@echo "# moc-generating" $@

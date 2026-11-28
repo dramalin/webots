@@ -1336,8 +1336,9 @@ void WbMainWindow::restoreFactoryDocks() {
 
 void WbMainWindow::restoreLayout() {
   mSimulationView->show();
-  restoreFactoryDocks();
+  // no dock stays maximized: the title bars of the bottom panel are updated for that
   mMaximizedWidget = NULL;
+  restoreFactoryDocks();
   foreach (QWidget *dock, mDockWidgets)
     setWidgetMaximized(dock, false);
   if (mConsoles.isEmpty())
@@ -1471,7 +1472,8 @@ void WbMainWindow::restorePerspective(bool reloading, bool firstLoad) {
     mMaximizedWidget = (id >= 0 && id < mDockWidgets.size()) ? mDockWidgets.at(id) : NULL;
     enableToolsWidgetItems(mMaximizedWidget == NULL);
     if (!reloading) {
-      mSimulationView->setVisible(perspective->centralWidgetVisible());
+      // the 3D view is hidden only while a dock is maximized, which a rejected state can't restore
+      mSimulationView->setVisible(!isStateRestored || perspective->centralWidgetVisible());
       mSimulationView->restoreState(perspective->simulationViewState(), firstLoad);
       if (mTextEditor)
         mTextEditor->openFiles(perspective->filesList(), perspective->selectedTab());

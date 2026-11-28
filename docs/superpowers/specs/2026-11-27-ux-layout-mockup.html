@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Webots layout proposal</title>
+<style>
+  :root {
+    --window: #202020; --pane: #272727; --control: #2c2c2c; --control-hover: #323232;
+    --stroke: rgba(255,255,255,.07); --stroke-strong: rgba(255,255,255,.14);
+    --text: #fff; --text-2: rgba(255,255,255,.72); --text-3: rgba(255,255,255,.5);
+    --accent: #60cdff; --on-accent: #003a57; --warn: #fce100; --err: #ff99a4;
+    --page: #161616;
+    --ui: "Segoe UI Variable Text", "Segoe UI", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei UI", system-ui, sans-serif;
+    --code: "Cascadia Code", Consolas, "Noto Sans Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--page); color: var(--text); font: 400 14px/1.5 var(--ui); }
+  :lang(zh-Hant) body, html[lang="zh-Hant"] body { font-weight: 400; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* page chrome */
+  .page { max-width: 1320px; margin: 0 auto; padding: 32px 28px 80px; }
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  h1 { font-size: 28px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
+  .lede { color: var(--text-2); max-width: 70ch; margin: 6px 0 0; }
+  h2 { font-size: 20px; font-weight: 600; margin: 56px 0 6px; }
+  h2 + p { color: var(--text-2); margin: 0 0 20px; max-width: 72ch; }
+  .lang-switch { display: inline-flex; background: var(--control); border: 1px solid var(--stroke); border-radius: 6px; padding: 2px; }
+  .lang-switch button { background: none; border: 0; padding: 5px 14px; border-radius: 4px; cursor: pointer; color: var(--text-2); }
+  .lang-switch button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+
+  /* findings */
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .shots figure { margin: 0; }
+  .shots img { width: 100%; display: block; border-radius: 8px; border: 1px solid var(--stroke); }
+  .shots figcaption { color: var(--text-3); font-size: 12px; margin-top: 6px; }
+  .findings { margin: 24px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 2px 32px; }
+  .findings li { padding: 12px 0; border-top: 1px solid var(--stroke); }
+  .findings b { display: block; font-weight: 600; margin-bottom: 2px; }
+  .findings span { color: var(--text-2); }
+  .tag-zh { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 3px; background: rgba(96,205,255,.15); color: var(--accent); margin-right: 6px; vertical-align: 1px; }
+
+  /* approach tabs */
+  .approach-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--stroke); margin-bottom: 20px; flex-wrap: wrap; }
+  .approach-tabs button { background: none; border: 0; padding: 10px 16px 12px; cursor: pointer; color: var(--text-2); position: relative; text-align: left; }
+  .approach-tabs button[aria-selected="true"] { color: var(--text); }
+  .approach-tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: -1px; height: 3px; border-radius: 2px; background: var(--accent); }
+  .approach-tabs .rec { font-size: 11px; color: var(--accent); margin-left: 6px; }
+  .approach { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .notes { columns: 3 300px; column-gap: 40px; }
+  .notes > *, .notes dd, .notes li { break-inside: avoid; }
+  .notes h3 { font-size: 16px; font-weight: 600; margin: 0 0 4px; }
+  .notes dt:first-child { margin-top: 0; }
+  .notes p { color: var(--text-2); margin: 0 0 16px; }
+  .notes dl { margin: 0; }
+  .notes dt { font-weight: 600; margin-top: 14px; }
+  .notes dd { margin: 2px 0 0; color: var(--text-2); }
+  .notes ul { margin: 4px 0 0; padding-left: 18px; color: var(--text-2); }
+  .meter { margin-top: 18px; }
+  .meter-bar { height: 6px; background: var(--control); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+  .meter-bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+  .meter small { color: var(--text-3); }
+
+  /* ------- app frame ------- */
+  .app { background: var(--window); border: 1px solid var(--stroke-strong); border-radius: 10px; overflow: hidden; aspect-ratio: 14 / 9; display: grid; grid-template-rows: 28px 46px 1fr 22px; font-size: 12.5px; box-shadow: 0 24px 60px rgba(0,0,0,.45); min-width: 760px; }
+  .scroll-x { overflow-x: auto; padding-bottom: 6px; }
+  .menubar { display: flex; align-items: center; gap: 2px; padding: 0 8px; }
+  .menubar span { padding: 2px 9px; border-radius: 4px; color: var(--text); }
+  .menubar span.new { box-shadow: inset 0 -2px 0 var(--accent); }
+  .menubar span.gone { color: var(--text-3); text-decoration: line-through; }
+  .toolbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 8px; gap: 8px; }
+  .tb-left, .tb-right { display: flex; align-items: center; gap: 2px; }
+  .tb-right { justify-content: flex-end; }
+  .tb { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 9px; border-radius: 4px; color: var(--text); white-space: nowrap; }
+  .tb:hover { background: var(--control-hover); }
+  .tb svg { width: 16px; height: 16px; flex: none; }
+  .tb .caret { width: 10px; height: 10px; opacity: .7; }
+  .tb-sep { width: 1px; height: 20px; background: var(--stroke-strong); margin: 0 6px; }
+  .transport { display: flex; align-items: center; background: var(--control); border: 1px solid var(--stroke); border-radius: 6px; padding: 2px; gap: 2px; }
+  .transport .tb { height: 28px; }
+  .transport .run { background: var(--accent); color: var(--on-accent); font-weight: 600; padding: 0 14px; }
+  .readout { display: flex; align-items: baseline; gap: 8px; margin-left: 8px; padding: 0 10px; height: 30px; align-items: center; border-radius: 6px; background: var(--control); border: 1px solid var(--stroke); font-variant-numeric: tabular-nums; }
+  .readout b { font-weight: 600; letter-spacing: .02em; }
+  .readout small { color: var(--text-2); }
+  .workspace { display: inline-flex; background: var(--control); border: 1px solid var(--stroke); border-radius: 6px; padding: 2px; margin-right: 8px; }
+  .workspace button { background: none; border: 0; padding: 3px 12px; border-radius: 4px; cursor: pointer; color: var(--text-2); font-size: 12.5px; white-space: nowrap; }
+  .workspace button[aria-pressed="true"] { background: var(--window); color: var(--text); box-shadow: inset 0 0 0 1px var(--stroke-strong); }
+  .volume { width: 56px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--accent) 60%, var(--stroke-strong) 60%); margin: 0 6px 0 2px; }
+
+  .body { display: grid; gap: 8px; padding: 0 8px 0; min-height: 0; }
+  .card { background: var(--pane); border: 1px solid var(--stroke); border-radius: 8px; min-height: 0; min-width: 0; overflow: hidden; display: flex; flex-direction: column; }
+  .card-head { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-bottom: 1px solid var(--stroke); font-weight: 600; flex: none; }
+  .card-head .muted { font-weight: 400; color: var(--text-3); }
+  .card-head .spacer { flex: 1; }
+  .card-head svg { width: 13px; height: 13px; color: var(--text-3); }
+  .statusbar { display: flex; align-items: center; gap: 16px; padding: 0 12px; color: var(--text-2); font-size: 11.5px; }
+  .statusbar .err { color: var(--err); }
+  .statusbar .warn { color: var(--warn); }
+
+  /* scene tree */
+  .filter { margin: 8px 8px 4px; height: 26px; border-radius: 4px; background: var(--control); border-bottom: 1px solid var(--text-3); display: flex; align-items: center; gap: 6px; padding: 0 8px; color: var(--text-3); flex: none; }
+  .filter svg { width: 13px; height: 13px; }
+  .tree { list-style: none; margin: 0; padding: 4px; overflow: hidden; }
+  .tree li { display: flex; align-items: center; gap: 6px; padding: 3px 6px; border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tree li .chev { width: 10px; color: var(--text-3); flex: none; }
+  .tree li .ico { width: 14px; height: 14px; color: var(--text-2); flex: none; }
+  .tree li .def { color: var(--text-3); }
+  .tree li.sel { background: rgba(255,255,255,.06); box-shadow: inset 3px 0 0 var(--accent); }
+  .tree li.sub { padding-left: 24px; color: var(--text-2); }
+
+  /* inspector */
+  .insp { overflow: hidden; padding: 0 0 8px; }
+  .insp-title { padding: 10px 12px 2px; font-size: 15px; font-weight: 600; }
+  .insp-sub { padding: 0 12px 8px; color: var(--text-3); }
+  .sect { border-top: 1px solid var(--stroke); padding: 8px 12px 6px; }
+  .sect-h { display: flex; align-items: center; gap: 6px; font-weight: 600; margin-bottom: 4px; color: var(--text); }
+  .sect-h svg { width: 10px; height: 10px; color: var(--text-3); }
+  .row { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 8px; min-height: 26px; }
+  .row label { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vals { display: flex; gap: 4px; min-width: 0; }
+  .in { flex: 1; min-width: 0; height: 22px; display: flex; align-items: center; gap: 4px; padding: 0 6px; background: var(--control); border-radius: 4px; border-bottom: 1px solid var(--text-3); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
+  .in i { font-style: normal; color: var(--text-3); font-size: 11px; }
+  .in.link { color: var(--accent); }
+  .live { color: var(--text-2); font-variant-numeric: tabular-nums; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 4px; background: var(--control); border: 1px solid var(--stroke); white-space: nowrap; }
+  .btn.small { height: 22px; padding: 0 8px; font-size: 11.5px; }
+  .btns { display: flex; gap: 6px; flex-wrap: wrap; padding: 8px 12px 0; }
+
+  /* 3D view */
+  .view3d { position: relative; flex: 1; min-height: 0; background: linear-gradient(#5b6a78, #8e9aa4 46%, #2d2420 46.2%); overflow: hidden; }
+  .ground { position: absolute; left: 0; right: 0; top: 46%; bottom: 0; overflow: hidden; z-index: 0; isolation: isolate; }
+  .floor { position: absolute; left: -40%; right: -40%; top: 0; height: 140%; transform-origin: top center; transform: perspective(420px) rotateX(62deg); background: repeating-conic-gradient(#8a5a44 0 25%, #c8a088 0 50%) 0 0 / 80px 80px; }
+  .robot { z-index: 2; position: absolute; left: 50%; top: 58%; width: 54px; height: 44px; transform: translate(-50%, -50%); border-radius: 50% / 22%; background: linear-gradient(90deg, #2a2a2a, #6d6d6d 40%, #2a2a2a); box-shadow: 0 10px 14px rgba(0,0,0,.4); }
+  .robot::before { content: ""; position: absolute; left: 0; right: 0; top: -6px; height: 14px; border-radius: 50%; background: #3f6f4c; border: 1px solid #9fd3a9; }
+  .robot.sel { outline: 1px dashed rgba(255,255,255,.7); outline-offset: 6px; }
+  .box3d { z-index: 2; position: absolute; width: 46px; height: 30px; background: linear-gradient(#a7774f, #6d4a2f); top: 42%; left: 22%; border-radius: 2px; }
+  .box3d.b2 { left: 70%; top: 47%; width: 38px; height: 26px; }
+  .vp-chip { z-index: 3; position: absolute; left: 8px; top: 8px; display: flex; gap: 4px; }
+  .vp-chip span { background: rgba(32,32,32,.82); border: 1px solid var(--stroke); border-radius: 4px; padding: 1px 8px; color: var(--text-2); font-size: 11px; }
+  .overlay-cam { z-index: 3; position: absolute; right: 10px; top: 10px; width: 120px; height: 86px; border-radius: 6px; border: 1px solid var(--stroke-strong); background: linear-gradient(#7d8b96, #a9b3ba 50%, #b48c72 50%); }
+  .overlay-cam small { position: absolute; left: 6px; bottom: 4px; font-size: 10px; color: #fff; text-shadow: 0 1px 2px #000; }
+
+  /* bottom panel / console / editor */
+  .tabs { display: flex; align-items: stretch; gap: 2px; padding: 0 6px; border-bottom: 1px solid var(--stroke); flex: none; height: 32px; }
+  .tabs > span { flex: none; } .tabs span { display: flex; align-items: center; gap: 6px; padding: 0 10px; color: var(--text-2); position: relative; white-space: nowrap; }
+  .tabs span.on { color: var(--text); font-weight: 600; }
+  .tabs span.on::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; background: var(--accent); border-radius: 1px; }
+  .tabs .spacer { flex: 1; }
+  .badge { font-size: 10.5px; font-weight: 600; padding: 0 5px; border-radius: 8px; line-height: 16px; }
+  .badge.w { background: rgba(252,225,0,.16); color: var(--warn); }
+  .badge.e { background: rgba(255,153,164,.16); color: var(--err); }
+  .log { margin: 0; padding: 6px 10px; font: 11.5px/1.6 var(--code); color: var(--text-2); overflow: hidden; white-space: pre; }
+  .log .w { color: var(--warn); }
+  .log .src { color: var(--accent); }
+  .code { margin: 0; padding: 6px 0; font: 11.5px/1.6 var(--code); overflow: hidden; white-space: pre; counter-reset: ln; flex: 1; }
+  .code div { padding-left: 44px; position: relative; min-height: 1.6em; }
+  .code div::before { counter-increment: ln; content: counter(ln); position: absolute; left: 0; width: 34px; text-align: right; color: var(--text-3); }
+  .code .k { color: #c586c0; } .code .t { color: #4ec9b0; } .code .s { color: #ce9178; } .code .c { color: #6a9955; } .code .f { color: #dcdcaa; } .code .n { color: #b5cea8; }
+  .strip { display: flex; align-items: center; gap: 10px; padding: 0 10px; height: 100%; color: var(--text-2); font-size: 11.5px; white-space: nowrap; overflow: hidden; }
+  .strip b { color: var(--text); font-weight: 600; }
+  .strip .last { font-family: var(--code); overflow: hidden; text-overflow: ellipsis; }
+
+  .callout { position: absolute; background: var(--accent); color: var(--on-accent); font-size: 10.5px; font-weight: 600; border-radius: 10px; padding: 0 7px; line-height: 18px; pointer-events: none; }
+
+  /* shared changes */
+  .shared { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px 32px; margin-top: 8px; }
+  .shared h3 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+  .shared p { margin: 0; color: var(--text-2); }
+  .compare { margin-top: 10px; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; }
+  .compare dt { color: var(--text-3); }
+  .compare dd { margin: 0; }
+  .menu-demo { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px; }
+  .menu-demo span { padding: 1px 8px; border-radius: 4px; background: var(--control); font-size: 12.5px; }
+  .menu-demo span.gone { text-decoration: line-through; color: var(--text-3); background: none; }
+
+  @media (max-width: 980px) {
+    .shots { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="page" id="root"></div>
+
+<script>
+let lang = 'en';
+const t = (en, zh) => (lang === 'zh' ? zh : en);
+
+const ICON = {
+  sidebar: '<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M6 3v10"/>',
+  open: '<path d="M2 12V4.5A1.5 1.5 0 0 1 3.5 3H6l1.5 1.5h5A1.5 1.5 0 0 1 14 6v1"/><path d="M2 12l1.6-4.2A1.2 1.2 0 0 1 4.7 7H14l-1.8 5z"/>',
+  save: '<path d="M3 2.5h8l2.5 2.5v8.5H3z"/><path d="M5 2.5V6h5V2.5M5 13.5V9.5h6v4"/>',
+  reload: '<path d="M13 8a5 5 0 1 1-1.5-3.5"/><path d="M13 2.5v3h-3"/>',
+  plus: '<path d="M8 3v10M3 8h10"/>',
+  reset: '<path d="M4 3v10"/><path d="M12.5 3.5 6.5 8l6 4.5z"/>',
+  step: '<path d="M12 3v10"/><path d="M3.5 3.5 9.5 8l-6 4.5z"/>',
+  play: '<path d="M5 3.2 12.5 8 5 12.8z" fill="currentColor"/>',
+  fast: '<path d="M2.5 4 7.5 8l-5 4zM8.5 4l5 4-5 4z"/>',
+  eye: '<path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/>',
+  camera: '<rect x="2" y="4.5" width="12" height="8.5" rx="1.5"/><path d="M6 4.5 7 3h2l1 1.5"/><circle cx="8" cy="8.7" r="2.2"/>',
+  speaker: '<path d="M2.5 6h2.5L8.5 3v10L5 10H2.5z"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5"/>',
+  expand: '<path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9"/>',
+  caret: '<path d="M4 6l4 4 4-4"/>',
+  caretr: '<path d="M6 4l4 4-4 4"/>',
+  search: '<circle cx="7" cy="7" r="4"/><path d="M10 10l3.5 3.5"/>',
+  world: '<circle cx="8" cy="8" r="5.5"/><path d="M2.5 8h11M8 2.5c2 2 2 9 0 11M8 2.5c-2 2-2 9 0 11"/>',
+  light: '<path d="M6 11h4M6.5 13h3M8 2.5a3.8 3.8 0 0 0-2.2 6.9V11h4.4V9.4A3.8 3.8 0 0 0 8 2.5z"/>',
+  solid: '<path d="M8 2 13.5 5v6L8 14 2.5 11V5z"/><path d="M2.5 5 8 8l5.5-3M8 8v6"/>',
+  robot: '<rect x="3" y="5" width="10" height="8" rx="2"/><path d="M8 2.5V5"/><circle cx="6" cy="9" r=".8" fill="currentColor"/><circle cx="10" cy="9" r=".8" fill="currentColor"/>',
+  device: '<circle cx="8" cy="8" r="2"/><path d="M4 4a5.5 5.5 0 0 0 0 8M12 4a5.5 5.5 0 0 1 0 8"/>',
+  dock: '<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2 10h12"/>',
+  close: '<path d="M4 4l8 8M12 4l-8 8"/>',
+};
+const ic = (name, cls = '') =>
+  `<svg class="${cls}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[name]}</svg>`;
+
+/* ---------- shared building blocks ---------- */
+function menubar() {
+  const items = lang === 'zh'
+    ? ['檔案(F)', '編輯(E)', '檢視(V)', '模擬(S)', '工具(T)', '說明(H)']
+    : ['File', 'Edit', 'View', 'Simulation', 'Tools', 'Help'];
+  return `<div class="menubar">${items.map((m) => `<span>${m}</span>`).join('')}</div>`;
+}
+
+function toolbar({ workspace = null } = {}) {
+  const ws = workspace
+    ? `<div class="workspace" role="group" aria-label="${t('Workspace', '工作區')}">${[
+        ['scene', t('Scene', '場景')], ['code', t('Code', '程式碼')], ['run', t('Run', '執行')],
+      ].map(([k, label]) => `<button data-ws="${k}" aria-pressed="${workspace === k}">${label}</button>`).join('')}</div>`
+    : `<span class="tb" title="${t('Show or hide the scene tree', '顯示或隱藏場景樹')}">${ic('sidebar')}</span>`;
+  return `<div class="toolbar">
+    <div class="tb-left">${ws}
+      <span class="tb">${ic('open')}${t('Open', '開啟')}</span>
+      <span class="tb">${ic('save')}${t('Save', '儲存')}</span>
+      <span class="tb">${ic('reload')}${t('Reload', '重新載入')}</span>
+      <span class="tb-sep"></span>
+      <span class="tb">${ic('plus')}${t('Add node', '新增節點')}</span>
+    </div>
+    <div style="display:flex;align-items:center">
+      <div class="transport">
+        <span class="tb" title="${t('Reset', '重設')}">${ic('reset')}</span>
+        <span class="tb" title="${t('Step', '單步')}">${ic('step')}</span>
+        <span class="tb run">${ic('play')}${t('Run', '執行')}</span>
+        <span class="tb" title="${t('Fast', '快速')}">${ic('fast')}</span>
+      </div>
+      <div class="readout"><b>00:00:12.480</b><small>×1.02</small></div>
+    </div>
+    <div class="tb-right">
+      <span class="tb">${ic('eye')}${t('View', '檢視')}${ic('caret', 'caret')}</span>
+      <span class="tb">${ic('camera')}${t('Capture', '擷取')}${ic('caret', 'caret')}</span>
+      <span class="tb" title="${t('Mute', '靜音')}">${ic('speaker')}</span><span class="volume"></span>
+      <span class="tb" title="${t('Maximize the 3D view', '最大化 3D 視圖')}">${ic('expand')}</span>
+    </div>
+  </div>`;
+}
+
+function statusbar() {
+  return `<div class="statusbar"><span>${t('Paused', '已暫停')}</span><span>e-puck.wbt</span><span class="warn">${t('2 warnings', '2 個警告')}</span><span style="margin-left:auto">${t('Basic time step 32 ms', '基本時間步長 32 ms')}</span></div>`;
+}
+
+function sceneTree({ compactHead = false } = {}) {
+  const rows = [
+    ['world', 'WorldInfo', ''], ['world', 'Viewpoint', ''], ['world', 'TexturedBackground', ''],
+    ['light', 'TexturedBackgroundLight', ''], ['solid', 'RectangleArena', '"rectangle arena"'],
+    ['solid', 'WoodenBox', '"wooden box"'], ['solid', 'WoodenBox', '"wooden box(1)"'],
+    ['solid', 'WoodenBox', '"wooden box(2)"'],
+  ];
+  const tree = rows.map(([i, n, d]) => `<li><span class="chev">${ic('caretr')}</span>${ic(i, 'ico')}${n} <span class="def">${d}</span></li>`).join('')
+    + `<li class="sel"><span class="chev">${ic('caret')}</span>${ic('robot', 'ico')}E-puck <span class="def">"e-puck"</span></li>`
+    + `<li class="sub">${ic('device', 'ico')}Camera <span class="def">"camera"</span></li>`
+    + `<li class="sub">${ic('device', 'ico')}DistanceSensor <span class="def">"ps0"</span></li>`
+    + `<li class="sub">${ic('device', 'ico')}${t('8 more devices', '其他 8 個裝置')}</li>`;
+  return `<div class="card" style="grid-area:tree">
+    ${compactHead ? '' : `<div class="card-head">${t('Scene tree', '場景樹')}<span class="spacer"></span><span class="muted">14</span></div>`}
+    <div class="filter">${ic('search')}${t('Filter nodes', '篩選節點')}</div>
+    <ul class="tree">${tree}</ul>
+  </div>`;
+}
+
+function inspector({ area = 'insp', dense = false } = {}) {
+  return `<div class="card insp" style="grid-area:${area}">
+    <div class="insp-title">E-puck</div>
+    <div class="insp-sub">${t('Robot · PROTO from projects/robots/gctronic', '機器人 · PROTO，來自 projects/robots/gctronic')}</div>
+    <div class="sect">
+      <div class="sect-h">${ic('caret')}${t('Position', '位置')}</div>
+      <div class="row"><label>${t('translation', 'translation')}</label><div class="vals"><span class="in"><i>x</i>0.124</span><span class="in"><i>y</i>0.041</span><span class="in"><i>z</i>0</span></div></div>
+      <div class="row"><label>${t('rotation', 'rotation')}</label><div class="vals"><span class="in"><i>z</i>1</span><span class="in"><i>∠</i>1.57 rad</span></div></div>
+    </div>
+    <div class="sect">
+      <div class="sect-h">${ic('caret')}${t('Fields', '欄位')}</div>
+      <div class="row"><label>name</label><div class="vals"><span class="in">"e-puck"</span></div></div>
+      <div class="row"><label>controller</label><div class="vals"><span class="in link">"e-puck"</span><span class="btn small">${t('Edit', '編輯')}</span></div></div>
+      ${dense ? '' : `<div class="row"><label>camera_width</label><div class="vals"><span class="in">160</span></div></div>
+      <div class="row"><label>supervisor</label><div class="vals"><span class="in">FALSE</span></div></div>`}
+    </div>
+    <div class="sect">
+      <div class="sect-h">${ic('caret')}${t('Live values', '即時數值')}</div>
+      <div class="row"><label>${t('Speed', '速度')}</label><span class="live">0.083 m/s</span></div>
+      <div class="row"><label>${t('Mass', '質量')}</label><span class="live">0.039 kg</span></div>
+    </div>
+    <div class="btns"><span class="btn">${t('Robot window', '機器人視窗')}</span><span class="btn">${t('Open controller', '開啟控制器')}</span></div>
+  </div>`;
+}
+
+function view3d({ area = 'view', overlay = false, label = '' } = {}) {
+  return `<div class="card" style="grid-area:${area}">
+    <div class="view3d">
+      <div class="ground"><div class="floor"></div></div><div class="box3d"></div><div class="box3d b2"></div><div class="robot sel"></div>
+      <div class="vp-chip"><span>${t('Perspective', '透視')}</span><span>${t('Follow: none', '跟隨：無')}</span></div>
+      ${overlay ? `<div class="overlay-cam"><small>camera · 160×120</small></div>` : ''}
+      ${label}
+    </div>
+  </div>`;
+}
+
+const LOG = () => `<pre class="log"><span class="src">[e-puck]</span> ${t('Controller started', '控制器已啟動')}
+<span class="src">[e-puck]</span> ps0: 74.2  ps1: 66.8  ps7: 80.1
+<span class="w">WARNING: DEF "wooden box(2)": ${t('bounding object intersects the floor', '邊界物件與地面相交')}</span>
+<span class="src">[e-puck]</span> ${t('turning left', '向左轉')}</pre>`;
+
+const CODE = () => `<div class="code"><div><span class="k">#include</span> <span class="s">&lt;webots/robot.h&gt;</span></div><div><span class="k">#include</span> <span class="s">&lt;webots/distance_sensor.h&gt;</span></div><div></div><div><span class="k">#define</span> TIME_STEP <span class="n">64</span></div><div></div><div><span class="t">int</span> <span class="f">main</span>() {</div><div>  <span class="f">wb_robot_init</span>();</div><div>  <span class="c">// ${t('enable the eight proximity sensors', '啟用八個近接感測器')}</span></div><div>  <span class="k">for</span> (<span class="t">int</span> i = <span class="n">0</span>; i &lt; <span class="n">8</span>; i++)</div><div>    <span class="f">wb_distance_sensor_enable</span>(ps[i], TIME_STEP);</div><div>  <span class="k">while</span> (<span class="f">wb_robot_step</span>(TIME_STEP) != <span class="n">-1</span>) {</div><div>    <span class="t">double</span> left = <span class="f">read</span>(ps[<span class="n">5</span>]);</div><div>  }</div><div>}</div></div>`;
+
+function bottomPanel({ area = 'bottom', active = 'console' } = {}) {
+  return `<div class="card" style="grid-area:${area}">
+    <div class="tabs">
+      <span class="${active === 'console' ? 'on' : ''}">${t('Console', '主控台')}<span class="badge w">2</span></span>
+      <span class="${active === 'code' ? 'on' : ''}">e-puck.c</span>
+      <span class="${active === 'build' ? 'on' : ''}">${t('Build output', '建置輸出')}</span>
+      <span class="spacer"></span><span>${ic('dock')}</span>
+    </div>
+    ${active === 'code' ? CODE() : LOG()}
+  </div>`;
+}
+
+function consoleStrip(area = 'bottom') {
+  return `<div class="card" style="grid-area:${area}"><div class="strip">
+    <b>${t('Console', '主控台')}</b><span class="badge w">2</span>
+    <span class="last">[e-puck] ${t('turning left', '向左轉')}</span>
+    <span style="margin-left:auto">${t('Click or press Ctrl+` to expand', '按一下或按 Ctrl+` 展開')}</span>
+  </div></div>`;
+}
+
+function editorCard(area = 'editor') {
+  return `<div class="card" style="grid-area:${area}">
+    <div class="tabs"><span class="on">e-puck.c</span><span>e-puck.h</span><span class="spacer"></span>
+      <span>${ic('reload')}</span><span>${t('Build', '建置')}</span></div>
+    <div style="padding:4px 10px;color:var(--text-3);font-size:11px;border-bottom:1px solid var(--stroke)">controllers › e-puck › e-puck.c</div>
+    ${CODE()}
+  </div>`;
+}
+
+/* ---------- approaches ---------- */
+const APPROACHES = {
+  A: {
+    tab: () => t('A · Tidy the current layout', 'A · 整理現有版面'),
+    view: 45,
+    frame: () => `<div class="app">${menubar()}${toolbar()}
+      <div class="body" style="grid-template-columns: 250px 1fr 300px; grid-template-rows: 1.25fr 1fr 34px;
+        grid-template-areas: 'tree view editor' 'insp view editor' 'bottom bottom bottom';">
+        ${sceneTree()}${inspector({ dense: true })}${view3d()}${editorCard()}${consoleStrip()}
+      </div>${statusbar()}</div>`,
+    notes: () => `
+      <h3>${t('Same zones, better proportions', '相同區塊，比例更合理')}</h3>
+      <p>${t('Every panel stays where users expect it. The 3D view takes the space the empty console has today, the scene tree and the node editor stop fighting over one 250 px column, and the console shrinks to a one-line strip until there is something to read.',
+             '每個面板都留在使用者熟悉的位置。3D 視圖拿回目前空白主控台佔用的空間，場景樹與節點編輯器不再擠在 250 px 的同一欄，主控台在沒有內容時縮成一行。')}</p>
+      <dl>
+        <dt>${t('What changes', '變更內容')}</dt>
+        <dd><ul>
+          <li>${t('Tree and editor split 55/45 with a minimum height, so selecting a node never collapses the tree to one row.', '場景樹與編輯器以 55/45 分割並設最小高度，選取節點時樹不會縮成一行。')}</li>
+          <li>${t('Console collapses to a strip with the last line and a warning count; it opens on click, on Ctrl+` or on the first error.', '主控台縮成一行，顯示最後一則訊息與警告數；按一下、按 Ctrl+` 或出現第一個錯誤時展開。')}</li>
+          <li>${t('Text editor opens only when a file is opened; its title shows the file, not the absolute path.', '文字編輯器只在開啟檔案時出現，標題顯示檔名而非絕對路徑。')}</li>
+        </ul></dd>
+        <dt>${t('Effort', '工作量')}</dt>
+        <dd>${t('Small. Default dock sizes, splitter limits and one new collapsed console widget.', '小。預設停駐大小、分割器限制，加一個新的主控台收合元件。')}</dd>
+        <dt>${t('Trade-off', '取捨')}</dt>
+        <dd>${t('Still edits one field at a time under the tree.', '仍然只能在樹下方一次編輯一個欄位。')}</dd>
+      </dl>`,
+  },
+  B: {
+    tab: () => t('B · Explorer, viewport, inspector', 'B · 樹狀檢視、視圖、屬性面板'),
+    rec: true,
+    view: 52,
+    frame: () => `<div class="app">${menubar()}${toolbar()}
+      <div class="body" style="grid-template-columns: 230px 1fr 280px; grid-template-rows: 1fr 150px;
+        grid-template-areas: 'tree view insp' 'tree bottom insp';">
+        ${sceneTree()}${view3d()}${inspector()}${bottomPanel()}
+      </div>${statusbar()}</div>`,
+    notes: () => `
+      <h3>${t('Navigate on the left, edit on the right', '左側瀏覽，右側編輯')}</h3>
+      <p>${t('The layout robotics and 3D tools have converged on. The scene tree only lists nodes and gets the full height plus a filter box. Everything about the selected node, its fields, pose and live values, is in one inspector on the right, so nothing has to be expanded to change a value.',
+             '機器人與 3D 工具普遍採用的版面。場景樹只列出節點，佔滿整個高度並加上篩選框。選取節點的所有內容，包括欄位、姿態與即時數值，都集中在右側的屬性面板，不必展開樹就能修改數值。')}</p>
+      <dl>
+        <dt>${t('What changes', '變更內容')}</dt>
+        <dd><ul>
+          <li>${t('New inspector dock: all fields of the selected node as a property grid, grouped into Position, Fields and Live values.', '新增屬性面板：以屬性表列出選取節點的所有欄位，分為位置、欄位與即時數值。')}</li>
+          <li>${t('Console, controller code and build output share one bottom panel with tabs. Opening a controller switches to its tab.', '主控台、控制器程式碼與建置輸出共用下方一個分頁面板。開啟控制器時會切換到它的分頁。')}</li>
+          <li>${t('Fields leave the tree by default; a tree option brings them back for people who prefer the old way.', '欄位預設不再顯示在樹中；樹的選項可以把它們加回來，給習慣舊方式的使用者。')}</li>
+        </ul></dd>
+        <dt>${t('Effort', '工作量')}</dt>
+        <dd>${t('Medium to large. The inspector reuses the existing per-type field editors, but stacks one per field instead of showing one at a time.', '中到大。屬性面板沿用現有的各型別欄位編輯器，但改成每個欄位各放一個，而不是一次只顯示一個。')}</dd>
+        <dt>${t('Trade-off', '取捨')}</dt>
+        <dd>${t('Code gets less height than today unless the bottom panel is maximized.', '除非把下方面板最大化，程式碼的高度會比現在少。')}</dd>
+      </dl>`,
+  },
+  C: {
+    tab: () => t('C · Workspaces', 'C · 工作區'),
+    view: 0,
+    frame: () => {
+      const ws = state.workspace;
+      let body;
+      if (ws === 'scene') {
+        body = `<div class="body" style="grid-template-columns: 230px 1fr 280px; grid-template-rows: 1fr 34px;
+          grid-template-areas: 'tree view insp' 'bottom bottom bottom';">${sceneTree()}${view3d()}${inspector()}${consoleStrip()}</div>`;
+      } else if (ws === 'code') {
+        body = `<div class="body" style="grid-template-columns: 1.25fr 1fr; grid-template-rows: 1fr 1fr;
+          grid-template-areas: 'editor view' 'editor bottom';">${editorCard()}${view3d()}${bottomPanel({ active: 'console' })}</div>`;
+      } else {
+        body = `<div class="body" style="grid-template-columns: 1fr; grid-template-rows: 1fr 34px;
+          grid-template-areas: 'view' 'bottom';">${view3d({ overlay: true })}${consoleStrip()}</div>`;
+      }
+      return `<div class="app">${menubar()}${toolbar({ workspace: ws })}${body}${statusbar()}</div>`;
+    },
+    notes: () => `
+      <h3>${t('One layout per task', '每種工作各有一個版面')}</h3>
+      <p>${t('B plus a switch on the left of the toolbar. Scene is for building the world, Code puts the controller next to a live view, Run gives the 3D view almost the whole window with device overlays. Each workspace remembers its own panel sizes. Try the switch in the frame.',
+             '在 B 的基礎上，於工具列左側加一個切換器。「場景」用於建構世界，「程式碼」把控制器放在即時視圖旁，「執行」讓 3D 視圖幾乎佔滿視窗並顯示裝置疊加畫面。每個工作區各自記住面板大小。可以直接在畫面中切換試試。')}</p>
+      <dl>
+        <dt>${t('What changes', '變更內容')}</dt>
+        <dd><ul>
+          <li>${t('Everything in B.', 'B 的全部內容。')}</li>
+          <li>${t('Three saved dock layouts, switched with Ctrl+1, Ctrl+2 and Ctrl+3. Pressing Run can switch to Run automatically (a preference).', '三組已儲存的停駐版面，以 Ctrl+1、Ctrl+2、Ctrl+3 切換。按下「執行」時可自動切換到「執行」工作區（偏好設定）。')}</li>
+          <li>${t('The sidebar toggle button gives way to the switch.', '側邊欄切換按鈕由工作區切換器取代。')}</li>
+        </ul></dd>
+        <dt>${t('Effort', '工作量')}</dt>
+        <dd>${t('Large. Builds on the per-world layout saving that already exists (WbPerspective).', '大。建立在現有的每個世界版面儲存（WbPerspective）之上。')}</dd>
+        <dt>${t('Trade-off', '取捨')}</dt>
+        <dd>${t('One more concept to learn, and panels move when the workspace changes.', '多一個要學的概念，而且切換工作區時面板會移動。')}</dd>
+      </dl>`,
+  },
+};
+
+const state = { approach: 'B', workspace: 'code' };
+const VIEW_SHARE = { scene: 50, code: 30, run: 85 };
+
+function render() {
+  document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
+  document.title = t('Webots layout proposal', 'Webots 版面提案');
+  const a = APPROACHES[state.approach];
+  const share = state.approach === 'C' ? VIEW_SHARE[state.workspace] : a.view;
+  document.getElementById('root').innerHTML = `
+    <header class="page-head">
+      <div>
+        <h1>${t('Webots layout proposal', 'Webots 版面提案')}</h1>
+        <p class="lede">${t('A review of the main window as it is on main-dev with the Fluent Dark theme, then three ways to lay it out. Every label below switches language, so the Traditional Chinese layout can be checked the same way.',
+          '先檢視 main-dev 上使用 Fluent Dark 主題的主視窗，再提出三種版面配置。下方所有文字都可以切換語言，方便以同樣方式檢查繁體中文版面。')}</p>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button data-lang="en" aria-pressed="${lang === 'en'}">English</button>
+        <button data-lang="zh" aria-pressed="${lang === 'zh'}">繁體中文</button>
+      </div>
+    </header>
+
+    <h2>${t('What gets in the way today', '目前的問題')}</h2>
+    <p>${t('Captured at 1400×900 on the e-puck world with the E-puck node selected, in both languages.', '於 1400×900、e-puck 世界、選取 E-puck 節點時擷取，兩種語言各一張。')}</p>
+    <div class="shots">
+      <figure><img src="ux-layout/current_en.png" alt="${t('Current main window in English', '目前的英文主視窗')}"><figcaption>English</figcaption></figure>
+      <figure><img src="ux-layout/current_zh_TW.png" alt="${t('Current main window in Traditional Chinese', '目前的繁體中文主視窗')}"><figcaption>繁體中文</figcaption></figure>
+    </div>
+    <ul class="findings">
+      <li><b>${t('The 3D view gets 15% of the window', '3D 視圖只佔視窗的 15%')}</b><span>${t('It is 540×350 px. The empty console below it takes 45% of the height.', '只有 540×350 px，下方空白的主控台卻佔了 45% 的高度。')}</span></li>
+      <li><b>${t('Selecting a node hides the tree', '選取節點會把樹擠掉')}</b><span>${t('The node editor pushes the tree down to one visible row. The Node / Position / Mass tabs are cut off and both parts get horizontal scrollbars.', '節點編輯器把樹壓到只剩一行可見。Node / Position / Mass 分頁被截斷，兩部分都出現水平捲軸。')}</span></li>
+      <li><b>${t('Fields are edited one at a time', '欄位一次只能編輯一個')}</b><span>${t('To change a value you expand the node in the tree, find the field, then edit it in the box underneath.', '要修改數值，得先在樹中展開節點、找到欄位，再到下方的框中編輯。')}</span></li>
+      <li><b>${t('The code editor is always open', '程式碼編輯器一直開著')}</b><span>${t('It holds the top right even when nobody is coding, and its title is a truncated absolute path.', '即使沒有在寫程式，它也佔著右上角，標題是被截斷的絕對路徑。')}</span></li>
+      <li><b>${t('Nine unlabeled icons on the right', '右側有九個沒有文字的圖示')}</b><span>${t('Rendering, screenshot, movie, share, mute, volume, restore viewpoint, view menu and maximize sit in one undifferentiated row.', '繪製、螢幕擷圖、影片、分享、靜音、音量、還原視點、檢視選單與最大化全部擠在同一排，沒有分組。')}</span></li>
+      <li><b>${t('The clock is hard to read', '時間顯示不易閱讀')}</b><span>${t('"0:00:00:000 - 0.00x" uses a colon for milliseconds and a dash as separator.', '「0:00:00:000 - 0.00x」用冒號分隔毫秒，又用破折號當分隔符號。')}</span></li>
+      <li><b><span class="tag-zh">zh_TW</span>${t('Chinese renders in a heavy face', '中文以粗體字重顯示')}</b><span>${t('Menus, toolbar labels and the status bar fall back to a bold CJK font next to regular Latin text (seen on Linux; Windows uses Microsoft JhengHei UI and needs a check).', '選單、工具列文字與狀態列的中文退回到粗體 CJK 字型，旁邊的拉丁文字卻是一般字重（在 Linux 上看到；Windows 使用微軟正黑體 UI，需要另外確認）。')}</span></li>
+      <li><b><span class="tag-zh">zh_TW</span>${t('Untranslated labels in the main window', '主視窗中有未翻譯的文字')}</b><span>${t('The Node, Position and Mass tabs, "Console - All" and "DEF:" stay in English. Widths are fine: the zh menu bar is about 15% wider because of the (F) mnemonics and still fits.', 'Node、Position、Mass 分頁、「Console - All」與「DEF:」仍是英文。寬度沒有問題：中文選單列因 (F) 助記鍵寬約 15%，仍放得下。')}</span></li>
+      <li><b>${t('Eight top-level menus', '八個頂層選單')}</b><span>${t('Overlays is a top-level menu for a niche feature, Build only matters while coding, and Tools holds three items.', '「覆疊」這個少用的功能是頂層選單，「建置」只在寫程式時有用，「工具」只有三個項目。')}</span></li>
+    </ul>
+
+    <h2>${t('Three layouts', '三種版面')}</h2>
+    <p>${t('All three use the same toolbar and menus (see the last section). Only the arrangement of the panels differs.', '三種都使用相同的工具列與選單（見最後一節），只有面板的排列不同。')}</p>
+    <div class="approach-tabs" role="tablist">
+      ${Object.entries(APPROACHES).map(([k, v]) => `<button role="tab" data-approach="${k}" aria-selected="${state.approach === k}">${v.tab()}${v.rec ? `<span class="rec">${t('recommended', '建議')}</span>` : ''}</button>`).join('')}
+    </div>
+    <div class="approach">
+      <div class="scroll-x">${a.frame()}</div>
+      <aside class="notes">${a.notes()}
+        <div class="meter"><small>${t('Share of the window given to the 3D view', '3D 視圖佔視窗的比例')}</small>
+          <div style="display:flex;justify-content:space-between"><span>${t('Today', '目前')} 15%</span><b>${t('This layout', '此版面')} ${share}%</b></div>
+          <div class="meter-bar"><i style="width:${share}%"></i></div>
+        </div>
+      </aside>
+    </div>
+
+    <h2>${t('Changes shared by every layout', '所有版面共同的變更')}</h2>
+    <p>${t('These fix problems found in the review whichever layout is chosen.', '無論選哪一種版面，這些變更都能修正檢視中發現的問題。')}</p>
+    <div class="shared">
+      <div><h3>${t('Toolbar in three groups', '工具列分成三組')}</h3>
+        <p>${t('File actions on the left, the transport and clock in the middle, the 3D view on the right. Rendering, viewpoint and projection move into a View menu button; screenshot, movie, animation and share move into Capture.', '左側是檔案動作，中間是播放控制與時間，右側是 3D 視圖。繪製、視點與投影收進「檢視」選單按鈕；螢幕擷圖、影片、動畫與分享收進「擷取」。')}</p></div>
+      <div><h3>${t('A readable clock', '易讀的時間')}</h3>
+        <dl class="compare"><dt>${t('Today', '目前')}</dt><dd>0:00:12:480 - 1.02x</dd><dt>${t('Proposed', '提案')}</dt><dd>00:00:12.480 ×1.02</dd></dl></div>
+      <div><h3>${t('Six menus instead of eight', '選單從八個減為六個')}</h3>
+        <p>${t('Overlays moves into View and Build into Tools and the code editor toolbar. Nothing is removed.', '「覆疊」移到「檢視」，「建置」移到「工具」與程式碼編輯器工具列。沒有刪除任何項目。')}</p>
+        <div class="menu-demo">${(lang === 'zh'
+          ? ['檔案', '編輯', '檢視', '模擬', '<s>建置</s>', '<s>覆疊</s>', '工具', '說明']
+          : ['File', 'Edit', 'View', 'Simulation', '<s>Build</s>', '<s>Overlays</s>', 'Tools', 'Help'])
+          .map((m) => `<span class="${m.startsWith('<s>') ? 'gone' : ''}">${m.replace(/<\/?s>/g, '')}</span>`).join('')}</div></div>
+      <div><h3>${t('Chinese at regular weight', '中文使用一般字重')}</h3>
+        <p>${t('Name a regular-weight CJK family in the Fluent stylesheets (Noto Sans CJK TC on Linux, Microsoft JhengHei UI on Windows, PingFang TC on macOS) and translate the remaining tabs and labels.', '在 Fluent 樣式表中指定一般字重的 CJK 字型（Linux 用 Noto Sans CJK TC、Windows 用微軟正黑體 UI、macOS 用蘋方-繁），並翻譯剩下的分頁與標籤。')}</p>
+        <img src="ux-layout/cjk_weight.png" alt="${t('English and Chinese toolbar compared', '英文與中文工具列比較')}" style="width:100%;margin-top:10px;border-radius:6px;border:1px solid var(--stroke)"></div>
+    </div>`;
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.lang) lang = b.dataset.lang;
+  if (b.dataset.approach) state.approach = b.dataset.approach;
+  if (b.dataset.ws) state.workspace = b.dataset.ws;
+  render();
+});
+const params = new URLSearchParams(location.search);
+if (params.get('lang') === 'zh') lang = 'zh';
+if (APPROACHES[params.get('a')]) state.approach = params.get('a');
+if (['scene', 'code', 'run'].includes(params.get('ws'))) state.workspace = params.get('ws');
+render();
+</script>
+</body>
+</html>

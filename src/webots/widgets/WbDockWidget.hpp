@@ -40,6 +40,9 @@ public:
   // set label that appears when the dock is tabbed
   void setTabbedTitle(const QString &title);
 
+  // hides the title bar (the tab row replaces it) without removing it, so it can come back
+  void setTitleBarVisible(bool visible);
+
   // just change the icons appearance
   void setMaximized(bool maximized);
   bool isMaximized() const;

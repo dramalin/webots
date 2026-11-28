@@ -123,6 +123,8 @@ public:
   void setEnabledLevels(const QStringList &levels);
 
   const QString &name() const { return mConsoleName; }
+  // Fluent layout: position (from 1) among the consoles that keep the default name, used for the tab text
+  void setDefaultNameRank(int rank);
 
 signals:
   void closed();
@@ -148,6 +150,7 @@ private:
   QString mForegroundColor;
   QString mBackgroundColor;
   QString mConsoleName;
+  int mDefaultNameRank;
   bool mBold;
   bool mUnderline;
   bool mIsOverwriteEnabled;
@@ -158,6 +161,7 @@ private:
   void handlePossibleAnsiEscapeSequences(const QString &msg, WbLog::Level);
   QRegularExpression **createErrorMatchingPatterns() const;
   void updateTitle();
+  QString tabDisplayName() const;
 
   void openFindDialog();
   WbFindReplaceDialog *mFindDialog;

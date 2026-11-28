@@ -38,6 +38,12 @@ void WbDockWidget::setTabbedTitle(const QString &title) {
   QDockWidget::setWindowTitle(title);
 }
 
+void WbDockWidget::setTitleBarVisible(bool visible) {
+  mTitleBar->setVisible(visible);
+  mTitleBar->updateGeometry();
+  updateGeometry();
+}
+
 void WbDockWidget::setMaximized(bool maximized) {
   if (maximized)
     setFeatures(QDockWidget::NoDockWidgetFeatures);

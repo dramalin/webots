@@ -20,6 +20,7 @@
 //
 
 #include <QtCore/QMap>
+#include <QtCore/QPointer>
 #include <QtWidgets/QMainWindow>
 
 #include "WbLog.hpp"
@@ -28,6 +29,7 @@
 class WbBuildEditor;
 class WbConsole;
 class WbLinkWindow;
+class WbDockWidget;
 class WbNode;
 class WbOdeDebugger;
 class WbRecentFilesList;
@@ -39,6 +41,7 @@ class WbTcpServer;
 class WbFluentTitleBar;
 #endif
 
+class QDockWidget;
 class QMenu;
 class QMenuBar;
 class QProgressDialog;
@@ -50,28 +53,22 @@ class WbMainWindow : public QMainWindow {
   Q_PROPERTY(QString enabledIconPath MEMBER mEnabledIconPath READ enabledIconPath WRITE setEnabledIconPath)
   Q_PROPERTY(QString disabledIconPath MEMBER mDisabledIconPath READ disabledIconPath WRITE setDisabledIconPath)
   Q_PROPERTY(QString coreIconPath MEMBER mCoreIconPath READ coreIconPath WRITE setCoreIconPath)
-  Q_PROPERTY(QString toolBarAlign MEMBER mToolBarAlign READ toolBarAlign WRITE setToolBarAlign)
-  Q_PROPERTY(QString layoutStyle MEMBER mLayoutStyle READ layoutStyle WRITE setLayoutStyle)
 
 public:
   explicit WbMainWindow(bool minimizedOnStart, WbTcpServer *tcpServer, QWidget *parent = NULL);
   virtual ~WbMainWindow();
 
   void lockFullScreen(bool isLocked);
-  void savePerspective(bool reloading, bool saveToFile, bool isSaveEvent = false);
-  void restorePerspective(bool reloading, bool firstLoad, bool loadingFromMemory);
+  void savePerspective(bool reloading, bool isSaveEvent = false);
+  void restorePerspective(bool reloading, bool firstLoad);
 
   const QString &enabledIconPath() const { return mEnabledIconPath; }
   const QString &disabledIconPath() const { return mDisabledIconPath; }
   const QString &coreIconPath() const { return mCoreIconPath; }
-  const QString &toolBarAlign() const { return mToolBarAlign; }
-  const QString &layoutStyle() const { return mLayoutStyle; }
 
   void setEnabledIconPath(const QString &path) { mEnabledIconPath = path; }
   void setDisabledIconPath(const QString &path) { mDisabledIconPath = path; }
   void setCoreIconPath(const QString &path) { mCoreIconPath = path; }
-  void setToolBarAlign(const QString &align) { mToolBarAlign = align; }
-  void setLayoutStyle(const QString &layoutStyle) { mLayoutStyle = layoutStyle; }
 
   void restorePreferredGeometry(bool minimizedOnStart = false);
 
@@ -88,6 +85,7 @@ public slots:
   void showGuidedTour();
   void showUpdatedDialog();
   void setView3DSize(const QSize &size);
+  void keepSidePanelsWhileRecording(bool isRecording, const QSize &movieSize = QSize());
   void restoreRenderingDevicesPerspective();
   void resetWorldFromGui();
 
@@ -136,6 +134,8 @@ private slots:
   void openWebotsUpdateDialogFromStartup();
   void openWebotsUpdateDialogFromMenu();
   void restoreLayout();
+  void raiseTextEditor();
+  void updateBottomPanelTitleBars();
   void editPhysicsPlugin();
   void simulationEnabledChanged(bool);
   void showStatusBarMessage(WbLog::Level level, const QString &message);
@@ -166,6 +166,8 @@ private:
   void showHtmlRobotWindow(WbRobot *robot, bool manualTrigger);
   void closeClientRobotWindow(WbRobot *robot);
   void onSocketOpened();
+  bool isInHorizontalDockArea(QDockWidget *dock) const;
+  int dockSize(QDockWidget *dock) const;
   QList<WbRobotWindow *> mRobotWindows;
   QList<WbRobot *> mRobotsWaitingForWindowToOpen;
   bool mOnSocketOpen;
@@ -174,6 +176,7 @@ private:
   int mExitStatus;
   QList<WbConsole *> mConsoles;
   WbBuildEditor *mTextEditor;
+  WbDockWidget *mInspectorDock;
   WbSimulationView *mSimulationView;
   WbRecentFilesList *mRecentFiles;
   WbOdeDebugger *mOdeDebugger;
@@ -194,6 +197,8 @@ private:
   bool mWorldIsBeingDeleted;
 
   void createMainTools();
+  void createInspectorDock();
+  void restoreFactoryDocks();
   void createMenus();
 
   QMenu *createFileMenu();
@@ -220,11 +225,19 @@ private:
   QWidget *mMaximizedWidget;
   QByteArray mMinimizedDockState;
 
+  // layout saved while a movie forces the 3D view size
+  bool mIsLayoutKeptForMovie;
+  QList<QPointer<QDockWidget>> mDocksBeforeMovie;
+  QList<int> mDockSizesBeforeMovie;
+  QByteArray mSplitterStateBeforeMovie;
+  int mInspectorMinimumWidthBeforeMovie;
+  int mSceneTreeMinimumWidthBeforeMovie;
+
   // temporarily save devices perspective during PROTO template regeneration
   QHash<QString, QStringList> mTemporaryProtoPerspectives;
 
   // QSS properties
-  QString mEnabledIconPath, mDisabledIconPath, mCoreIconPath, mToolBarAlign, mLayoutStyle;
+  QString mEnabledIconPath, mDisabledIconPath, mCoreIconPath;
 
   WbTcpServer *mTcpServer;
   bool mSaveLocally;

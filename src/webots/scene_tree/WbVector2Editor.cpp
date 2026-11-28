@@ -23,7 +23,7 @@
 #include <QtWidgets/QGridLayout>
 #include <QtWidgets/QLabel>
 
-WbVector2Editor::WbVector2Editor(QWidget *parent) : WbValueEditor(parent) {
+WbVector2Editor::WbVector2Editor(QWidget *parent) : WbValueEditor(parent), mIsCompact(false) {
   static const QStringList LABELS(QStringList() << "x:"
                                                 << "y:");
   for (int i = 0; i < 2; ++i) {
@@ -47,6 +47,16 @@ void WbVector2Editor::recursiveBlockSignals(bool block) {
     mSpinBoxes[i]->blockSignals(block);
 }
 
+void WbVector2Editor::setCompactLayout() {
+  mIsCompact = true;
+  moveComboBoxToCompactRow(2 * 2);
+  for (int i = 0; i < 2; ++i) {
+    mLayout->removeWidget(mUnitLabel[i]);
+    mUnitLabel[i]->hide();
+    moveAxisToCompactRow(mLabel[i], mSpinBoxes[i], 1, i);
+  }
+}
+
 QWidget *WbVector2Editor::lastEditorWidget() {
   return mSpinBoxes[1];
 }
@@ -63,7 +73,7 @@ void WbVector2Editor::edit(bool copyOriginalValue) {
   for (int i = 0; i < 2; ++i) {
     mLabel[i]->setVisible(!hasRetrictedValues);
     mSpinBoxes[i]->setVisible(!hasRetrictedValues);
-    mUnitLabel[i]->setVisible(!hasRetrictedValues);
+    mUnitLabel[i]->setVisible(!hasRetrictedValues && !mIsCompact);
   }
 
   if (!hasRetrictedValues)
@@ -93,6 +103,10 @@ void WbVector2Editor::applyIfNeeded() {
 }
 
 void WbVector2Editor::apply() {
+  if (!field())
+    // editing stopped: no value to apply the change to
+    return;
+
   if (field()->hasRestrictedValues())
     mVector2 = WbVector2(mComboBox->currentText());
   else

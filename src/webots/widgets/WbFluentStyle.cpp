@@ -28,16 +28,7 @@
 #include <QtWidgets/QStyle>
 #include <QtWidgets/QWizard>
 
-bool WbFluentStyle::cIsEnabled = false;
 bool WbFluentStyle::cIsDark = false;
-
-bool WbFluentStyle::isEnabled() {
-  return cIsEnabled;
-}
-
-void WbFluentStyle::setEnabled(bool enabled) {
-  cIsEnabled = enabled;
-}
 
 bool WbFluentStyle::isDark() {
   return cIsDark;
@@ -246,7 +237,7 @@ namespace {
 }  // namespace
 
 void WbFluentStyle::decorateDialog(QDialog *dialog) {
-  if (!isEnabled() || !dialog)
+  if (!dialog)
     return;
 
   QMessageBox *messageBox = qobject_cast<QMessageBox *>(dialog);

@@ -30,20 +30,14 @@ QGroupBox#dialogInfoGroupBox::title {
   font-size: 12px;
 }
 
-QGroupBox#fieldEditorGroupBox {
-  font-size: 11px;
-}
-
 QGroupBox#networkGroupBox::title {
   margin-top: -33px;
 }
 
-#NodePane QWidget,
 #LoginTabs QWidget {
   font-size: 12px;
 }
 
-#NodePane QAbstractSpinBox,
 #LoginTabs QAbstractSpinBox {
   font-size: 10px;
 }

@@ -25,6 +25,7 @@
 class WbFieldDoubleSpinBox;
 class QLabel;
 class QPushButton;
+class QToolButton;
 
 class WbRotationEditor : public WbValueEditor {
   Q_OBJECT
@@ -38,6 +39,9 @@ public:
   void recursiveBlockSignals(bool block) override;
 
   QWidget *lastEditorWidget() override;
+
+  // node inspector: axis on one row and angle on a second row, rotation type and normalization in a "..." menu
+  void setCompactLayout();
 
 public slots:
   // cppcheck-suppress virtualCallInConstructor
@@ -65,6 +69,8 @@ private:
   QLabel *mLabel[4];
   QLabel *mUnitLabel[4];
   QPushButton *mNormalizeButton;
+  QToolButton *mMoreButton;  // compact layout only
+  bool mIsCompact;
 
   bool mApplied;
 };

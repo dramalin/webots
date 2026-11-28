@@ -79,6 +79,10 @@ void WbIntEditor::applyIfNeeded() {
 }
 
 void WbIntEditor::apply() {
+  if (!field())
+    // editing stopped: no value to apply the change to
+    return;
+
   mInt = field()->hasRestrictedValues() ? mComboBox->currentText().toInt() : mSpinBox->value();
 
   if (singleValue()) {

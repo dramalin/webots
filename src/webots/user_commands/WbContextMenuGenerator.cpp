@@ -69,7 +69,8 @@ namespace WbContextMenuGenerator {
     return suitableModels;
   }
 
-  void generateContextMenu(const QPoint &position, const WbNode *selectedNode, QWidget *parentWidget) {
+  void generateContextMenu(const QPoint &position, const WbNode *selectedNode, QWidget *parentWidget,
+                           const QList<QAction *> &extraActions) {
     QMenu *contextMenu = new QMenu(parentWidget);
     contextMenu->setObjectName("ContextMenu");
     contextMenu->addAction(WbActionManager::instance()->action(WbAction::CUT));
@@ -177,6 +178,10 @@ namespace WbContextMenuGenerator {
       contextMenu->addSeparator();
     }
     contextMenu->addAction(WbActionManager::instance()->action(WbAction::OPEN_HELP));
+    if (!extraActions.isEmpty()) {
+      contextMenu->addSeparator();
+      contextMenu->addActions(extraActions);
+    }
 
     QObject *focusObject = WbActionManager::instance()->focusObject();
     WbActionManager::instance()->setFocusObject(contextMenu);

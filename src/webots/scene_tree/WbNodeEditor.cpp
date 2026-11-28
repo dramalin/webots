@@ -58,7 +58,7 @@ WbNodeEditor::WbNodeEditor(QWidget *parent) :
   QWidget *nodePane = new QWidget(this);
   nodePane->setObjectName("NodeEditorBackground");
   QGridLayout *const layout = new QGridLayout(nodePane);
-  layout->addWidget(new QLabel("DEF:", this), 0, 0);
+  layout->addWidget(new QLabel(tr("DEF:"), this), 0, 0);
   layout->addWidget(mDefEdit, 0, 1);
   layout->addWidget(mUseCount, 1, 1);
   layout->addWidget(mPrintUrl, 3, 1);
@@ -162,6 +162,8 @@ void WbNodeEditor::update() {
       mUseCount->clear();
     else
       mUseCount->setText(tr("USE count: %1").arg(mNode->useCount()));  // TODO: is this the final implementation?
+    // empty labels would still take a layout row
+    mUseCount->setVisible(!mUseCount->text().isEmpty());
 
     if (mNode->isProtoInstance()) {
       mPrintUrl->setVisible(true);
@@ -181,6 +183,7 @@ void WbNodeEditor::update() {
       mNbTriangles->setText(tr("Triangle count: %1").arg(triangleCount));
   } else
     mNbTriangles->clear();
+  mNbTriangles->setVisible(!mNbTriangles->text().isEmpty());
 }
 
 void WbNodeEditor::resetFocus() {

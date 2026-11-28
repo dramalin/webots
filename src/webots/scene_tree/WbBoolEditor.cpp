@@ -92,6 +92,10 @@ void WbBoolEditor::applyIfNeeded() {
 }
 
 void WbBoolEditor::apply() {
+  if (!field())
+    // editing stopped: no value to apply the change to
+    return;
+
   mBool = field()->hasRestrictedValues() ? mComboBox->currentText() == "TRUE" : mCheckBox->checkState();
 
   if (singleValue()) {

@@ -36,6 +36,9 @@ public:
 
   QWidget *lastEditorWidget() override;
 
+  // node inspector: the axes side by side on one row, without units
+  void setCompactLayout();
+
 protected:
   void edit(bool copyOriginalValue) override;
   void resetFocus() override;
@@ -54,6 +57,7 @@ private:
   WbFieldDoubleSpinBox *mSpinBoxes[3];
   QLabel *mLabel[3];
   QLabel *mUnitLabel[3];
+  bool mIsCompact;
   void takeKeyboardFocus() override;
 
   bool mApplied;

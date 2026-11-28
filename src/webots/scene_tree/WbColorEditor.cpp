@@ -126,6 +126,10 @@ void WbColorEditor::takeKeyboardFocus() {
 }
 
 void WbColorEditor::openColorChooser() {
+  if (!field())
+    // editing stopped: no value to apply the change to
+    return;
+
   WbSimulationState::instance()->pauseSimulation();
   const int r = mRgb.redByte();
   const int g = mRgb.greenByte();
@@ -156,6 +160,10 @@ void WbColorEditor::applyIfNeeded() {
 }
 
 void WbColorEditor::apply() {
+  if (!field())
+    // editing stopped: no value to apply the change to
+    return;
+
   mRgb.setValue(WbPrecision::roundValue(mSpinBoxes[0]->value(), WbPrecision::GUI_MEDIUM),
                 WbPrecision::roundValue(mSpinBoxes[1]->value(), WbPrecision::GUI_MEDIUM),
                 WbPrecision::roundValue(mSpinBoxes[2]->value(), WbPrecision::GUI_MEDIUM));

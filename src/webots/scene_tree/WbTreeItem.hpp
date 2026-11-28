@@ -79,6 +79,9 @@ public:
 
   static void enableUpdates(bool enabled);
 
+  // inertiaMatrix and centerOfMass, or a PROTO parameter aliasing them: once set, items can't be inserted or removed
+  static bool isFixedRowsField(const WbField *field);
+
 signals:
   void dataChanged();
   void childrenNeedDeletion(int row, int count);

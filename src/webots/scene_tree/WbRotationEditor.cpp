@@ -21,18 +21,18 @@
 #include "WbSFRotation.hpp"
 #include "WbSimulationState.hpp"
 
+#include <QtGui/QActionGroup>
 #include <QtWidgets/QComboBox>
 #include <QtWidgets/QGridLayout>
+#include <QtWidgets/QHBoxLayout>
 #include <QtWidgets/QLabel>
+#include <QtWidgets/QMenu>
 #include <QtWidgets/QPushButton>
+#include <QtWidgets/QToolButton>
 
-static const QVector<QStringList> LABELS(QVector<QStringList>() << (QStringList() << "x:"
-                                                                                  << "y:"
-                                                                                  << "z:" << QObject::tr("angle:"))
-                                                                << (QStringList() << "w:"
-                                                                                  << "x:"
-                                                                                  << "y:"
-                                                                                  << "z:"));
+// translated at use time with tr(): calling tr() while this static table is initialized would skip the translator
+static const char *const LABELS[2][4] = {{"x:", "y:", "z:", QT_TRANSLATE_NOOP("WbRotationEditor", "angle:")},
+                                         {"w:", "x:", "y:", "z:"}};
 static const QVector<QStringList> UNITS(QVector<QStringList>() << (QStringList() << "m"
                                                                                  << "m"
                                                                                  << "m"
@@ -42,7 +42,11 @@ static const QVector<QStringList> UNITS(QVector<QStringList>() << (QStringList()
                                                                                  << " "
                                                                                  << " "));
 
-WbRotationEditor::WbRotationEditor(QWidget *parent) : WbValueEditor(parent), mApplied(false) {
+WbRotationEditor::WbRotationEditor(QWidget *parent) :
+  WbValueEditor(parent),
+  mMoreButton(NULL),
+  mIsCompact(false),
+  mApplied(false) {
   mRotationTypeLabel = new QLabel(tr("Rotation type:"), this);
   mLayout->addWidget(mRotationTypeLabel, 1, 0, Qt::AlignRight);
   mRotationTypeComboBox = new QComboBox(this);
@@ -52,7 +56,7 @@ WbRotationEditor::WbRotationEditor(QWidget *parent) : WbValueEditor(parent), mAp
   mLayout->addWidget(mRotationTypeComboBox, 1, 1);
   mCurrentRotationType = 0;
   for (int i = 0; i < 4; ++i) {
-    mLabel[i] = new QLabel(LABELS[AXIS_ANGLE][i], this);
+    mLabel[i] = new QLabel(tr(LABELS[AXIS_ANGLE][i]), this);
     mLayout->addWidget(mLabel[i], i + 2, 0, Qt::AlignRight);
     mSpinBoxes[i] = new WbFieldDoubleSpinBox(this, i == 3 ? WbFieldDoubleSpinBox::RADIANS : WbFieldDoubleSpinBox::AXIS);
     connect(mSpinBoxes[i], &WbFieldDoubleSpinBox::valueApplied, this, &WbRotationEditor::apply);
@@ -73,6 +77,54 @@ void WbRotationEditor::recursiveBlockSignals(bool block) {
   blockSignals(block);
   for (int i = 0; i < 4; ++i)
     mSpinBoxes[i]->blockSignals(block);
+}
+
+void WbRotationEditor::setCompactLayout() {
+  mIsCompact = true;
+  moveComboBoxToCompactRow(6);
+  // replaced by the "..." menu
+  for (QWidget *widget : {static_cast<QWidget *>(mRotationTypeLabel), static_cast<QWidget *>(mRotationTypeComboBox),
+                          static_cast<QWidget *>(mNormalizeButton)}) {
+    mLayout->removeWidget(widget);
+    widget->hide();
+  }
+  for (int i = 0; i < 3; ++i) {
+    mLayout->removeWidget(mUnitLabel[i]);
+    moveAxisToCompactRow(mLabel[i], mSpinBoxes[i], 1, i);
+  }
+
+  // angle row: label, input, unit and the "..." menu
+  mMoreButton = new QToolButton(this);
+  mMoreButton->setObjectName("compactMoreButton");
+  mMoreButton->setText(QString(QChar(0x2026)));
+  mMoreButton->setToolTip(tr("Rotation type and normalization"));
+  mMoreButton->setPopupMode(QToolButton::InstantPopup);
+  QMenu *const menu = new QMenu(mMoreButton);
+  QActionGroup *const typeGroup = new QActionGroup(menu);
+  for (int type = 0; type < mRotationTypeComboBox->count(); ++type) {
+    QAction *const action = menu->addAction(mRotationTypeComboBox->itemText(type));
+    action->setCheckable(true);
+    action->setChecked(type == mRotationTypeComboBox->currentIndex());
+    typeGroup->addAction(action);
+    connect(action, &QAction::triggered, mRotationTypeComboBox,
+            [this, type]() { mRotationTypeComboBox->setCurrentIndex(type); });
+  }
+  menu->addSeparator();
+  connect(menu->addAction(mNormalizeButton->text()), &QAction::triggered, this, &WbRotationEditor::normalize);
+  mMoreButton->setMenu(menu);
+
+  // a nested layout, so that the width of the angle label does not move the axis columns
+  moveAxisToCompactRow(mLabel[3], mSpinBoxes[3], 2, 0);
+  mLayout->removeWidget(mLabel[3]);
+  mLayout->removeWidget(mSpinBoxes[3]);
+  mLayout->removeWidget(mUnitLabel[3]);
+  QHBoxLayout *const angleLayout = new QHBoxLayout();
+  angleLayout->setSpacing(mLayout->horizontalSpacing());
+  angleLayout->addWidget(mLabel[3]);
+  angleLayout->addWidget(mSpinBoxes[3], 1);
+  angleLayout->addWidget(mUnitLabel[3]);
+  angleLayout->addWidget(mMoreButton);
+  mLayout->addLayout(angleLayout, 2, 0, 1, 6);
 }
 
 QWidget *WbRotationEditor::lastEditorWidget() {
@@ -98,8 +150,11 @@ void WbRotationEditor::edit(bool copyOriginalValue) {
   for (int i = 0; i < 4; ++i) {
     mLabel[i]->setVisible(!hasRetrictedValues);
     mSpinBoxes[i]->setVisible(!hasRetrictedValues);
-    mUnitLabel[i]->setVisible(!hasRetrictedValues);
+    // in the compact layout only the angle keeps its unit: the axis is a unit vector
+    mUnitLabel[i]->setVisible(!hasRetrictedValues && (!mIsCompact || i == 3));
   }
+  if (mMoreButton)
+    mMoreButton->setVisible(!hasRetrictedValues);
 }
 
 void WbRotationEditor::updateSpinBoxes() {
@@ -141,6 +196,10 @@ void WbRotationEditor::applyIfNeeded() {
 }
 
 void WbRotationEditor::apply() {
+  if (!field())
+    // editing stopped: no value to apply the change to
+    return;
+
   mRotation = computeRotation();
   mRotation.normalize();
 
@@ -176,8 +235,10 @@ void WbRotationEditor::normalize() {
 void WbRotationEditor::updateRotationType(int index) {
   applyIfNeeded();
   for (int i = 0; i < 4; ++i) {
-    mLabel[i]->setText(LABELS[mRotationTypeComboBox->currentIndex()][i]);
+    mLabel[i]->setText(tr(LABELS[mRotationTypeComboBox->currentIndex()][i]));
     mUnitLabel[i]->setText(UNITS[mRotationTypeComboBox->currentIndex()][i]);
+    if (mIsCompact)
+      mLabel[i]->setText(compactAxisLabel(mLabel[i]->text()));
     mSpinBoxes[i]->setMode(i == 3 && index == AXIS_ANGLE ? WbFieldDoubleSpinBox::RADIANS : WbFieldDoubleSpinBox::AXIS);
   }
   mCurrentRotationType = index;

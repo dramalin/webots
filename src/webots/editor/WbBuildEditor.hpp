@@ -34,7 +34,7 @@ public:
   // singleton
   static WbBuildEditor *instance();
 
-  explicit WbBuildEditor(QWidget *parent, const QString &toolBarAlign);
+  explicit WbBuildEditor(QWidget *parent);
   virtual ~WbBuildEditor() override;
 
   // open specified file, show line if specified, show exact word if column specified

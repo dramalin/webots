@@ -80,6 +80,10 @@ void WbDoubleEditor::takeKeyboardFocus() {
 }
 
 void WbDoubleEditor::apply() {
+  if (!field())
+    // editing stopped: no value to apply the change to
+    return;
+
   mDouble = field()->hasRestrictedValues() ? mComboBox->currentText().toDouble() :
                                              WbPrecision::roundValue(mSpinBox->value(), WbPrecision::GUI_MEDIUM);
   if (singleValue()) {

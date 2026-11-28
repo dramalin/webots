@@ -162,3 +162,11 @@ void WbDockTitleBar::updateTitle() {
 
   mTitleLabel->setText(title);
 }
+
+QSize WbDockTitleBar::sizeHint() const {
+  return isHidden() ? QSize(0, 0) : QFrame::sizeHint();
+}
+
+QSize WbDockTitleBar::minimumSizeHint() const {
+  return isHidden() ? QSize(0, 0) : QFrame::minimumSizeHint();
+}

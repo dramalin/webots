@@ -16,7 +16,6 @@
 
 #include "WbApplicationInfo.hpp"
 #include "WbDesktopServices.hpp"
-#include "WbFluentStyle.hpp"
 #include "WbPreferences.hpp"
 #include "WbStandardPaths.hpp"
 #include "WbVersion.hpp"
@@ -46,18 +45,7 @@ static const char *const gThemeNamesAndDescription[NUMBER_OF_THEMES][3] = {
   {"Fluent &Light", "fluent_light",
    QT_TRANSLATE_NOOP(
      "QObject", "The Fluent Light theme is the light variant of the Fluent design, with a bright palette and a blue accent "
-                "color.")},
-  {"&Classic", "classic",
-   QT_TRANSLATE_NOOP("QObject",
-                     "The Classic theme is the theme you are already familiar with, Webots' look for the last few years.")},
-  {"&Night", "night",
-   QT_TRANSLATE_NOOP("QObject",
-                     "The Night theme features clean lines, flat design, and a subdued color palette with highlights in "
-                     "just the right places to make interacting with Webots even more intuitive.")},
-  {"&Dusk", "dusk",
-   QT_TRANSLATE_NOOP("QObject",
-                     "The Dusk theme is a second modern dark theme, also featuring the same clean flat design, with a light "
-                     "green accent color. It's the developers' favorite!")}};
+                "color.")}};
 
 bool WbNewVersionDialog::run() {
   WbNewVersionDialog dialog;
@@ -156,12 +144,10 @@ WbNewVersionDialog::WbNewVersionDialog() {
   connect(startButton, &QPushButton::clicked, this, &WbNewVersionDialog::startButtonPressed);
   updatePreview();
 
-  if (WbFluentStyle::isEnabled()) {
-    // the wrapped theme descriptions need their height-for-width: open at the height that fits them at the hinted width,
-    // otherwise the layout squeezes the rows and clips the second line of every description
-    const int dialogWidth = sizeHint().width();
-    resize(dialogWidth, qMax(sizeHint().height(), vBoxLayout->totalHeightForWidth(dialogWidth)));
-  }
+  // the wrapped theme descriptions need their height-for-width: open at the height that fits them at the hinted width,
+  // otherwise the layout squeezes the rows and clips the second line of every description
+  const int dialogWidth = sizeHint().width();
+  resize(dialogWidth, qMax(sizeHint().height(), vBoxLayout->totalHeightForWidth(dialogWidth)));
 }
 
 void WbNewVersionDialog::updatePreview() {

@@ -16,7 +16,6 @@
 
 #include "WbBackground.hpp"
 #include "WbField.hpp"
-#include "WbFluentStyle.hpp"
 #include "WbGroup.hpp"
 #include "WbMFNode.hpp"
 #include "WbMultipleValue.hpp"
@@ -225,58 +224,28 @@ static const QString &fluentCategoryIconName(const QString &modelName) {
 }
 
 const QPixmap &WbTreeItem::pixmap() const {
-  if (WbFluentStyle::isEnabled()) {
-    static QHash<QString, QPixmap> fluentPixmaps;
-    static const QPixmap emptyPixmap;
-    QString name;
-    switch (mType) {
-      case NODE:
-        name = fluentCategoryIconName(mNode->nodeModelName());
-        break;
-      case FIELD:
-        if (!isSFNode())
-          name = "field";
-        else
-          name = node() ? fluentCategoryIconName(node()->nodeModelName()) : "node";
-        break;
-      default:
-        return emptyPixmap;
-    }
-    // the highest device pixel ratio of the screens changes when a higher-DPI screen is connected
-    const qreal ratio = qApp->devicePixelRatio();
-    const QString key = QString("%1@%2").arg(name).arg(ratio);
-    if (!fluentPixmaps.contains(key))
-      fluentPixmaps.insert(key, fluentPixmap(name, ratio));
-    return fluentPixmaps[key];
-  }
-
-  static const QPixmap nodePixmap("enabledIcons:node.png");
-  static const QPixmap fieldPixmap("enabledIcons:field.png");
-  static const QPixmap protoPixmap("enabledIcons:proto.png");
-  static const QPixmap nullPixmap;
-
+  static QHash<QString, QPixmap> fluentPixmaps;
+  static const QPixmap emptyPixmap;
+  QString name;
   switch (mType) {
-    case NODE: {
-      if (mNode->isProtoInstance())
-        return protoPixmap;
-      else
-        return nodePixmap;
-    }
+    case NODE:
+      name = fluentCategoryIconName(mNode->nodeModelName());
+      break;
     case FIELD:
-      if (isSFNode()) {
-        if (node() && node()->isProtoInstance())
-          return protoPixmap;
-        else
-          return nodePixmap;
-      } else
-        return fieldPixmap;
-    case ITEM:
-    case INVALID:
-      return nullPixmap;
+      if (!isSFNode())
+        name = "field";
+      else
+        name = node() ? fluentCategoryIconName(node()->nodeModelName()) : "node";
+      break;
     default:
-      assert(false);
-      return nullPixmap;
+      return emptyPixmap;
   }
+  // the highest device pixel ratio of the screens changes when a higher-DPI screen is connected
+  const qreal ratio = qApp->devicePixelRatio();
+  const QString key = QString("%1@%2").arg(name).arg(ratio);
+  if (!fluentPixmaps.contains(key))
+    fluentPixmaps.insert(key, fluentPixmap(name, ratio));
+  return fluentPixmaps[key];
 }
 
 const QString &WbTreeItem::info() const {
@@ -315,6 +284,14 @@ int WbTreeItem::row() const {
   return mParent->mChildren.indexOf(const_cast<WbTreeItem *>(this));
 }
 
+bool WbTreeItem::isFixedRowsField(const WbField *field) {
+  if (FIXED_ROWS_MFFIELD.contains(field->name()))
+    return true;
+
+  const QList<WbField *> &internalFields = field->internalFields();
+  return !internalFields.isEmpty() && internalFields.at(0) && FIXED_ROWS_MFFIELD.contains(internalFields.at(0)->name());
+}
+
 bool WbTreeItem::isFixedRowsMFitem() const {
   assert(isItem());
 
@@ -323,51 +300,14 @@ bool WbTreeItem::isFixedRowsMFitem() const {
     return false;
 
   const WbField *f = p->field();
-  if (f == NULL)
-    return false;
-
-  foreach (const QString &name, FIXED_ROWS_MFFIELD) {
-    if (f->name() == name)
-      return true;
-  }
-
-  if (f->internalFields().size() > 0) {
-    f = f->internalFields().at(0);
-    if (f == NULL)
-      return false;
-    foreach (const QString &name, FIXED_ROWS_MFFIELD) {
-      if (f->name() == name)
-        return true;
-    }
-  }
-
-  return false;
+  return f && isFixedRowsField(f);
 }
 
 bool WbTreeItem::isNonEmptyFixedRowsMFfield() const {
   assert(isField());
 
   const WbField *f = field();
-  if (f == NULL || !f->isMultiple())
-    return false;
-
-  foreach (const QString &name, FIXED_ROWS_MFFIELD) {
-    if (f->name() == name)
-      return !dynamic_cast<WbMultipleValue *>(f->value())->isEmpty();
-  }
-
-  if (f->internalFields().size() > 0) {
-    f = f->internalFields().at(0);
-    if (f == NULL)
-      return false;
-
-    foreach (const QString &name, FIXED_ROWS_MFFIELD) {
-      if (f->name() == name)
-        return !dynamic_cast<WbMultipleValue *>(f->value())->isEmpty();
-    }
-  }
-
-  return false;
+  return f && f->isMultiple() && isFixedRowsField(f) && !dynamic_cast<WbMultipleValue *>(f->value())->isEmpty();
 }
 
 bool WbTreeItem::canInsert() const {

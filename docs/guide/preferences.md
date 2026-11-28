@@ -10,6 +10,7 @@ Each of the following subsection corresponds to one of these tabs.
 The **General** tab contains various preferences about the application.
 
 - The **Language** option allows you to choose the language of Webots user interface (restart needed).
+- The **Theme** option allows you to choose between the *Fluent Dark* and *Fluent Light* themes of the user interface.
 - The **Startup mode** allows you to choose the state of the simulation when Webots is started (pause, realtime, run, fast; see the `Simulation` menu).
 - The **Editor font** defines the font to be used in Webots text editor and in the Console.
 It is recommended to select a fixed width font for better source code display.

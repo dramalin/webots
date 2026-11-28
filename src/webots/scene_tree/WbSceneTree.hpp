@@ -22,23 +22,27 @@
 #include "WbActionManager.hpp"
 
 #include <QtCore/QModelIndex>
+#include <QtCore/QPointer>
+#include <QtCore/QTimer>
 #include <QtWidgets/QWidget>
 
 class WbAbstractPose;
 class WbBaseNode;
 class WbClipboard;
 class WbField;
-class WbFieldEditor;
 class WbNode;
+class WbNodeInspector;
 class WbSceneTreeModel;
 class WbSourceFileEditor;
 class WbTreeItem;
 class WbTreeView;
 class WbWorld;
 
+class QAction;
+class QLineEdit;
 class QModelIndex;
-class QSplitter;
 class QPushButton;
+class QSplitter;
 
 struct TreeItemState;
 
@@ -52,6 +56,7 @@ public:
   virtual ~WbSceneTree();
 
   void setWorld(WbWorld *world);
+  void setInspector(WbNodeInspector *inspector);
   WbSourceFileEditor *sourceFileEditor() const;
 
   void cleanup();
@@ -62,7 +67,6 @@ public:
   // save/restore splitter perspective
   QByteArray saveState() const;
   void restoreState(QByteArray state);
-  void restoreFactoryLayout();
 
   int &handleWidth() { return mHandleWidth; }
   void setHandleWidth(const int &handleWidth) { mHandleWidth = handleWidth; }
@@ -92,7 +96,11 @@ private slots:
   void handleRowRemoval(const QModelIndex &parentIndex, int start, int end);
   void refreshItems();
   void handleDoubleClickOrEnterPress();
-  void editFileFromFieldEditor(const QString &fileName);
+  void editFileFromInspector(const QString &fileName);
+  void insertItem(WbField *field, int index);
+  void removeItem(WbField *field, int index);
+  void resetField(WbField *field);
+  void updateResetAction();
 
   void prepareNodeRegeneration(WbNode *node, bool nested);
   void abortNodeRegeneration();
@@ -104,9 +112,13 @@ private slots:
   void openProtoInTextEditor();
   void editProtoInTextEditor();
   void openTemplateInstanceInTextEditor();
-  void showFieldEditor(bool force = false);
 
   void del(WbNode *nodeToDel = NULL);
+
+  void selectFieldInTree(WbField *field);
+  void applyFilter();
+  void revealCurrentIndex();
+  void setAllFieldsShown(bool shown);
 
 private:
   QSplitter *mSplitter;
@@ -115,9 +127,15 @@ private:
   WbTreeItem *mSelectedItem;
   QPushButton *mExternProtoButton;
   WbTreeView *mTreeView;
-  WbFieldEditor *mFieldEditor;
+  QPointer<WbNodeInspector> mInspector;
   bool mRowsAreAboutToBeRemoved;
-  QWidget *mFocusWidgetBeforeNodeRegeneration;
+  bool mIsNodeRegenerationPending;
+  QPointer<QWidget> mFocusWidgetBeforeNodeRegeneration;
+
+  // node filter and toggle of the single-value field rows
+  QLineEdit *mFilterEdit;
+  QTimer mFilterTimer;
+  QAction *mShowAllFieldsAction;
 
   WbActionManager *mActionManager;
   WbClipboard *mClipboard;
@@ -133,6 +151,10 @@ private:
   // void printTreeItemState(TreeItemState *item, int indentation = 0); // Debug function to print the stored tree state.
 
   void showExternProtoPanel();
+  void showSelectionInInspector();
+  void focusSelectedFieldInInspector();
+  void raiseInspector();
+  void clearFilterHiding(const QModelIndex &index);
 
   void restoreState(WbTreeView *t1, WbTreeView *t2, const QModelIndex &i1, const QModelIndex &i2);
   void updateToolbar();

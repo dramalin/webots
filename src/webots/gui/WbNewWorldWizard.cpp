@@ -16,7 +16,6 @@
 
 #include "WbApplicationInfo.hpp"
 #include "WbFileUtil.hpp"
-#include "WbFluentStyle.hpp"
 #include "WbLineEdit.hpp"
 #include "WbLog.hpp"
 #include "WbMessageBox.hpp"
@@ -37,11 +36,9 @@
 WbNewWorldWizard::WbNewWorldWizard(QWidget *parent) : QWizard(parent) {
   setOption(QWizard::NoCancelButton, false);
   setOption(QWizard::CancelButtonOnLeft, true);
-  if (WbFluentStyle::isEnabled()) {
-    setWizardStyle(QWizard::ModernStyle);
-    setSideWidget(NULL);
-    setOption(QWizard::NoBackButtonOnStartPage, false);
-  }
+  setWizardStyle(QWizard::ModernStyle);
+  setSideWidget(NULL);
+  setOption(QWizard::NoBackButtonOnStartPage, false);
 }
 
 WbNewWorldWizard::~WbNewWorldWizard() {
@@ -52,8 +49,7 @@ int WbNewWorldWizard::exec() {
   setPage(introId(), createIntroPage());
   setPage(worldId(), createWorldPage());
   setPage(conclusionId(), createConclusionPage());
-  if (WbFluentStyle::isEnabled())
-    WbWizardStepIndicator::install(this);
+  WbWizardStepIndicator::install(this);
   return QWizard::exec();
 }
 

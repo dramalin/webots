@@ -53,6 +53,9 @@ signals:
 
 protected:
   void resizeEvent(QResizeEvent *event) override;
+  // a hidden title bar takes no room in the dock layout
+  QSize sizeHint() const override;
+  QSize minimumSizeHint() const override;
 
 private:
   void updateTitle();

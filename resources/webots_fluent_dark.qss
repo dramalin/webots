@@ -42,11 +42,9 @@ QCheckBox#telemetryCheckBox:indicator:checked {
 }
 
 WbMainWindow {
-  qproperty-layoutStyle: "fluent";
   qproperty-enabledIconPath: "icons/fluent_on_dark";
   qproperty-disabledIconPath: "icons/fluent_on_dark_disabled";
   qproperty-coreIconPath: "icons/core";
-  qproperty-toolBarAlign: "left";
 }
 
 QMainWindow::separator {
@@ -266,34 +264,8 @@ QScrollArea#timeLabelContainer {
   background-color: transparent;
 }
 
-QLabel#timeLabel {
-  font-family: "Cascadia Code", "Consolas";
-  font-size: 12px;
-  min-width: 78px;
-  background: transparent;
-  color: rgba(255, 255, 255, 72%);
-  qproperty-alignment: 'AlignLeft | AlignVCenter';
-}
-
-QLabel#separator {
-  margin-left: 2px;
-  font-size: 12px;
-  background: transparent;
-  color: rgba(255, 255, 255, 50%);
-  qproperty-alignment: 'AlignHCenter | AlignVCenter';
-}
-
 QScrollArea#speedLabelContainer {
   background-color: transparent;
-}
-
-QLabel#speedLabel {
-  font-family: "Cascadia Code", "Consolas";
-  min-width: 36px;
-  font-size: 12px;
-  background: transparent;
-  color: rgba(255, 255, 255, 72%);
-  qproperty-alignment: 'AlignRight | AlignVCenter';
 }
 
 QLabel#dockWidgetTitleText {
@@ -461,68 +433,34 @@ QLabel#nodePixmapLabel {
   padding: 0px;
 }
 
-/* field editor */
-
-/* under Fluent the wrapper is a card (#fluentCard), the Night selector stays for the selector-coverage check */
-QWidget#wrapper {
-  border: none;
-}
-
-QLabel#titleLabel {
-  border: none;
-  background: transparent;
-}
-
-QGroupBox#fieldEditorGroupBox {
-  margin-top: 2.5ex;
-  margin-left: 0;
-}
-
-QGroupBox#fieldEditorGroupBox::title {
-  subcontrol-origin: margin;
-  padding: 0 3px;
-  subcontrol-position: top left;
-}
-
-QScrollArea#editorPane {
-  min-height: 250px;
-}
-
-#NodePane,
 #LoginTabs {
   background: #272727;
 }
 
-#NodePane QWidget,
 #LoginTabs QWidget {
   background: #272727;
 }
 
-#NodePane QPushButton,
 #LoginTabs QPushButton {
   background: #2C2C2C;
   border: 1px solid rgba(255, 255, 255, 11%);
   border-radius: 4px;
 }
 
-#NodePane QPushButton:hover,
 #LoginTabs QPushButton:hover {
   background-color: #323232;
 }
 
-#NodePane QPushButton:focus,
 #LoginTabs QPushButton:focus {
   border: 1px solid #60CDFF;
   outline: none;
 }
 
-#NodePane QPushButton:pressed,
 #LoginTabs QPushButton:pressed {
   background-color: #272727;
   border: 1px solid rgba(255, 255, 255, 7%);
 }
 
-#NodePane QLineEdit,
 #LoginTabs QLineEdit {
   background-color: #2C2C2C;
   color: #FFFFFF;
@@ -532,13 +470,11 @@ QScrollArea#editorPane {
   padding: 3px 6px;
 }
 
-#NodePane QLineEdit:focus,
 #LoginTabs QLineEdit:focus {
   border-bottom: 2px solid #60CDFF;
   background-color: #1C1C1C;
 }
 
-#NodePane QAbstractSpinBox,
 #LoginTabs QAbstractSpinBox {
   background-color: #2C2C2C;
   color: #FFFFFF;
@@ -548,13 +484,11 @@ QScrollArea#editorPane {
   padding: 3px 6px;
 }
 
-#NodePane QAbstractSpinBox:focus,
 #LoginTabs QAbstractSpinBox:focus {
   border-bottom: 2px solid #60CDFF;
   background-color: #1C1C1C;
 }
 
-#NodePane QComboBox,
 #LoginTabs QComboBox {
   background-color: #2C2C2C;
   border-style: solid;
@@ -564,17 +498,14 @@ QScrollArea#editorPane {
   min-width: 75px;
 }
 
-#NodePane QComboBox:focus,
 #LoginTabs QComboBox:focus {
   border-bottom: 2px solid #60CDFF;
 }
 
-#NodePane QComboBox::disabled,
 #LoginTabs QComboBox::disabled {
   color: rgba(255, 255, 255, 36%);
 }
 
-#NodePane QComboBox::drop-down,
 #LoginTabs QComboBox::drop-down {
   border-style: solid;
 }
@@ -1045,9 +976,16 @@ QToolTip {
 
 /* Font: windows, popups and text widgets. Not on QWidget: a style sheet font overrides setFont(), and the text
    editor (WbTextBuffer) and console (QPlainTextEdit#ConsoleEdit) set the user's editor font. */
-QMainWindow, QDialog, QDockWidget, QMenu, QMenuBar, QToolTip, QLabel, QPushButton, QToolButton, QCheckBox, QRadioButton,
+QMainWindow, QDialog, QDockWidget, QMenu, QMenuBar, QStatusBar, QToolTip, QLabel, QPushButton, QToolButton, QCheckBox, QRadioButton,
 QLineEdit, QComboBox, QAbstractSpinBox, QTabBar, QTreeView, QListView, QHeaderView, QGroupBox {
-  font-family: "Segoe UI Variable Text", "Segoe UI";
+  font-family: "Segoe UI Variable Text", "Segoe UI", "Noto Sans", "Noto Sans CJK TC DemiLight", "Microsoft JhengHei UI", "PingFang TC";
+}
+
+/* Semibold text: the DemiLight CJK family above has no bold style, so name a family with a Medium and a Bold style. */
+QLabel#dockWidgetTitleText, QToolButton#fluentAccentButton, QWidget#fluentSegment QToolButton#fluentAccentButton,
+QLabel#fluentDialogTitle, QLabel#fluentMessageTitle, QLabel#fluentClockTime, QLabel#inspectorTitle,
+QToolButton#inspectorSectionHeader {
+  font-family: "Segoe UI Variable Text", "Segoe UI", "Noto Sans", "Noto Sans CJK TC", "Microsoft JhengHei UI", "PingFang TC";
 }
 
 /* window-level toolbar strip */
@@ -1270,3 +1208,163 @@ QFileDialog QListView::item:selected {
   border-left: 3px solid #60CDFF;
   color: #FFFFFF;
 }
+
+/* ===== ux-layout task 2: toolbar View and Capture menus, clock ===== */
+QToolButton#fluentTextButton[hasMenu="true"] {
+  padding-right: 12px;
+}
+
+QToolButton#fluentTextButton::menu-indicator {
+  image: url(enabledIcons:menu-drop-down.png);
+  width: 10px;
+  height: 10px;
+  subcontrol-position: right center;
+  subcontrol-origin: padding;
+  right: 8px;
+}
+
+QFrame#simulationIndicatorFrame {
+  min-width: 150px;
+}
+
+QLabel#fluentClockTime {
+  font-family: "Cascadia Mono", "Consolas", "DejaVu Sans Mono", "Menlo", monospace;
+  font-size: 12px;
+  font-weight: 600;
+  min-width: 88px;
+  background: transparent;
+  color: rgba(255, 255, 255, 90%);
+  qproperty-alignment: 'AlignLeft | AlignVCenter';
+}
+
+QLabel#fluentClockSpeed {
+  font-size: 12px;
+  min-width: 40px;
+  background: transparent;
+  color: rgba(255, 255, 255, 60%);
+  qproperty-alignment: 'AlignRight | AlignVCenter';
+}
+/* ===== end ux-layout task 2 ===== */
+
+/* ===== ux-layout task 1: node inspector ===== */
+QScrollArea#inspectorScrollArea, QScrollArea#inspectorScrollArea > QWidget > QWidget#inspectorBody {
+  border: none;
+  background: transparent;
+}
+
+QLabel#inspectorTitle {
+  font-size: 15px;
+  font-weight: 600;
+  background: transparent;
+}
+
+QLabel#inspectorSubtitle, QLabel#inspectorEmptyLabel, QLabel#inspectorSummary {
+  background: transparent;
+  color: rgba(255, 255, 255, 72%);
+}
+
+QLabel#inspectorFieldLabel {
+  background: transparent;
+  color: rgba(255, 255, 255, 72%);
+}
+
+QWidget#inspectorSection {
+  background: transparent;
+  border-top: 1px solid rgba(255, 255, 255, 7%);
+}
+
+QToolButton#inspectorSectionHeader {
+  font-weight: 600;
+  background: transparent;
+  border: none;
+  padding: 2px 4px;
+  text-align: left;
+}
+
+QToolButton#inspectorSectionHeader:hover {
+  background: rgba(255, 255, 255, 6%);
+  border-radius: 4px;
+}
+
+QWidget#inspectorRow {
+  background: transparent;
+  border-left: 3px solid transparent;
+  border-radius: 4px;
+}
+
+QWidget#inspectorRow[highlighted="true"] {
+  background: rgba(96, 205, 255, 16%);
+  border-left: 3px solid #60CDFF;
+}
+
+QWidget#inspectorFooter {
+  background: transparent;
+  border-top: 1px solid rgba(255, 255, 255, 7%);
+}
+
+QLabel#compactAxisLabel {
+  background: transparent;
+  color: rgba(255, 255, 255, 50%);
+  font-size: 11px;
+}
+
+QToolButton#compactMoreButton {
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+
+QToolButton#compactMoreButton:hover {
+  background: rgba(255, 255, 255, 6%);
+}
+
+QToolButton#compactMoreButton::menu-indicator {
+  image: none;
+  width: 0px;
+}
+
+QWidget#inspectorViewer {
+  background: transparent;
+  border: none;
+}
+/* items of the MF* fields */
+QToolButton#inspectorItemsToggle {
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  padding: 2px 4px;
+  text-align: left;
+  color: rgba(255, 255, 255, 72%);
+}
+
+QToolButton#inspectorItemsToggle:hover, QToolButton#inspectorItemButton:hover {
+  background: rgba(255, 255, 255, 6%);
+}
+
+QToolButton#inspectorItemButton {
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  min-width: 20px;
+  min-height: 20px;
+  padding: 0px;
+}
+
+QWidget#inspectorItem {
+  background: transparent;
+  border-left: 3px solid transparent;
+  border-radius: 4px;
+}
+
+QWidget#inspectorItem[highlighted="true"] {
+  background: rgba(96, 205, 255, 16%);
+  border-left: 3px solid #60CDFF;
+}
+
+QLabel#inspectorItemNumber {
+  background: transparent;
+  color: rgba(255, 255, 255, 50%);
+  font-size: 11px;
+}
+/* ===== end ux-layout task 1 ===== */

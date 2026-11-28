@@ -77,13 +77,6 @@ class TestFluentThemes(unittest.TestCase):
         """Read the two Fluent themes."""
         self.themes = {name: read_file(path) for name, path in THEMES.items()}
 
-    def test_themes_cover_night_selectors(self):
-        """Every selector of the Night theme is also styled by both Fluent themes."""
-        night_selectors = selectors(read_file(os.path.join(RESOURCES, 'webots_night.qss')))
-        for name, text in self.themes.items():
-            missing = night_selectors - selectors(text)
-            self.assertFalse(missing, msg='Fluent %s misses Night selectors: %s' % (name, sorted(missing)))
-
     def test_themes_have_same_selectors(self):
         """Fluent Dark and Fluent Light style the same selectors: a rule added to one theme is added to the other."""
         dark_selectors = selectors(self.themes['dark'])
@@ -94,17 +87,15 @@ class TestFluentThemes(unittest.TestCase):
                          msg='Only Fluent Light styles: %s' % sorted(light_selectors - dark_selectors))
 
     def test_theme_headers_and_properties(self):
-        """The theme name, the layout style and the icon folders are set."""
+        """The theme name and the icon folders are set."""
         for name, text in self.themes.items():
             title = name.capitalize()
             self.assertEqual(text.splitlines()[0], '/* theme-name: Fluent %s */' % title)
             body = strip_comments(text)
-            self.assertIn('qproperty-layoutStyle: "fluent";', body)
             self.assertIn('qproperty-enabledIconPath: "icons/fluent_on_%s";' % name, body)
             self.assertIn('qproperty-disabledIconPath: "icons/fluent_on_%s_disabled";' % name, body)
             self.assertIn('qproperty-newVersionIconPath: "icons/fluent_on_%s";' % name, body)
             self.assertIn('qproperty-coreIconPath: "icons/core";', body)
-            self.assertIn('qproperty-toolBarAlign: "left";', body)
 
     def test_themes_use_palette(self):
         """Each theme uses its Fluent palette and not the old window background."""

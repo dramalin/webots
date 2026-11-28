@@ -566,8 +566,8 @@ static void setDarkTitlebar(HWND hwnd) {
 #endif  // _WIN32
 
 bool WbGuiApplication::eventFilter(QObject *object, QEvent *event) {
-  // Fluent only: lay out every dialog (message boxes, wizards and file dialogs included) the first time it is shown
-  if (event->type() == QEvent::Show && WbFluentStyle::isEnabled()) {
+  // lay out every dialog (message boxes, wizards and file dialogs included) the first time it is shown
+  if (event->type() == QEvent::Show) {
     QDialog *dialog = qobject_cast<QDialog *>(object);
     if (dialog) {
       WbFluentStyle::decorateDialog(dialog);
@@ -575,7 +575,7 @@ bool WbGuiApplication::eventFilter(QObject *object, QEvent *event) {
       if (dialog->isWindow())
         setWindowsDarkMode(dialog);
     }
-  } else if (event->type() == QEvent::ChildAdded && WbFluentStyle::isEnabled()) {
+  } else if (event->type() == QEvent::ChildAdded) {
     // a message box rebuilds its layout when its text, icon or style changes: its button box comes back as a direct child.
     // The message box is decorated again once Qt has set the new layout
     QMessageBox *messageBox = qobject_cast<QMessageBox *>(object);
@@ -586,15 +586,16 @@ bool WbGuiApplication::eventFilter(QObject *object, QEvent *event) {
 }
 
 void WbGuiApplication::updateStyleSheet() {
+  // the Classic, Dusk and Night themes were removed: a saved theme that is not a Fluent theme is replaced and written back
   mThemeLoaded = WbPreferences::instance()->value("General/theme").toString();
-  WbFluentStyle::setEnabled(mThemeLoaded.startsWith("webots_fluent_"));
+  if (!mThemeLoaded.startsWith("webots_fluent_")) {
+    mThemeLoaded = mThemeLoaded == "webots_classic.qss" ? "webots_fluent_light.qss" : "webots_fluent_dark.qss";
+    WbPreferences::instance()->setValue("General/theme", mThemeLoaded);
+  }
   WbFluentStyle::setDark(mThemeLoaded == "webots_fluent_dark.qss");
   // the Fluent themes style Qt's own file dialogs instead of the native ones
-  QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs, WbFluentStyle::isEnabled());
-  if (WbFluentStyle::isEnabled())
-    installEventFilter(this);  // installing it again just moves it to the front of the filters
-  else
-    removeEventFilter(this);  // the first-run dialog may switch from a Fluent theme to an old one
+  QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs, true);
+  installEventFilter(this);  // installing it again just moves it to the front of the filters
   QFile qssFile(WbStandardPaths::resourcesPath() + mThemeLoaded);
   QString styleSheet;
   if (qssFile.open(QFile::ReadOnly))
@@ -618,7 +619,7 @@ void WbGuiApplication::updateStyleSheet() {
 
   qApp->setStyleSheet(styleSheet);
 #ifdef _WIN32
-  windowsDarkMode = mThemeLoaded != "webots_classic.qss" && mThemeLoaded != "webots_fluent_light.qss";
+  windowsDarkMode = mThemeLoaded != "webots_fluent_light.qss";
 #endif
 }
 

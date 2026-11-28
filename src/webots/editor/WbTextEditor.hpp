@@ -40,7 +40,7 @@ class WbTextEditor : public WbDockWidget {
   Q_OBJECT
 
 public:
-  explicit WbTextEditor(QWidget *parent, const QString &toolBarAlign);
+  explicit WbTextEditor(QWidget *parent);
   virtual ~WbTextEditor() override;
 
   // index of currently selected tab, or -1 if there is no tab

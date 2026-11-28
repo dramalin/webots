@@ -19,14 +19,18 @@
 // Description: namespace for generating scene tree and view3d context menus
 //
 
+#include <QtCore/QList>
 #include <QtCore/QPoint>
 
+class QAction;
 class QMenu;
 class QWidget;
 class WbNode;
 
 namespace WbContextMenuGenerator {
-  void generateContextMenu(const QPoint &position, const WbNode *selectedNode, QWidget *parentWidget);
+  // extraActions are appended at the end of the menu, e.g. the view options of the scene tree
+  void generateContextMenu(const QPoint &position, const WbNode *selectedNode, QWidget *parentWidget,
+                           const QList<QAction *> &extraActions = QList<QAction *>());
   void enableNodeActions(bool enabled);
   void enableProtoActions(bool enabled);
   void enableExternProtoActions(bool enabled);

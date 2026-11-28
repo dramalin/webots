@@ -852,11 +852,11 @@ void WbMainWindow::maximizeDock() {
   mMinimizedDockState = saveState(cFluentLayoutVersion);
   mMaximizedWidget = static_cast<QWidget *>(sender());
 
-  // close every other dock widget
+  // hide every other dock widget: closing a console would delete it, and minimizeDock() needs them to restore the layout
   foreach (QWidget *dock, mDockWidgets) {
     WbDockWidget *dockWidget = dynamic_cast<WbDockWidget *>(dock);
     if (dock != mMaximizedWidget && (dockWidget == NULL || !dockWidget->isFloating()))
-      dock->close();
+      dock->hide();
   }
   enableToolsWidgetItems(false);
   setWidgetMaximized(mMaximizedWidget, true);
@@ -869,6 +869,7 @@ void WbMainWindow::minimizeDock() {
   mSimulationView->show();
   restoreState(mMinimizedDockState, cFluentLayoutVersion);
   enableToolsWidgetItems(true);
+  updateBottomPanelTitleBars();
 }
 
 QMenu *WbMainWindow::createToolsMenu() {
@@ -1320,8 +1321,11 @@ void WbMainWindow::closeEvent(QCloseEvent *event) {
 void WbMainWindow::restoreFactoryDocks() {
   restoreState(*mFactoryLayout, cFluentLayoutVersion);
   if (!mConsoles.isEmpty()) {
-    for (int i = 0; i < mConsoles.size(); ++i)
+    // the factory layout was saved before any console existed: put the existing consoles back in the bottom panel
+    for (int i = 0; i < mConsoles.size(); ++i) {
       tabifyDockWidget(mTextEditor, mConsoles.at(i));
+      mConsoles.at(i)->show();
+    }
     mConsoles.at(0)->raise();
     updateBottomPanelTitleBars();
   }

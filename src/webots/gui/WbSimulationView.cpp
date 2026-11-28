@@ -473,7 +473,7 @@ void WbSimulationView::updateView3DMask() {
 }
 
 bool WbSimulationView::eventFilter(QObject *watched, QEvent *event) {
-  // Fluent layout only: the watched objects are the 3D view, its container and the toolbar
+  // the watched objects are the 3D view, its container and the toolbar
   if (watched == mView3DContainer && event->type() == QEvent::Resize) {
     // the container already has its new size, and resizes the 3D window to it after this event
     updateView3DMask();

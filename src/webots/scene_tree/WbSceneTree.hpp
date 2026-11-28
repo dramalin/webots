@@ -132,7 +132,7 @@ private:
   bool mIsNodeRegenerationPending;
   QPointer<QWidget> mFocusWidgetBeforeNodeRegeneration;
 
-  // Fluent layout: the inspector replaces the field editor pane, which is only shown for the importable EXTERNPROTO list
+  // node filter and toggle of the single-value field rows
   QLineEdit *mFilterEdit;
   QTimer mFilterTimer;
   QAction *mShowAllFieldsAction;

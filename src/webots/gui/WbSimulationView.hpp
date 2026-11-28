@@ -58,7 +58,7 @@ public:
   QAction *toggleView3DAction() const { return mToggleView3DAction; }
   QAction *toggleSceneTreeAction() const { return mToggleSceneTreeAction; }
   QAction *movieAction() const { return mMovieAction; }
-  // in the Fluent layout, WbMainWindow moves the toolbar to the window level
+  // WbMainWindow moves the toolbar to the window level
   QToolBar *toolBar() const { return mToolBar; }
   void cancelSupervisorMovieRecording();
 
@@ -169,14 +169,14 @@ private:
 
   QAction *mToggleView3DAction, *mToggleSceneTreeAction;
   QToolButton *mShowSceneTreeButton;
-  // Fluent layout only: the play pair buttons and the maximize button
+  // the play pair buttons and the maximize button
   QToolButton *mRealTimeButton, *mPauseButton, *mFastButton;
   QToolButton *mMaximizeButton;
-  // Fluent layout only: the labelled toolbar buttons become icon-only when the labels don't fit
+  // the labelled toolbar buttons become icon-only when the labels don't fit
   QList<QToolButton *> mFluentTextButtons;
   bool mIsToolBarCompact;
   int mToolBarLabelledWidth, mToolBarCompactWidth;
-  // Fluent layout only: size and decoration of the last rounded mask of the 3D view
+  // size and decoration of the last rounded mask of the 3D view
   QSize mView3DMaskSize;
   bool mIsView3DMaskDecorated;
   QAction *mMovieAction, *mTakeScreenshotAction;

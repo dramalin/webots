@@ -433,13 +433,6 @@ QLabel#nodePixmapLabel {
   padding: 0px;
 }
 
-/* field editor */
-
-QLabel#titleLabel {
-  border: none;
-  background: transparent;
-}
-
 #LoginTabs {
   background: #272727;
 }

@@ -16,7 +16,7 @@
 #define WB_NODE_INSPECTOR_HPP
 
 //
-// Description: inspector showing every field of one node at once (Fluent layout)
+// Description: inspector showing every field of one node at once
 //
 // Each single-value field gets its own instance of the WbValueEditor subclass of its type, bound with
 // edit(node, field, -1), so applying a value goes through WbValueEditor::apply() and the undo stack. The items of the MF*

@@ -154,6 +154,9 @@ WbMainWindow::WbMainWindow(bool minimizedOnStart, WbTcpServer *tcpServer, QWidge
   mWorldLoadingProgressDialog(NULL),
   mIsFullScreenLocked(false),
   mMaximizedWidget(NULL),
+  mIsLayoutKeptForMovie(false),
+  mInspectorMinimumWidthBeforeMovie(0),
+  mSceneTreeMinimumWidthBeforeMovie(0),
   mTcpServer(tcpServer)
 #ifdef _WIN32
   ,
@@ -1279,7 +1282,7 @@ void WbMainWindow::closeEvent(QCloseEvent *event) {
   // simulationView (and therefore the sceneTree), otherwise
   // the perspective of the node editor is not correctly saved
   if (WbApplication::instance())
-    savePerspective(false, true);
+    savePerspective(false);
 
   // if there is a pending recording, stop it correctly
   if (WbAnimationRecorder::instance()) {
@@ -1364,7 +1367,7 @@ void WbMainWindow::editPhysicsPlugin() {
   openFileInTextEditor(fileName);
 }
 
-void WbMainWindow::savePerspective(bool reloading, bool saveToFile, bool isSaveEvent) {
+void WbMainWindow::savePerspective(bool reloading, bool isSaveEvent) {
   const WbWorld *world = WbWorld::instance();
   if (!world || WbFileUtil::isLocatedInInstallationDirectory(world->fileName()))
     return;
@@ -1433,29 +1436,20 @@ void WbMainWindow::savePerspective(bool reloading, bool saveToFile, bool isSaveE
     return;
 
   // save our new perspective in the file
-  if (saveToFile)
-    perspective->save();
+  perspective->save();
 }
 
-void WbMainWindow::restorePerspective(bool reloading, bool firstLoad, bool loadingFromMemory) {
+void WbMainWindow::restorePerspective(bool reloading, bool firstLoad) {
   WbWorld *world = WbWorld::instance();
+  const bool meansOfLoading = world->reloadPerspective();
   const WbPerspective *perspective = world->perspective();
-  bool meansOfLoading = false;
-  if (loadingFromMemory)
-    meansOfLoading = true;
-  else {
-    meansOfLoading = world->reloadPerspective();
-    perspective = world->perspective();
-  }
 
-  if (!loadingFromMemory) {
-    // restore consoles
-    const QVector<ConsoleSettings> consoleList = perspective->consoleList();
-    for (int i = 0; i < consoleList.size(); ++i) {
-      openNewConsole(consoleList.at(i).name);
-      mConsoles.last()->setEnabledFilters(consoleList.at(i).enabledFilters);
-      mConsoles.last()->setEnabledLevels(consoleList.at(i).enabledLevels);
-    }
+  // restore consoles
+  const QVector<ConsoleSettings> consoleList = perspective->consoleList();
+  for (int i = 0; i < consoleList.size(); ++i) {
+    openNewConsole(consoleList.at(i).name);
+    mConsoles.last()->setEnabledFilters(consoleList.at(i).enabledFilters);
+    mConsoles.last()->setEnabledLevels(consoleList.at(i).enabledLevels);
   }
 
   if (meansOfLoading) {
@@ -1584,7 +1578,7 @@ void WbMainWindow::loadWorld(const QString &fileName, bool reloading) {
 
 void WbMainWindow::updateBeforeWorldLoading(bool reloading) {
   WbLog::setPopUpPostponed(true);
-  savePerspective(reloading, true);
+  savePerspective(reloading);
 
   deleteRobotWindow(NULL);  // delete all the robot windows
 
@@ -1639,7 +1633,7 @@ void WbMainWindow::updateAfterWorldLoading(bool reloading, bool firstLoad) {
   }
 
   WbRenderingDeviceWindowFactory::reset();
-  restorePerspective(reloading, firstLoad, false);
+  restorePerspective(reloading, firstLoad);
 
   emit splashScreenCloseRequested();
 
@@ -1716,7 +1710,7 @@ void WbMainWindow::saveWorld() {
     const QString thumbnailName = "." + thumbnailFileName.split("/").takeLast().replace(".wbt", ".jpg", Qt::CaseInsensitive);
     thumbnailFileName.replace(thumbnailFileName.split("/").takeLast(), thumbnailName, Qt::CaseInsensitive);
 
-    savePerspective(false, true, true);
+    savePerspective(false, true);
     updateWindowTitle();
     mSimulationView->takeThumbnail(thumbnailFileName);
   } else
@@ -1774,7 +1768,7 @@ void WbMainWindow::saveWorldAs(bool skipSimulationHasRunWarning) {
       const QString thumbnailName = "." + thumbnailFileName.split("/").takeLast().replace(".wbt", ".jpg", Qt::CaseInsensitive);
       thumbnailFileName.replace(thumbnailFileName.split("/").takeLast(), thumbnailName, Qt::CaseInsensitive);
 
-      savePerspective(false, true, true);
+      savePerspective(false, true);
       updateWindowTitle();
       mSimulationView->takeThumbnail(thumbnailFileName);
     } else
@@ -2052,6 +2046,75 @@ void WbMainWindow::showGuidedTour() {
 
 void WbMainWindow::setView3DSize(const QSize &size) {
   mSimulationView->enableView3DFixedSize(size);
+}
+
+// a movie fixes the size of the 3D view: the inspector keeps its width (at least the default one) as far as the window
+// allows it, the scene tree and the bottom panel give way, and the docks and the scene tree get their sizes back when the
+// recording stops
+void WbMainWindow::keepSidePanelsWhileRecording(bool isRecording, const QSize &movieSize) {
+  if (isRecording == mIsLayoutKeptForMovie)
+    return;
+  mIsLayoutKeptForMovie = isRecording;
+  QWidget *const sceneTree = mSimulationView->sceneTree();
+  if (isRecording) {
+    // the docks keep their places while recording, only their sizes change
+    mDocksBeforeMovie.clear();
+    mDockSizesBeforeMovie.clear();
+    foreach (QWidget *widget, mDockWidgets) {
+      QDockWidget *const dock = qobject_cast<QDockWidget *>(widget);
+      // a dock behind another tab is visible but not shown, and its size is stale
+      if (dock && dock->isVisible() && !dock->isFloating() && !dock->visibleRegion().isEmpty()) {
+        mDocksBeforeMovie.append(dock);
+        mDockSizesBeforeMovie.append(dockSize(dock));
+      }
+    }
+    mSplitterStateBeforeMovie = mSimulationView->saveState().at(0);
+    mInspectorMinimumWidthBeforeMovie = mInspectorDock->minimumWidth();
+    mSceneTreeMinimumWidthBeforeMovie = sceneTree->minimumWidth();
+    // the scene tree can shrink down to nothing next to the 3D view
+    sceneTree->setMinimumWidth(1);
+    if (mInspectorDock->isVisible() && !mInspectorDock->isFloating()) {
+      // the width the 3D view and the splitter handle need, the rest of the central area and the inspector are shared
+      const int view3DMargins = mSimulationView->width() - mSimulationView->view3D()->width() - sceneTree->width();
+      const int availableWidth = mInspectorDock->width() + mSimulationView->width() - movieSize.width() - view3DMargins - 1;
+      const int inspectorWidth = qMin(qMax(mInspectorDock->width(), cFluentInspectorWidth), availableWidth);
+      if (inspectorWidth > mInspectorMinimumWidthBeforeMovie)
+        mInspectorDock->setMinimumWidth(inspectorWidth);
+    }
+  } else {
+    mInspectorDock->setMinimumWidth(mInspectorMinimumWidthBeforeMovie);
+    sceneTree->setMinimumWidth(mSceneTreeMinimumWidthBeforeMovie);
+    // lay the window out without the fixed size of the 3D view first, otherwise it would still bound the restored sizes
+    QCoreApplication::sendPostedEvents(NULL, QEvent::LayoutRequest);
+    for (int i = 0; i < mDocksBeforeMovie.size(); ++i) {
+      QDockWidget *const dock = mDocksBeforeMovie.at(i);
+      if (!dock || !dock->isVisible() || dock->isFloating())
+        continue;
+      const Qt::Orientation orientation = isInHorizontalDockArea(dock) ? Qt::Vertical : Qt::Horizontal;
+      const int size = mDockSizesBeforeMovie.at(i);
+      resizeDocks({dock}, {size}, orientation);
+      QCoreApplication::sendPostedEvents(NULL, QEvent::LayoutRequest);
+      // the size given to a tabbed dock is the one of its tab group, tab row included: correct by the difference
+      const int error = size - dockSize(dock);
+      if (error != 0) {
+        resizeDocks({dock}, {size + error}, orientation);
+        QCoreApplication::sendPostedEvents(NULL, QEvent::LayoutRequest);
+      }
+    }
+    mDocksBeforeMovie.clear();
+    mDockSizesBeforeMovie.clear();
+    // the splitter once the central area has its restored width
+    mSimulationView->restoreState(QList<QByteArray>() << mSplitterStateBeforeMovie << QByteArray(), false);
+  }
+}
+
+// a dock in the top or bottom area is laid out in a row: it is sized by its height, the others by their width
+bool WbMainWindow::isInHorizontalDockArea(QDockWidget *dock) const {
+  return dockWidgetArea(dock) & (Qt::TopDockWidgetArea | Qt::BottomDockWidgetArea);
+}
+
+int WbMainWindow::dockSize(QDockWidget *dock) const {
+  return isInHorizontalDockArea(dock) ? dock->height() : dock->width();
 }
 
 void WbMainWindow::show3DViewingInfo() {

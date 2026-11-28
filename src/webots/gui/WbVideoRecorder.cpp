@@ -141,6 +141,7 @@ bool WbVideoRecorder::initRecording(WbSimulationView *view, double basicTimeStep
       disconnect(view->view3D(), &WbView3D::videoImageReady, this, &WbVideoRecorder::writeSnapshot);
       // enable window resize
       view->disableView3DFixedSize();
+      cMainWindow->keepSidePanelsWhileRecording(false);
       WbLog::info(tr("Video creation canceled."));
     }
     return false;
@@ -198,6 +199,7 @@ bool WbVideoRecorder::initRecording(WbSimulationView *view, double basicTimeStep
 
     // enable window resize
     mSimulationView->disableView3DFixedSize();
+    cMainWindow->keepSidePanelsWhileRecording(false);
   }
 
   // set video parameters
@@ -238,6 +240,7 @@ bool WbVideoRecorder::initRecording(WbSimulationView *view, double basicTimeStep
       removeOldTempFiles();
       // enable window resize
       mSimulationView->disableView3DFixedSize();
+      cMainWindow->keepSidePanelsWhileRecording(false);
 
       // remove caption if needed
       if (mShowCaption)
@@ -250,6 +253,8 @@ bool WbVideoRecorder::initRecording(WbSimulationView *view, double basicTimeStep
   }
 
   // disable window resize while making movie
+  if (!mIsFullScreen)
+    cMainWindow->keepSidePanelsWhileRecording(true, mVideoResolution);
   mSimulationView->enableView3DFixedSize(mVideoResolution);
 
   // disable some menus while the movie is beeing created
@@ -277,6 +282,7 @@ void WbVideoRecorder::stopRecording(bool canceled) {
 
   // enable window resize
   mSimulationView->disableView3DFixedSize();
+  cMainWindow->keepSidePanelsWhileRecording(false);
 
   // Fullscreen
   if (mIsFullScreen)

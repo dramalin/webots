@@ -20,6 +20,7 @@
 //
 
 #include <QtCore/QMap>
+#include <QtCore/QPointer>
 #include <QtWidgets/QMainWindow>
 
 #include "WbLog.hpp"
@@ -40,6 +41,7 @@ class WbTcpServer;
 class WbFluentTitleBar;
 #endif
 
+class QDockWidget;
 class QMenu;
 class QMenuBar;
 class QProgressDialog;
@@ -57,8 +59,8 @@ public:
   virtual ~WbMainWindow();
 
   void lockFullScreen(bool isLocked);
-  void savePerspective(bool reloading, bool saveToFile, bool isSaveEvent = false);
-  void restorePerspective(bool reloading, bool firstLoad, bool loadingFromMemory);
+  void savePerspective(bool reloading, bool isSaveEvent = false);
+  void restorePerspective(bool reloading, bool firstLoad);
 
   const QString &enabledIconPath() const { return mEnabledIconPath; }
   const QString &disabledIconPath() const { return mDisabledIconPath; }
@@ -83,6 +85,7 @@ public slots:
   void showGuidedTour();
   void showUpdatedDialog();
   void setView3DSize(const QSize &size);
+  void keepSidePanelsWhileRecording(bool isRecording, const QSize &movieSize = QSize());
   void restoreRenderingDevicesPerspective();
   void resetWorldFromGui();
 
@@ -163,6 +166,8 @@ private:
   void showHtmlRobotWindow(WbRobot *robot, bool manualTrigger);
   void closeClientRobotWindow(WbRobot *robot);
   void onSocketOpened();
+  bool isInHorizontalDockArea(QDockWidget *dock) const;
+  int dockSize(QDockWidget *dock) const;
   QList<WbRobotWindow *> mRobotWindows;
   QList<WbRobot *> mRobotsWaitingForWindowToOpen;
   bool mOnSocketOpen;
@@ -219,6 +224,14 @@ private:
   QList<QWidget *> mDockWidgets;
   QWidget *mMaximizedWidget;
   QByteArray mMinimizedDockState;
+
+  // layout saved while a movie forces the 3D view size
+  bool mIsLayoutKeptForMovie;
+  QList<QPointer<QDockWidget>> mDocksBeforeMovie;
+  QList<int> mDockSizesBeforeMovie;
+  QByteArray mSplitterStateBeforeMovie;
+  int mInspectorMinimumWidthBeforeMovie;
+  int mSceneTreeMinimumWidthBeforeMovie;
 
   // temporarily save devices perspective during PROTO template regeneration
   QHash<QString, QStringList> mTemporaryProtoPerspectives;

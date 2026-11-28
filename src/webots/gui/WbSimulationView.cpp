@@ -778,10 +778,9 @@ void WbSimulationView::cancelSupervisorMovieRecording() {
   }
 }
 
+// the main window gives the docks their sizes back when the recording stops
 void WbSimulationView::stopMovie() {
   stopVideoCapture();
-  WbMainWindow *mainWindow = dynamic_cast<WbMainWindow *>(parentWidget());
-  mainWindow->restorePerspective(false, false, true);
 }
 
 void WbSimulationView::makeMovie() {
@@ -794,10 +793,6 @@ void WbSimulationView::makeMovie() {
   WbSimulationState::Mode currentMode = WbSimulationState::instance()->mode();
   if (!WbSimulationState::instance()->isPaused())
     pause();
-
-  // store our perspective for when we stop
-  WbMainWindow *mainWindow = dynamic_cast<WbMainWindow *>(parentWidget());
-  mainWindow->savePerspective(false, false);
 
   WbVideoRecorder *videoRecorder = WbVideoRecorder::instance();
   bool success = videoRecorder->initRecording(this, WbWorld::instance()->worldInfo()->basicTimeStep());

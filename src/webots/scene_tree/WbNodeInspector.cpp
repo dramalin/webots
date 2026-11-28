@@ -571,6 +571,11 @@ void WbNodeInspector::createItemList(Row &row, int index, QHBoxLayout *layout) {
   connect(row.addItemButton, &QToolButton::clicked, this, [this, index, generation]() {
     if (generation != mRowsGeneration || index >= static_cast<int>(mRows.size()) || !mRows[index].field)
       return;
+    // the button doesn't take the focus: apply what is typed in the other rows before they are refreshed
+    applyChanges();
+    // cppcheck-suppress knownConditionTrueFalse ; applyChanges() can regenerate the node, which increments mRowsGeneration
+    if (generation != mRowsGeneration || !mRows[index].field)
+      return;
     WbField *const field = mRows[index].field;
     setItemsExpanded(index, true);
     // the new item gets an editor: show the page holding it
@@ -690,6 +695,11 @@ void WbNodeInspector::createItem(int index, int item) {
     const int generation = mRowsGeneration;
     connect(removeButton, &QToolButton::clicked, this, [this, index, item, generation]() {
       if (generation != mRowsGeneration || index >= static_cast<int>(mRows.size()) || !mRows[index].field)
+        return;
+      // the button doesn't take the focus: apply what is typed in the other rows before they are refreshed
+      applyChanges();
+      // cppcheck-suppress knownConditionTrueFalse ; applyChanges() can regenerate the node, which increments mRowsGeneration
+      if (generation != mRowsGeneration || !mRows[index].field)
         return;
       // the editors of the following items would read past the end of the field before being rebuilt
       stopEditingItems(mRows[index]);

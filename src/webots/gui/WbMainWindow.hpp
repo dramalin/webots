@@ -135,6 +135,7 @@ private slots:
   void openWebotsUpdateDialogFromMenu();
   void restoreLayout();
   void raiseTextEditor();
+  void dockConsoleInBottomPanel(WbConsole *console);
   void updateBottomPanelTitleBars();
   void editPhysicsPlugin();
   void simulationEnabledChanged(bool);

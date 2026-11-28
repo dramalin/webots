@@ -74,9 +74,10 @@ WbTreeView::WbTreeView(QWidget *parent) : QTreeView(parent) {
 
   setContextMenuPolicy(Qt::CustomContextMenu);
   connect(this, &QTreeView::customContextMenuRequested, this, &WbTreeView::showMenu);
-  // rows are hidden lazily, when their parent is expanded
+  // rows are updated lazily, when their parent is expanded: this also shows again the rows that were hidden under a
+  // collapsed parent before all the fields were shown or the filter was cleared
   connect(this, &QTreeView::expanded, this, [this](const QModelIndex &index) {
-    if (!mIsUpdatingFilter && (!mAreSingleValueFieldsShown || !mFilterText.isEmpty()))
+    if (!mIsUpdatingFilter)
       updateChildRowsVisibility(index, true);
   });
 }
@@ -248,10 +249,10 @@ void WbTreeView::forgetFilterItems(const QModelIndex &index) {
     forgetFilterItems(model()->index(row, 0, index));
 }
 
-void WbTreeView::setSingleValueFieldsShown(bool shown) {
-  if (shown == mAreSingleValueFieldsShown)
+void WbTreeView::setSingleValueFieldsShown(bool isShown) {
+  if (isShown == mAreSingleValueFieldsShown)
     return;
-  mAreSingleValueFieldsShown = shown;
+  mAreSingleValueFieldsShown = isShown;
   updateChildRowsVisibility(rootIndex(), true);
   scrollToSelection();
 }

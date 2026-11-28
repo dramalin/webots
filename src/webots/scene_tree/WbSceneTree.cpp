@@ -209,12 +209,12 @@ void WbSceneTree::revealCurrentIndex() {
   mTreeView->scrollToModelIndex(index);
 }
 
-void WbSceneTree::setAllFieldsShown(bool shown) {
-  WbPreferences::instance()->setValue("SceneTree/showAllFields", shown);
+void WbSceneTree::setAllFieldsShown(bool isShown) {
+  WbPreferences::instance()->setValue("SceneTree/showAllFields", isShown);
   if (!mTreeView)
     return;
 
-  mTreeView->setSingleValueFieldsShown(shown);
+  mTreeView->setSingleValueFieldsShown(isShown);
   // a selected field that gets hidden hands the selection over to its node
   const QModelIndex currentIndex = mTreeView->currentIndex();
   if (currentIndex.isValid() && mTreeView->isItemHidden(mModel->indexToItem(currentIndex))) {
@@ -298,6 +298,8 @@ void WbSceneTree::insertItem(WbField *field, int index) {
     return;
   WbUndoStack::instance()->push(new WbAddItemCommand(field, value, index));
   WbWorld::instance()->setModifiedFromSceneTree();
+  refreshTreeView();
+  updateValue();
   updateToolbar();
 }
 
@@ -309,8 +311,12 @@ void WbSceneTree::removeItem(WbField *field, int index) {
     return;
 
   // as del() for an item
+  mRowsAreAboutToBeRemoved = true;
   WbUndoStack::instance()->push(new WbRemoveItemCommand(value, index));
+  mRowsAreAboutToBeRemoved = false;
   WbWorld::instance()->setModifiedFromSceneTree();
+  refreshTreeView();
+  updateValue();
   updateToolbar();
 }
 
@@ -816,6 +822,9 @@ void WbSceneTree::reset() {
 // resets a field but SFNode and MFNode, from the tree or from the inspector
 void WbSceneTree::resetField(WbField *field) {
   assert(field && field->singleType() != WB_SF_NODE);
+  if (field->isTemplateRegenerator() && mInspector)
+    // otherwise unapplied changes could be applied during or after the template PROTO regeneration
+    mInspector->discardPendingEdits(field);
   // resetting a PROTO parameter can regenerate the node and delete its field
   const QPointer<WbField> remainingField(field);
   WbUndoStack::instance()->push(new WbResetCommand(field));

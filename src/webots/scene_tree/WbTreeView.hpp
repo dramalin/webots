@@ -54,7 +54,7 @@ public:
   void setExtraContextMenuActions(const QList<QAction *> &actions) { mExtraContextMenuActions = actions; }
 
   // single-value field rows (all fields but SFNode and MF*) are shown by default
-  void setSingleValueFieldsShown(bool shown);
+  void setSingleValueFieldsShown(bool isShown);
   // keep only the nodes whose model name, DEF name or name field contains the text, their ancestors and their descendants;
   // an empty text clears the filter and restores the expansion from before filtering
   void setFilterText(const QString &text);

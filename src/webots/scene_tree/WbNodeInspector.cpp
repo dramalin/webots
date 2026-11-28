@@ -382,12 +382,12 @@ WbNodeInspector::Section WbNodeInspector::createSection(const QString &title, co
   return section;
 }
 
-void WbNodeInspector::setSectionExpanded(Section &section, bool expanded) {
+void WbNodeInspector::setSectionExpanded(Section &section, bool isExpanded) {
   section.header->blockSignals(true);
-  section.header->setChecked(expanded);
+  section.header->setChecked(isExpanded);
   section.header->blockSignals(false);
-  section.header->setArrowType(expanded ? Qt::DownArrow : Qt::RightArrow);
-  section.body->setVisible(expanded);
+  section.header->setArrowType(isExpanded ? Qt::DownArrow : Qt::RightArrow);
+  section.body->setVisible(isExpanded);
   if (&section == &mLiveValuesSection)
     updateLiveValuesSelection(isVisible());
 }
@@ -602,16 +602,16 @@ void WbNodeInspector::createItemList(Row &row, int index, QHBoxLayout *layout) {
   layout->addWidget(column, 1);
 }
 
-void WbNodeInspector::setItemsExpanded(int index, bool expanded) {
+void WbNodeInspector::setItemsExpanded(int index, bool isExpanded) {
   Row &row = mRows[index];
   row.itemsToggle->blockSignals(true);
-  row.itemsToggle->setChecked(expanded);
+  row.itemsToggle->setChecked(isExpanded);
   row.itemsToggle->blockSignals(false);
-  row.itemsToggle->setArrowType(expanded ? Qt::DownArrow : Qt::RightArrow);
-  if (expanded == row.itemsWidget->isVisibleTo(row.widget))
+  row.itemsToggle->setArrowType(isExpanded ? Qt::DownArrow : Qt::RightArrow);
+  if (isExpanded == row.itemsWidget->isVisibleTo(row.widget))
     return;
 
-  row.itemsWidget->setVisible(expanded);
+  row.itemsWidget->setVisible(isExpanded);
   rebuildItems(index);
 }
 
@@ -785,6 +785,23 @@ void WbNodeInspector::showNode(WbNode *node) {
   mScrollArea->verticalScrollBar()->setValue(0);
   mPages->setCurrentIndex(NODE_PAGE);
   setUpdatesEnabled(true);
+}
+
+void WbNodeInspector::discardPendingEdits(const WbField *field) {
+  const auto it = mRowIndices.constFind(field);
+  if (it == mRowIndices.constEnd())
+    return;
+
+  Row &row = mRows[it.value()];
+  if (!row.field)
+    return;
+  if (row.editor)
+    row.editor->edit(true);
+  else if (row.itemCount >= 0) {
+    // otherwise the item editors are stopped and ignore their input until they are rebuilt
+    for (WbValueEditor *editor : row.itemEditors)
+      editor->edit(true);
+  }
 }
 
 void WbNodeInspector::focusField(WbField *field, int item) {

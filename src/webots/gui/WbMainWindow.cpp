@@ -463,6 +463,27 @@ void WbMainWindow::updateBottomPanelTitleBars() {
   }
 }
 
+// a console joins the tabs of the bottom panel: those of the text editor if it is docked there, else those of the first
+// console docked there, else it starts the bottom panel on its own
+void WbMainWindow::dockConsoleInBottomPanel(WbConsole *console) {
+  QDockWidget *tabGroup = NULL;
+  QList<QDockWidget *> candidates;
+  candidates.append(mTextEditor);
+  foreach (WbConsole *other, mConsoles)
+    candidates.append(other);
+  foreach (QDockWidget *candidate, candidates) {
+    if (candidate != console && !candidate->isHidden() && !candidate->isFloating() &&
+        dockWidgetArea(candidate) == Qt::BottomDockWidgetArea) {
+      tabGroup = candidate;
+      break;
+    }
+  }
+  if (tabGroup)
+    tabifyDockWidget(tabGroup, console);
+  else
+    addDockWidget(Qt::BottomDockWidgetArea, console);
+}
+
 void WbMainWindow::raiseTextEditor() {
   if (!mTextEditor)
     return;
@@ -473,9 +494,7 @@ void WbMainWindow::raiseTextEditor() {
 void WbMainWindow::createMainTools() {
   // extend Scene Tree to bottom left corner
   setCorner(Qt::BottomLeftCorner, Qt::LeftDockWidgetArea);
-  setCorner(Qt::TopRightCorner, Qt::RightDockWidgetArea);
   setCorner(Qt::TopLeftCorner, Qt::LeftDockWidgetArea);
-  setCorner(Qt::BottomRightCorner, Qt::BottomDockWidgetArea);
   // the inspector takes the full height of the right side
   setCorner(Qt::TopRightCorner, Qt::RightDockWidgetArea);
   setCorner(Qt::BottomRightCorner, Qt::RightDockWidgetArea);
@@ -506,7 +525,6 @@ void WbMainWindow::createMainTools() {
   connect(mTextEditor, &QDockWidget::visibilityChanged, this, &WbMainWindow::updateBottomPanelTitleBars);
   connect(mTextEditor, &QDockWidget::dockLocationChanged, this, &WbMainWindow::updateBottomPanelTitleBars);
   createInspectorDock();
-  connect(WbActionManager::instance()->action(WbAction::OPEN_FILE), &QAction::triggered, this, &WbMainWindow::raiseTextEditor);
   connect(mTextEditor, &WbBuildEditor::reloadRequested, this, &WbMainWindow::reloadWorld, Qt::QueuedConnection);
   connect(mTextEditor, &WbBuildEditor::resetRequested, this, &WbMainWindow::resetWorldFromGui, Qt::QueuedConnection);
 
@@ -1326,7 +1344,7 @@ void WbMainWindow::restoreFactoryDocks() {
   if (!mConsoles.isEmpty()) {
     // the factory layout was saved before any console existed: put the existing consoles back in the bottom panel
     for (int i = 0; i < mConsoles.size(); ++i) {
-      tabifyDockWidget(mTextEditor, mConsoles.at(i));
+      dockConsoleInBottomPanel(mConsoles.at(i));
       mConsoles.at(i)->show();
     }
     mConsoles.at(0)->raise();
@@ -2220,8 +2238,7 @@ void WbMainWindow::openNewConsole(const QString &name) {
   WbConsole *console = new WbConsole(this, name);
   wrapDockContentInCard(console);
   connect(console, &WbConsole::closed, this, &WbMainWindow::handleConsoleClosure);
-  addDockWidget(Qt::BottomDockWidgetArea, console);
-  tabifyDockWidget(mConsoles.isEmpty() ? static_cast<QDockWidget *>(mTextEditor) : mConsoles.at(0), console);
+  dockConsoleInBottomPanel(console);
   console->show();
   console->raise();
   addDock(console);
@@ -2239,6 +2256,8 @@ void WbMainWindow::handleConsoleClosure() {
     mConsoles.removeAll(console);
     mDockWidgets.removeAll(console);
     delete console;
+    // the dock left alone in the bottom panel gets its title bar back
+    updateBottomPanelTitleBars();
   }
 }
 

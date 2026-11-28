@@ -347,6 +347,8 @@ void WbTextEditor::openFileDialog() {
         openFile(name);
         if (!isVisible())
           toggleViewAction()->trigger();
+        // bring it in front of the consoles tabified with it
+        raise();
       }
     }
 

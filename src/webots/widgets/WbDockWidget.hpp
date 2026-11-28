@@ -41,7 +41,7 @@ public:
   void setTabbedTitle(const QString &title);
 
   // hides the title bar (the tab row replaces it) without removing it, so it can come back
-  void setTitleBarVisible(bool visible);
+  void setTitleBarVisible(bool isShown);
 
   // just change the icons appearance
   void setMaximized(bool maximized);

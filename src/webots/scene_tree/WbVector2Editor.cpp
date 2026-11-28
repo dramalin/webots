@@ -103,6 +103,10 @@ void WbVector2Editor::applyIfNeeded() {
 }
 
 void WbVector2Editor::apply() {
+  if (!field())
+    // editing stopped: no value to apply the change to
+    return;
+
   if (field()->hasRestrictedValues())
     mVector2 = WbVector2(mComboBox->currentText());
   else

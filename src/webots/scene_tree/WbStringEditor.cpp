@@ -71,6 +71,10 @@ void WbStringEditor::applyIfNeeded() {
 }
 
 void WbStringEditor::apply() {
+  if (!field())
+    // editing stopped: no value to apply the change to
+    return;
+
   mString = field()->hasRestrictedValues() ? mComboBox->currentText() : mLineEdit->text();
 
   if (singleValue()) {

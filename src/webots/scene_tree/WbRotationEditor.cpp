@@ -196,6 +196,10 @@ void WbRotationEditor::applyIfNeeded() {
 }
 
 void WbRotationEditor::apply() {
+  if (!field())
+    // editing stopped: no value to apply the change to
+    return;
+
   mRotation = computeRotation();
   mRotation.normalize();
 

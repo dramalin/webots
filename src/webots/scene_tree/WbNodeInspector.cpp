@@ -674,6 +674,9 @@ void WbNodeInspector::createItem(int index, int item) {
       // the editors of the following items would read past the end of the field before being rebuilt
       stopEditingItems(mRows[index]);
       emit itemRemovalRequested(mRows[index].field, item);
+      // rebuild them now if the removal was refused or the refresh of the row is postponed
+      if (generation == mRowsGeneration && mRows[index].itemCount < 0)
+        rebuildItems(index);
     });
     layout->addWidget(removeButton, 0, Qt::AlignTop);
   }
@@ -687,6 +690,8 @@ void WbNodeInspector::createItem(int index, int item) {
 void WbNodeInspector::stopEditingItems(Row &row) {
   for (WbValueEditor *editor : row.itemEditors)
     editor->stopEditing();
+  // the stopped editors no longer match the field: the next refresh of the row rebuilds them
+  row.itemCount = -1;
 }
 
 void WbNodeInspector::showExternProto() {
@@ -899,11 +904,15 @@ void WbNodeInspector::markRowDirty(int index) {
   if (index >= static_cast<int>(mRows.size()) || !mRows[index].field)
     return;
 
-  // an item was inserted or removed: the item editors are bound by index, stop them before they read a wrong item, the
-  // row rebuilds them on its refresh
+  // an item was inserted or removed: the item editors are bound by index and would edit a wrong item, rebuild them now; while
+  // the simulation runs they are stopped instead, ignoring their input until the throttled refresh of the row rebuilds them
   Row &row = mRows[index];
-  if (!row.itemEditors.isEmpty() && static_cast<WbMultipleValue *>(row.field->value())->size() != row.itemCount)
-    stopEditingItems(row);
+  if (!row.itemEditors.isEmpty() && static_cast<WbMultipleValue *>(row.field->value())->size() != row.itemCount) {
+    if (WbGuiRefreshOracle::instance()->canRefreshNow())
+      rebuildItems(index);
+    else
+      stopEditingItems(row);
+  }
   if (row.isDirty)
     return;
 

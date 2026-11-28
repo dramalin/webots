@@ -183,6 +183,10 @@ const QStringList &WbExtendedStringEditor::defaultEntryList() const {
 }
 
 void WbExtendedStringEditor::editInTextEditor() {
+  if (!field())
+    // editing stopped: no value to apply the change to
+    return;
+
   if (stringValue().isEmpty()) {
     WbMessageBox::warning(tr("Impossible to edit the file: no file defined."), this);
     return;
@@ -336,6 +340,10 @@ void WbExtendedStringEditor::editInTextEditor() {
 }
 
 void WbExtendedStringEditor::select() {
+  if (!field())
+    // editing stopped: no value to apply the change to
+    return;
+
   if (selectItem())
     return;
 

@@ -118,7 +118,7 @@ private:
     QPushButton *moreItemsButton;
     QList<QWidget *> itemWidgets;
     QList<WbValueEditor *> itemEditors;
-    int itemCount;         // size of the field when the item editors were built
+    int itemCount;         // size of the field when the item editors were built, -1 once they are stopped
     int shownItemCount;    // items given an editor: the first ones, page by page
     bool isFixedRowCount;  // inertiaMatrix and centerOfMass: items can't be inserted or removed once set
   };

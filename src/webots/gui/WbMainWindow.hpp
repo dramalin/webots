@@ -136,7 +136,7 @@ private slots:
   void restoreLayout();
   void raiseTextEditor();
   void dockConsoleInBottomPanel(WbConsole *console);
-  void updateBottomPanelTitleBars();
+  void updateTabbedDockTitleBars();
   void editPhysicsPlugin();
   void simulationEnabledChanged(bool);
   void showStatusBarMessage(WbLog::Level level, const QString &message);

@@ -267,6 +267,9 @@ void WbWrenWindow::resizeWren(int width, int height) {
   WbWrenOpenGlContext::makeWrenCurrent();
 
   updateFrameBuffer();
+  // the device pixel ratio can differ from the one at initialization: the window is shown or moved to a screen with
+  // another scaling, and a stale ratio would draw the scene into the bottom left part of the view only
+  updateWrenViewportDimensions();
 
   WbWrenTextureOverlay::updateOverlayDimensions();
   WbWrenLabelOverlay::updateOverlaysDimensions();

@@ -101,7 +101,11 @@ QSplitter::handle {
   image: url(blank);
 }
 
-/* menus */
+/* menus: 14px is the Windows 11 menu text size, larger than the default 9pt application font */
+QMenuBar, QMenu {
+  font-size: 14px;
+}
+
 QMenu {
   background: #FFFFFF;
   border: 1px solid rgba(0, 0, 0, 10%);

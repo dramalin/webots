@@ -40,11 +40,11 @@ On Windows you must use the MSYS2 terminal to compile the controllers.
 MSYS2 is a UNIX-like terminal that can be used to invoke UNIX commands.
 Please follow the instructions [here](https://github.com/cyberbotics/webots/wiki/Windows-installation#msys2-development-environment-and-git) to install it.
 
-You will also have to set the `WEBOTS_HOME` environment variable to point to the installation folder of Webots, typically `C:\Program Files\Webots` and the path to the Webots binaries in the MSYS2 `PATH` environment variable:
+You will also have to set the `WEBOTS_HOME` environment variable to point to the installation folder of Webots, typically `C:\Users\<username>\AppData\Local\Programs\Webots` (or `C:\Program Files\Webots` if installed for all users) and the path to the Webots binaries in the MSYS2 `PATH` environment variable:
 
 ```bash
-export WEBOTS_HOME="C:\Program Files\Webots"
-export PATH=$PATH:/C/Program\ Files/Webots/msys64/ucrt64/bin
+export WEBOTS_HOME="C:\Users\<username>\AppData\Local\Programs\Webots"
+export PATH=$PATH:$(cygpath "$WEBOTS_HOME")/msys64/ucrt64/bin
 ```
 
 For convenience, the two above lines can be appended to your `~/.bash_profile` file of MSYS2.

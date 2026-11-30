@@ -231,13 +231,17 @@ xvfb-run --auto-servernum webots --mode=fast --no-rendering --stdout --stderr --
 1. Download the "webots-{{ webots.version.package }}\_setup.exe" installation file from our [website](https://cyberbotics.com).
 2. Double click on this file.
 3. Follow the installation instructions.
+    By default, Webots is installed for the current user only in `C:\Users\<username>\AppData\Local\Programs\Webots`, which doesn't need administrator privileges.
+    To install it for all users in `C:\Program Files\Webots` instead, choose "Install for all users" in the first dialog of the installer (administrator privileges required).
 4. (Optional) Follow the [programming language setup](language-setup.md) instructions, if you plan on using specific languages such as Python or Java.
 
-It is possible to install Webots silently from an administrator DOS console, by typing:
+It is possible to install Webots silently for all users from an administrator DOS console, by typing:
 
 ```bash
 webots-{{ webots.version.package }}_setup.exe /SUPPRESSMSGBOXES /VERYSILENT /NOCANCEL /NORESTART /ALLUSERS
 ```
+
+Replace `/ALLUSERS` by `/CURRENTUSER` to install it silently for the current user only, from a regular DOS console.
 
 Additional setup options are available and documented from:
 

@@ -17,7 +17,7 @@ On Windows 10 and Windows 7, open the `Start` menu, go to the `Program Files / C
 On Windows 8, open the `Start` screen, scroll to the screen's right until you spot the Cyberbotics section and click on the `Webots` icon.
 
 You can also start Webots from a DOS console (`cmd.exe`) by typing `webots` or `webots.exe`.
-This command works only if executed from the `C:\Program Files\Webots\msys64\ucrt64\bin` directory (assuming Webots was installed in `C:\Program Files`).
+This command works only if executed from the `msys64\ucrt64\bin` directory of the Webots installation folder, by default `C:\Users\<username>\AppData\Local\Programs\Webots\msys64\ucrt64\bin` (or `C:\Program Files\Webots\msys64\ucrt64\bin` if Webots was installed for all users).
 It can also work from any directory if the above directory was added to your `Path` environment variable.
 **Note:** Calling `webots-bin.exe` from a DOS console may not work, as some settings may be missing.
 **Note:** Calling `webotsw.exe` from a DOS console launches Webots in the background and returns immediately.

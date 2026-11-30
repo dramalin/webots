@@ -61,7 +61,9 @@ class WindowsWebotsPackage(WebotsPackage):
           "DefaultDirName={autopf}\\" + self.application_name + "\n"
           "DefaultGroupName=Cyberbotics\n"
           "UninstallDisplayIcon={app}\\msys64\\ucrt64\\bin\\webots-bin.exe\n"
-          "PrivilegesRequired=admin\n"
+          # installs for the current user in {localappdata}\Programs by default, so that no UAC prompt is needed;
+          # the privileges dialog or the /ALLUSERS command line option installs for all users in {commonpf} instead
+          "PrivilegesRequired=lowest\n"
           "UsePreviousPrivileges=no\n"
           "PrivilegesRequiredOverridesAllowed=dialog commandline\n"
           f"OutputBaseFileName={self.application_name_lowercase_and_dashes}-{self.package_version}_setup\n"
@@ -115,8 +117,10 @@ class WindowsWebotsPackage(WebotsPackage):
             "Root: HKCU; SubKey: \"Software\\Cyberbotics\"; Flags: uninsdeletekeyifempty dontcreatekey\n"
             f"Root: HKCU; SubKey: \"Software\\Cyberbotics\\{self.application_name} {self.full_version}\"; "
             "Flags: uninsdeletekey dontcreatekey\n"
-            "Root: HKA; SubKey: \"SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment\"; ValueType: string; "
-            "ValueName: \"WEBOTS_HOME\"; ValueData: \"{app}\"; Flags: preservestringtype\n"
+            "Root: HKLM; SubKey: \"SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment\"; ValueType: string; "
+            "ValueName: \"WEBOTS_HOME\"; ValueData: \"{app}\"; Flags: preservestringtype; Check: IsAdminInstallMode\n"
+            "Root: HKCU; SubKey: \"Environment\"; ValueType: string; "
+            "ValueName: \"WEBOTS_HOME\"; ValueData: \"{app}\"; Flags: preservestringtype; Check: not IsAdminInstallMode\n"
             "Root: HKA; SubKey: \"Software\\Classes\\webotsfile\"; "
             "Flags: uninsdeletekey dontcreatekey\n"
             # On some systems (as already reported by two Chinese users), some unknown third party software badly installs a
@@ -124,10 +128,11 @@ class WindowsWebotsPackage(WebotsPackage):
             # Similarly, libjpeg-8.dll may be found there.
             # This is a very bad practise as such DLLs conflicts with the same DLLs provided in the msys64 folder of Webots.
             # So, we will delete any of these libraries from the C:\Windows\System32 folder before installing Webots.
+            # Only an installation for all users has the write access to this folder.
             "\n[InstallDelete]\n"
-            "Type: files; Name: \"{sys}\\zlib1.dll\"\n"
-            "Type: files; Name: \"{sys}\\libeay32.dll\"\n"
-            "Type: files; Name: \"{sys}\\libjpeg-8.dll\"\n"
+            "Type: files; Name: \"{sys}\\zlib1.dll\"; Check: IsAdminInstallMode\n"
+            "Type: files; Name: \"{sys}\\libeay32.dll\"; Check: IsAdminInstallMode\n"
+            "Type: files; Name: \"{sys}\\libjpeg-8.dll\"; Check: IsAdminInstallMode\n"
             "\n[Code]\n"
             "function InitializeSetup(): Boolean;\n"
             "var\n"

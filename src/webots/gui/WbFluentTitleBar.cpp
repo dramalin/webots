@@ -51,12 +51,7 @@ WbFluentTitleBar::WbFluentTitleBar(QMenuBar *menuBar, QWidget *parent) :
     QToolButton *button = new QToolButton(this);
     button->setObjectName(objectName);
     button->setToolTip(toolTip);
-    button->setFocusPolicy(Qt::NoFocus);
-    if (!mIconsFamily.isEmpty()) {
-      QFont font(mIconsFamily);
-      font.setPixelSize(10);
-      button->setFont(font);
-    }
+    button->setFocusPolicy(Qt::NoFocus);  // the Fluent themes set the icon font of the caption buttons
     return button;
   };
   mMinimizeButton = createCaptionButton("fluentCaptionButton", tr("Minimize"));

@@ -1169,7 +1169,12 @@ QWidget#fluentTitleBar QMenuBar {
   background: transparent;
 }
 
+/* The icon font is set here and not with setFont(): the QToolButton font-family above would override it, and a CJK
+   fallback font shows the private-use caption glyphs as unrelated characters. Without both fonts, the default font
+   draws the plain text fallback of WbFluentTitleBar. */
 QToolButton#fluentCaptionButton, QToolButton#fluentCloseButton {
+  font-family: "Segoe Fluent Icons", "Segoe MDL2 Assets";
+  font-size: 10px;
   min-width: 46px;
   max-width: 46px;
   min-height: 40px;

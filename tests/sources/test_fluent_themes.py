@@ -155,6 +155,16 @@ class TestFluentThemes(unittest.TestCase):
             self.assertGreater(last, widget_index, msg='Fluent %s: QWidget overrides WbMainWindow' % name)
             self.assertIn('background: %s;' % window_colors[name], rules[last][1])
 
+    def test_caption_buttons_use_icon_font(self):
+        """The caption buttons name the icon font in the style sheet: the QToolButton font-family of the theme overrides
+        setFont(), and a CJK fallback font shows the private-use caption glyphs as unrelated characters."""
+        for name, text in self.themes.items():
+            rules = {' '.join(selector.split()): body
+                     for selector, body in re.findall(r'([^{}]+)\{([^}]*)\}', strip_comments(text))}
+            body = rules.get('QToolButton#fluentCaptionButton, QToolButton#fluentCloseButton', '')
+            self.assertRegex(body, r'font-family:\s*"Segoe Fluent Icons",\s*"Segoe MDL2 Assets"',
+                             msg='Fluent %s does not set the icon font of the caption buttons' % name)
+
     def test_themes_icon_urls_exist(self):
         """Every icon a theme references exists in the Fluent icon folders of that theme."""
         folders = {'dark': 'fluent_on_dark', 'light': 'fluent_on_light'}
